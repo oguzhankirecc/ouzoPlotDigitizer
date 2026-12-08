@@ -8,6 +8,7 @@ import { LeftPanel } from './LeftPanel';
 import { StatusBar } from './StatusBar';
 import { Toolbar } from './Toolbar';
 import { useImageIntake } from './useImageIntake';
+import { useShortcuts } from './useShortcuts';
 
 export function AppShell() {
   const { t, i18n } = useTranslation();
@@ -16,6 +17,7 @@ export function AppShell() {
   const error = useApp(s => s.error);
   const clearError = useApp(s => s.clearError);
   const { accept } = useImageIntake();
+  useShortcuts();
   const openPicker = () => fileInput.current?.click();
   const nextLang = i18n.language === 'tr' ? 'en' : 'tr';
 
