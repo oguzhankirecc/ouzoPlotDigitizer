@@ -80,3 +80,24 @@ test('ayırıcı içeren seri adı tırnaklanır', () => {
   expect(formatTable(p, { layout: 'wide', decimal: '.', digits: 0, delimiter: ',' }).split('\r\n')[0])
     .toBe('"Numune ""A"", 25°C x","Numune ""A"", 25°C y"');
 });
+
+test('kapalı döngüde eklem noktası bir kez yazılır', () => {
+  const tri: Series = {
+    ...createSeries('T', '#000'), id: 'T', order: 'path',
+    parts: [
+      { ...lineOf({ x: 0, y: 0 }, { x: 10, y: 0 }, 2), id: 'L1' },
+      { ...lineOf({ x: 10, y: 0 }, { x: 0, y: 10 }, 2), id: 'L2' },
+      { ...lineOf({ x: 0, y: 10 }, { x: 0, y: 0 }, 2), id: 'L3' },
+    ],
+    joints: [
+      { a: ['L1', 'end'], b: ['L2', 'start'], kind: 'corner' },
+      { a: ['L2', 'end'], b: ['L3', 'start'], kind: 'corner' },
+      { a: ['L3', 'end'], b: ['L1', 'start'], kind: 'corner' },
+    ],
+  };
+  expect(seriesDataPoints({ ...proj('path'), series: [tri] }, 'T').map(p => [p.x, p.y])).toEqual([[0, 0], [10, 0], [0, 10]]);
+});
+
+test('basamak aralık dışı → ExportError', () => {
+  expect(() => formatTable(proj('x'), { layout: 'wide', decimal: '.', digits: 500, delimiter: '\t' })).toThrow(ExportError);
+});

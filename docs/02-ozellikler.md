@@ -64,6 +64,10 @@
 - [C] Eklem yalnız doğru ve eğri parçalarının **uçlarına** kurulur; nokta tipi
   parçalara ve noktaları bağımsız yapılmış parçalara kurulmaz (bağımsız yapınca
   mevcut eklemler korunur ama kilitlenir). Her uçta en fazla bir eklem.
+- [C] **Kilitli eklem:** eklemin iki ucu da taşınmaz, tipi değiştirilemez;
+  "Ayır" ile çözülebilir. Bağımsız mod kapatılınca kilit kalkar.
+- [C] Kapalı döngüde (zincir başladığı yere dönerse) kapanış noktası dışa
+  aktarımda bir kez yazılır.
 
 ## 5. Örnekleme [K]
 

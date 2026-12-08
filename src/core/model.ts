@@ -36,5 +36,6 @@ export function partSamples(series: Series, partId: string): Vec2[] {
   if (part.type === 'points') return part.points;
   if (part.detached) return part.detached;
   if (part.type === 'line') return sampleByArcLength(part.ends, part.n);
+  if (part.controls.length === 0) return [];
   return sampleByArcLength(splineToPolyline(part.controls, endTangents(series, partId)), part.n);
 }

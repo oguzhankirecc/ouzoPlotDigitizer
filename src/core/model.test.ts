@@ -31,3 +31,8 @@ test('varsayılan N: doğru 10, spline 20', () => {
   expect(lineOf({ x: 0, y: 0 }, { x: 1, y: 1 }).n).toBe(10);
   expect(splineOf([{ x: 0, y: 0 }, { x: 1, y: 1 }]).n).toBe(20);
 });
+
+test('kontrol noktası olmayan spline boş örnek verir', () => {
+  const s = { ...createSeries('A', '#000'), parts: [{ ...splineOf([]), id: 'S' }] };
+  expect(partSamples(s, 'S')).toEqual([]);
+});

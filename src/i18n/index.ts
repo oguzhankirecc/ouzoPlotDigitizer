@@ -7,8 +7,25 @@ export type Lang = 'tr' | 'en';
 
 const STORAGE_KEY = 'ouzo.lang';
 
+// Storage may be blocked (privacy mode, sandboxed frames): never let it stop the app.
+function readStored(): string | null {
+  try {
+    return localStorage.getItem(STORAGE_KEY);
+  } catch {
+    return null;
+  }
+}
+
+function writeStored(lng: string): void {
+  try {
+    localStorage.setItem(STORAGE_KEY, lng);
+  } catch {
+    // ignore: the choice just won't be remembered
+  }
+}
+
 function detectLang(): Lang {
-  const stored = localStorage.getItem(STORAGE_KEY);
+  const stored = readStored();
   if (stored === 'tr' || stored === 'en') return stored;
   return navigator.language.toLowerCase().startsWith('tr') ? 'tr' : 'en';
 }
@@ -23,6 +40,6 @@ export function initI18n(lang?: Lang): i18n {
     interpolation: { escapeValue: false },
     initAsync: false,
   });
-  instance.on('languageChanged', (lng) => localStorage.setItem(STORAGE_KEY, lng));
+  instance.on('languageChanged', writeStored);
   return instance;
 }

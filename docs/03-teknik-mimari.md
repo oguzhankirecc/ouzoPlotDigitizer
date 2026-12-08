@@ -82,17 +82,17 @@ Kurallar:
   "format": "ouzoplot", "version": 1,
   "image": { "name": "fig3.png", "dataUrl": "data:image/png;base64,..." },
   "calibration": {
-    "x": { "p1": [px, py], "v1": 0, "p2": [px, py], "v2": 400, "scale": "linear" },
-    "y": { "p1": [px, py], "v1": 0, "p2": [px, py], "v2": 100, "scale": "log" }
+    "x": { "p1": {"x":px,"y":py}, "v1": 0, "p2": {"x":px,"y":py}, "v2": 400, "scale": "linear" },
+    "y": { "p1": {"x":px,"y":py}, "v1": 1, "p2": {"x":px,"y":py}, "v2": 100, "scale": "log" }
   },
   "series": [{
     "id": "s1", "name": "Numune A", "color": "#e8590c",
     "visible": true, "locked": false, "order": "x",
     "parts": [
-      { "id": "p1", "type": "line",   "ends": [[x,y],[x,y]], "n": 4, "detached": null },
-      { "id": "p2", "type": "spline", "controls": [[x,y], ...], "n": 12,
-        "detached": null /* veya bağımsız noktalar: [[x,y], ...] */ },
-      { "id": "p3", "type": "points", "points": [[x,y], ...] }
+      { "id": "p1", "type": "line",   "ends": [{"x":..,"y":..}, {"x":..,"y":..}], "n": 4, "detached": null },
+      { "id": "p2", "type": "spline", "controls": [{"x":..,"y":..}, ...], "n": 12,
+        "detached": null /* veya bağımsız noktalar: [{"x":..,"y":..}, ...] */ },
+      { "id": "p3", "type": "points", "points": [{"x":..,"y":..}, ...] }
     ],
     "joints": [{ "a": ["p1","end"], "b": ["p2","start"], "kind": "corner" }]
   }],
@@ -100,7 +100,10 @@ Kurallar:
 }
 ```
 
+- Noktalar `{"x", "y"}` nesneleri olarak yazılır (görsel piksel uzayında).
 - `version` alanı sayesinde ileride format değişirse eski dosyalar çevrilir.
+- Açılışta dosya bütünüyle doğrulanır: N ≥ 2, eklemler var olan doğru/spline
+  parçalarına bağlı, her uçta en fazla bir eklem, kimlikler tekil, basamak 0–15.
 
 ## Test stratejisi [C]
 

@@ -45,3 +45,21 @@ test('bilinmeyen parça tipi → ProjectFileError', () => {
   bad.series[0].parts[0].type = 'bezier';
   expect(() => parseProject(JSON.stringify(bad))).toThrow(ProjectFileError);
 });
+
+describe('iç tutarlılık', () => {
+  const mutate = (fn: (o: any) => void) => { const o = JSON.parse(serializeProject(sample)); fn(o); return JSON.stringify(o); };
+  test('n < 2', () => { expect(() => parseProject(mutate(o => { o.series[0].parts[0].n = 0; }))).toThrow(ProjectFileError); });
+  test('olmayan parçaya eklem', () => { expect(() => parseProject(mutate(o => { o.series[0].joints[0].a[0] = 'ghost'; }))).toThrow(ProjectFileError); });
+  test('nokta parçasına eklem', () => {
+    expect(() => parseProject(mutate(o => { o.series[1].joints = [{ a: ['D', 'end'], b: ['P', 'start'], kind: 'corner' }]; }))).toThrow(ProjectFileError);
+  });
+  test('bir uçta iki eklem', () => {
+    expect(() => parseProject(mutate(o => { o.series[0].joints.push({ a: ['L', 'end'], b: ['S', 'end'], kind: 'corner' }); }))).toThrow(ProjectFileError);
+  });
+  test('tekrarlanan parça kimliği', () => { expect(() => parseProject(mutate(o => { o.series[0].parts[1].id = 'L'; }))).toThrow(ProjectFileError); });
+  test('doğru + doğru teğet eklem', () => {
+    expect(() => parseProject(mutate(o => { o.series[0].parts[1] = { id: 'S', type: 'line', ends: [{ x: 10, y: 0 }, { x: 20, y: 0 }], n: 2, detached: null }; }))).toThrow(ProjectFileError);
+  });
+  test('basamak aralık dışı', () => { expect(() => parseProject(mutate(o => { o.export.digits = 500; }))).toThrow(ProjectFileError); });
+  test('boş spline', () => { expect(() => parseProject(mutate(o => { o.series[0].parts[1].controls = []; o.series[0].joints = []; }))).toThrow(ProjectFileError); });
+});

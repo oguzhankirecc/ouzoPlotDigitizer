@@ -100,3 +100,23 @@ test('addSeries, addPart, setOrder', () => {
   p = setOrder(p, 'C', 'path');
   expect(p.series[1]).toMatchObject({ id: 'C', order: 'path', parts: [{ id: 'P' }] });
 });
+
+test('bağımsız parçanın eklemi kilitli: eklem ucu taşınmaz, tipi değişmez', () => {
+  const det = setDetached(base, 'A', 'S', true);
+  const p = movePoints(det, [{ seriesId: 'A', partId: 'L', kind: 'end', index: 1 }], { x: 0, y: 5 });
+  expect((findPart(A(p), 'L') as LinePart).ends[1]).toEqual({ x: 10, y: 0 });
+  expect((findPart(A(p), 'S') as SplinePart).controls[0]).toEqual({ x: 10, y: 0 });
+  expect(() => setJointKind(det, 'A', 0, 'tangent')).toThrow(JointError);
+});
+
+test('kilitli eklem dışındaki noktalar yine taşınır', () => {
+  const det = setDetached(base, 'A', 'S', true);
+  const p = movePoints(det, [{ seriesId: 'A', partId: 'L', kind: 'end', index: 0 }], { x: 0, y: 5 });
+  expect((findPart(A(p), 'L') as LinePart).ends[0]).toEqual({ x: 0, y: 5 });
+});
+
+test('sıfır kaydırma ve aynı konuma yerleştirme projeyi değiştirmez', () => {
+  const ref = { seriesId: 'A', partId: 'L', kind: 'end' as const, index: 0 as const };
+  expect(movePoints(base, [ref], { x: 0, y: 0 })).toBe(base);
+  expect(setPointPosition(base, ref, { x: 0, y: 0 })).toBe(base);
+});

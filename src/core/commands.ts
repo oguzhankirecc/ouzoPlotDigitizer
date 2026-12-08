@@ -66,18 +66,24 @@ function withVertexArray(part: Part, kind: VertexKind, arr: Vec2[]): Part {
   throw new RangeError(`part ${part.id} has no ${kind} vertices`);
 }
 
-/** Adds the partner vertex of every jointed end; removes duplicates. */
+const isDetached = (part: Part) => part.type !== 'points' && part.detached !== null;
+
+/**
+ * Adds the partner vertex of every jointed end; removes duplicates.
+ * A joint touching a detached part is locked: neither of its ends moves.
+ */
 function expandJoints(s: Series, vertices: Vertex[]): Vertex[] {
   const seen = new Map<string, Vertex>();
   const add = (v: Vertex) => { if (!seen.has(key(v))) seen.set(key(v), v); };
   for (const v of vertices) {
-    add(v);
     const part = findPart(s, v.partId);
     const end = endOf(part, v);
-    if (!end) continue;
-    const link = partnerOf(s, [v.partId, end]);
-    if (!link) continue;
-    const partner = vertexAtEnd(findPart(s, link.other[0]), link.other[1]);
+    const link = end ? partnerOf(s, [v.partId, end]) : undefined;
+    if (!link) { add(v); continue; }
+    const otherPart = findPart(s, link.other[0]);
+    if (isDetached(part) || isDetached(otherPart)) continue;
+    add(v);
+    const partner = vertexAtEnd(otherPart, link.other[1]);
     if (partner) add(partner);
   }
   return [...seen.values()];
@@ -85,6 +91,7 @@ function expandJoints(s: Series, vertices: Vertex[]): Vertex[] {
 
 function moveInSeries(s: Series, vertices: Vertex[], delta: Vec2): Series {
   let out = s;
+  if (delta.x === 0 && delta.y === 0) return s;
   for (const v of expandJoints(s, vertices)) {
     const part = findPart(out, v.partId);
     const arr = vertexArray(part, v.kind);
@@ -179,6 +186,9 @@ export function setJointKind(p: Project, seriesId: string, jointIndex: number, k
     if (!j) throw new RangeError(`no joint #${jointIndex}`);
     if (j.kind === kind) return s;
     if (!isJointKindAllowed(s, j.a, j.b, kind)) throw new JointError(`a ${kind} joint is not allowed here`);
+    if (isDetached(findPart(s, j.a[0])) || isDetached(findPart(s, j.b[0]))) {
+      throw new JointError('this joint is locked because a part has detached points');
+    }
     return { ...s, joints: s.joints.map((q, i) => (i === jointIndex ? { ...q, kind } : q)) };
   });
 }

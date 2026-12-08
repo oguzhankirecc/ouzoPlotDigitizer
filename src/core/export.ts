@@ -10,6 +10,9 @@ export class ExportError extends Error {
   }
 }
 
+/** Beyond 15 decimals a double carries no more information. */
+export const MAX_DIGITS = 15;
+
 export interface TableOptions {
   layout: 'wide' | 'long';
   decimal: '.' | ',';
@@ -41,6 +44,7 @@ function pathOrderedPixels(s: Series): Vec2[] {
     if (visited.has(part.id)) continue;
     let [id, entry] = part.type === 'points' ? [part.id, 'start' as EndName] : chainStart(s, part.id);
     let continuing = false;
+    const chainFrom = out.length;
     while (!visited.has(id)) {
       visited.add(id);
       const samples = partSamples(s, id);
@@ -55,6 +59,8 @@ function pathOrderedPixels(s: Series): Vec2[] {
       [id, entry] = link.other;
       continuing = true;
     }
+    // Closed loop: the last joint is the chain's first point; write it once.
+    if (out.length - chainFrom > 1 && same(out[out.length - 1], out[chainFrom]) && part.type !== 'points') out.pop();
   }
   return out;
 }
@@ -87,6 +93,7 @@ function quote(cell: string, delimiter: string): string {
 export function formatTable(p: Project, opts: TableOptions): string {
   const { layout, decimal, digits, delimiter } = opts;
   if (decimal === delimiter) throw new ExportError('decimal separator and field delimiter must differ');
+  if (!Number.isInteger(digits) || digits < 0 || digits > MAX_DIGITS) throw new ExportError(`digits must be an integer 0–${MAX_DIGITS}`);
   const num = (v: number) => formatNumber(v, digits, decimal);
   const q = (c: string) => quote(c, delimiter);
   const all = p.series.map(s => ({ name: s.name, points: seriesDataPoints(p, s.id) }));
