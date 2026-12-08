@@ -1,0 +1,47 @@
+import { createProject, createSeries, lineOf, pointsOf, splineOf } from './model';
+import { parseProject, ProjectFileError, serializeProject } from './projectFile';
+import type { Project } from './types';
+
+const sample: Project = {
+  ...createProject(),
+  image: { name: 'fig3.png', dataUrl: 'data:image/png;base64,AAAA' },
+  calibration: {
+    x: { p1: { x: 10, y: 400 }, v1: 0, p2: { x: 410, y: 400 }, v2: 400, scale: 'linear' },
+    y: { p1: { x: 10, y: 400 }, v1: 1, p2: { x: 10, y: 20 }, v2: 1000, scale: 'log' },
+  },
+  series: [
+    { ...createSeries('Numune A', '#e8590c'), parts: [{ ...lineOf({ x: 0, y: 0 }, { x: 10, y: 0 }), id: 'L' }, { ...splineOf([{ x: 10, y: 0 }, { x: 20, y: 5 }, { x: 30, y: 0 }], 12), id: 'S' }], joints: [{ a: ['L', 'end'], b: ['S', 'start'], kind: 'tangent' }] },
+    { ...createSeries('Numune B', '#16a34a'), order: 'path', parts: [{ ...lineOf({ x: 1, y: 1 }, { x: 2, y: 2 }, 2), id: 'D', detached: [{ x: 1, y: 1.5 }, { x: 2, y: 2 }] }, { ...pointsOf([{ x: 5, y: 5 }]), id: 'P' }] },
+  ],
+  export: { decimal: ',', digits: 4, layout: 'long' },
+};
+
+test('gidiş-dönüş', () => {
+  expect(parseProject(serializeProject(sample))).toEqual(sample);
+});
+
+test('dosya biçim ve sürüm alanlarını taşır', () => {
+  expect(JSON.parse(serializeProject(sample))).toMatchObject({ format: 'ouzoplot', version: 1 });
+});
+
+test('geçersiz JSON', () => {
+  expect(() => parseProject('{')).toThrow(ProjectFileError);
+});
+
+test('başka biçim', () => {
+  expect(() => parseProject('{"format":"wpd"}')).toThrow(/ouzoplot/);
+});
+
+test('daha yeni sürüm', () => {
+  expect(() => parseProject(JSON.stringify({ format: 'ouzoplot', version: 2 }))).toThrow(/version/i);
+});
+
+test('eksik alanlar → ProjectFileError', () => {
+  expect(() => parseProject('{"format":"ouzoplot","version":1}')).toThrow(ProjectFileError);
+});
+
+test('bilinmeyen parça tipi → ProjectFileError', () => {
+  const bad = JSON.parse(serializeProject(sample));
+  bad.series[0].parts[0].type = 'bezier';
+  expect(() => parseProject(JSON.stringify(bad))).toThrow(ProjectFileError);
+});
