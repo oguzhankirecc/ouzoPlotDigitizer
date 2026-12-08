@@ -76,3 +76,15 @@ test('metin kutusundayken Space kaydırma moduna geçirmez', async () => {
   expect(store.getState().viewport.offsetX).toBe(o.offsetX);
   input.remove();
 });
+
+test('düğmedeyken Space varsayılanı engellemez ve kaydırma moduna geçirmez', async () => {
+  const { store, canvas } = await renderWithStore();
+  const button = document.createElement('button');
+  document.body.appendChild(button);
+  expect(fireEvent.keyDown(button, { code: 'Space' })).toBe(true);
+  const before = store.getState().viewport;
+  fireEvent.pointerDown(canvas, { button: 0, clientX: 100, clientY: 100, pointerId: 1 });
+  fireEvent.pointerMove(canvas, { clientX: 150, clientY: 120, pointerId: 1 });
+  expect(store.getState().viewport).toEqual(before);
+  button.remove();
+});

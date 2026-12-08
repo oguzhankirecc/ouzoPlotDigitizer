@@ -1,7 +1,7 @@
 import { useEffect, useRef, useState } from 'react';
 import type { Vec2 } from '../core/types';
 import { useApp, useAppStore } from '../state/store';
-import { isTextField } from '../ui/textField';
+import { isControl, isTextField } from '../ui/textField';
 import { drawScene } from './renderer';
 import { screenToImage, wheelFactor } from './viewport';
 
@@ -58,10 +58,10 @@ export function CanvasView() {
     return () => canvas.removeEventListener('wheel', onWheel);
   }, [store]);
 
-  // Space held = pan mode (ignored while typing).
+  // Space held = pan mode (ignored while typing or when Space activates a focused control).
   useEffect(() => {
     const down = (e: KeyboardEvent) => {
-      if (e.code !== 'Space' || isTextField(e.target)) return;
+      if (e.code !== 'Space' || isTextField(e.target) || isControl(e.target)) return;
       spaceHeld.current = true;
       e.preventDefault();
     };

@@ -99,3 +99,11 @@ test('İngilizce arayüz', () => {
   expect(screen.getByRole('button', { name: 'Fit' })).toBeInTheDocument();
   expect(screen.getByText('Not calibrated')).toBeInTheDocument();
 });
+
+test('tuval dışına bırakılan görsel de yüklenir; tarayıcının varsayılanı engellenir', async () => {
+  const { store } = renderApp(<AppShell />, 'tr');
+  const panel = screen.getByText('Henüz seri yok');
+  expect(fireEvent.dragOver(panel, { dataTransfer: fakeDataTransfer({ files: [png()] }) })).toBe(false);
+  expect(fireEvent.drop(panel, { dataTransfer: fakeDataTransfer({ files: [png('kenar.png')] }) })).toBe(false);
+  await waitFor(() => expect(store.getState().history.present.image?.name).toBe('kenar.png'));
+});

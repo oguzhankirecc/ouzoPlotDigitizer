@@ -15,7 +15,7 @@ export function AppShell() {
   const hasImage = useApp(s => s.decoded !== null);
   const error = useApp(s => s.error);
   const clearError = useApp(s => s.clearError);
-  const { accept, onDrop } = useImageIntake();
+  const { accept } = useImageIntake();
   const openPicker = () => fileInput.current?.click();
   const nextLang = i18n.language === 'tr' ? 'en' : 'tr';
 
@@ -44,8 +44,6 @@ export function AppShell() {
         <main
           className="canvas-area"
           data-testid="canvas-area"
-          onDragOver={e => e.preventDefault()}
-          onDrop={e => { e.preventDefault(); onDrop(e.dataTransfer); }}
         >
           <CanvasView />
           <Toolbar onOpen={openPicker} />

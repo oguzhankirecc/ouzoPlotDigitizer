@@ -35,10 +35,22 @@ export function useImageIntake() {
     return () => window.removeEventListener('paste', onPaste);
   }, [accept]);
 
-  const onDrop = useCallback((dt: DataTransfer | null) => {
-    const file = firstImageFile(dt) ?? dt?.files?.[0] ?? null;
-    if (file) void accept(file);
+  // Drops anywhere in the window: a near miss must not let the browser open the file and unload the app.
+  useEffect(() => {
+    const onDragOver = (e: DragEvent) => e.preventDefault();
+    const onDrop = (e: DragEvent) => {
+      e.preventDefault();
+      const dt = e.dataTransfer;
+      const file = firstImageFile(dt) ?? dt?.files?.[0] ?? null;
+      if (file) void accept(file);
+    };
+    window.addEventListener('dragover', onDragOver);
+    window.addEventListener('drop', onDrop);
+    return () => {
+      window.removeEventListener('dragover', onDragOver);
+      window.removeEventListener('drop', onDrop);
+    };
   }, [accept]);
 
-  return { accept, onDrop };
+  return { accept };
 }
