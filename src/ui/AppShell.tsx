@@ -63,7 +63,7 @@ export function AppShell() {
               <button type="button" onClick={clearError}>{t('error.dismiss')}</button>
             </div>
           )}
-          <div className="loupe-slot"><Loupe /></div>
+          <Loupe />
         </main>
       </div>
       <StatusBar />

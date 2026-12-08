@@ -1,12 +1,15 @@
 import { useEffect, useRef } from 'react';
 import { useApp } from '../state/store';
-import { LOUPE_SIZE, loupeScale, loupeSource } from './loupeMath';
+import { LOUPE_MARGIN, LOUPE_SIZE, loupeCorner, loupeScale, loupeSource } from './loupeMath';
+import { imageToScreen } from './viewport';
 
 /** Magnified view around the cursor, shown while the cursor is over the image. */
 export function Loupe() {
   const cursor = useApp(s => s.cursor);
   const decoded = useApp(s => s.decoded);
-  const scale = useApp(s => s.viewport.scale);
+  const viewport = useApp(s => s.viewport);
+  const viewHeight = useApp(s => s.viewSize.height);
+  const scale = viewport.scale;
   const ref = useRef<HTMLCanvasElement>(null);
   const inside = !!cursor && !!decoded
     && cursor.x >= 0 && cursor.y >= 0 && cursor.x < decoded.width && cursor.y < decoded.height;
@@ -34,14 +37,17 @@ export function Loupe() {
     ctx.stroke();
   }, [inside, cursor, decoded, scale]);
 
-  if (!inside) return null;
+  if (!inside || !cursor) return null;
+  const corner = loupeCorner(imageToScreen(viewport, cursor), viewHeight);
   return (
-    <canvas
-      ref={ref}
-      data-testid="loupe"
-      className="loupe"
-      style={{ width: LOUPE_SIZE, height: LOUPE_SIZE }}
-      aria-hidden="true"
-    />
+    <div className="loupe-slot" data-corner={corner} style={{ bottom: LOUPE_MARGIN, [corner]: LOUPE_MARGIN }}>
+      <canvas
+        ref={ref}
+        data-testid="loupe"
+        className="loupe"
+        style={{ width: LOUPE_SIZE, height: LOUPE_SIZE }}
+        aria-hidden="true"
+      />
+    </div>
   );
 }

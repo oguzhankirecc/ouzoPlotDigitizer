@@ -61,7 +61,9 @@ export function drawCalibration(
     ctx.moveTo(s.x - ARM, s.y); ctx.lineTo(s.x + ARM, s.y);
     ctx.moveTo(s.x, s.y - ARM); ctx.lineTo(s.x, s.y + ARM);
     ctx.stroke();
+    // X labels go up-right, Y labels up-left, so X1 and Y1 on a shared origin stay readable.
     ctx.fillStyle = color;
-    ctx.fillText(labelOf(slot), s.x + RING + 3, s.y - RING - 3);
+    ctx.textAlign = axisOf(slot) === 'x' ? 'left' : 'right';
+    ctx.fillText(labelOf(slot), s.x + (axisOf(slot) === 'x' ? 1 : -1) * (RING + 3), s.y - RING - 3);
   }
 }
