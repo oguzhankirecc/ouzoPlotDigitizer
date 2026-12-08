@@ -1,3 +1,5 @@
+import type { CalDraft, CalSlot } from '../core/calibrationDraft';
+import { drawCalibration } from './calibrationView';
 import type { DecodedImage } from './imageInput';
 import type { Viewport } from './viewport';
 
@@ -13,6 +15,8 @@ export interface Scene {
   dpr: number;
   viewport: Viewport;
   image: DecodedImage | null;
+  /** Calibration markers; drawn only while the calibrate tool is active. */
+  calibration?: { draft: CalDraft; selected: CalSlot | null } | null;
 }
 
 export function drawScene(ctx: CanvasRenderingContext2D, scene: Scene): void {
@@ -27,6 +31,7 @@ export function drawScene(ctx: CanvasRenderingContext2D, scene: Scene): void {
   ctx.drawImage(image.source, 0, 0);
 
   if (v.scale >= PIXEL_GRID_FROM) drawPixelGrid(ctx, scene, image);
+  if (scene.calibration) drawCalibration(ctx, scene.calibration.draft, scene.calibration.selected, v, dpr);
 }
 
 /** Pixel boundaries of the visible part of the image, 1 device pixel wide. */
