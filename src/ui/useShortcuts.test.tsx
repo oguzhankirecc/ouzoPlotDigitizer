@@ -1,4 +1,5 @@
 import { act, fireEvent, waitFor } from '@testing-library/react';
+import type { LinePart } from '../core/types';
 import { fakeDataTransfer } from '../test/dataTransfer';
 import { renderApp } from '../test/renderApp';
 import { AppShell } from './AppShell';
@@ -106,4 +107,87 @@ test('Ctrl+Z ve Ctrl+Y / Ctrl+Shift+Z kalibrasyonu geri alır ve yineler', async
   key('z', { ctrlKey: true });
   key('Z', { ctrlKey: true, shiftKey: true });
   expect(store.getState().history.present.calibration?.y.v2).toBe(60);
+});
+
+describe('çizim ve seçim kısayolları', () => {
+  async function withLine() {
+    const r = await setup();
+    act(() => {
+      const s = r.store.getState();
+      s.setTool('line');
+      s.drawClick({ x: 100, y: 500 }, 1);
+      s.drawClick({ x: 900, y: 500 }, 1);
+    });
+    return r;
+  }
+  const L = (r: Awaited<ReturnType<typeof setup>>) => r.store.getState().history.present.series[0].parts[0] as LinePart;
+
+  test('P, L, S araçları', async () => {
+    const { store } = await setup();
+    key('p'); expect(store.getState().tool).toBe('point');
+    key('l'); expect(store.getState().tool).toBe('line');
+    key('s'); expect(store.getState().tool).toBe('spline');
+  });
+
+  test('Enter eğriyi bitirir', async () => {
+    const { store } = await setup();
+    act(() => {
+      store.getState().setTool('spline');
+      store.getState().drawClick({ x: 0, y: 0 }, 1);
+      store.getState().drawClick({ x: 50, y: 50 }, 1);
+    });
+    key('Enter');
+    expect(store.getState().history.present.series[0].parts).toHaveLength(1);
+  });
+
+  test('Esc sırası: çizim → seçim → araç', async () => {
+    const r = await withLine();
+    act(() => r.store.getState().drawClick({ x: 5, y: 5 }, 1));
+    expect(r.store.getState().drawing).not.toBeNull();
+    key('Escape');
+    expect(r.store.getState().drawing).toBeNull();
+    expect(r.store.getState().selection.parts).toHaveLength(1);
+    key('Escape');
+    expect(r.store.getState().selection.parts).toHaveLength(0);
+    expect(r.store.getState().tool).toBe('line');
+    key('Escape');
+    expect(r.store.getState().tool).toBe('select');
+  });
+
+  test('ok tuşu seçimi ekran pikseliyle kaydırır; basılı tutma tek girdi', async () => {
+    const r = await withLine();
+    act(() => r.store.setState({ viewport: { scale: 2, offsetX: 0, offsetY: 0 } }));
+    const n = r.store.getState().history.past.length;
+    for (let i = 0; i < 5; i++) expect(key('ArrowRight')).toBe(false);
+    key('ArrowDown', { shiftKey: true });
+    expect(L(r).ends[0].x).toBeCloseTo(100 + 5 * 0.5, 9);
+    expect(L(r).ends[0].y).toBeCloseTo(500 + 5, 9);
+    expect(r.store.getState().history.past).toHaveLength(n + 1);
+  });
+
+  test('Delete seçimi siler', async () => {
+    const r = await withLine();
+    expect(key('Delete')).toBe(false);
+    expect(r.store.getState().history.present.series[0].parts).toHaveLength(0);
+  });
+
+  test('+ ve − seçili parçanın N\'ini değiştirir', async () => {
+    const r = await withLine();
+    key('+'); key('=');
+    expect(L(r).n).toBe(12);
+    key('-');
+    expect(L(r).n).toBe(11);
+  });
+
+  test('metin kutusunda çizim/seçim kısayolları çalışmaz', async () => {
+    const r = await withLine();
+    const input = document.createElement('input');
+    document.body.appendChild(input);
+    const h = r.store.getState().history;
+    for (const k of ['Delete', 'Backspace', '+', '-', 'ArrowLeft', 'p', 'Enter', 'Escape']) expect(key(k, {}, input)).toBe(true);
+    expect(r.store.getState().history).toBe(h);
+    expect(r.store.getState().tool).toBe('line');
+    expect(r.store.getState().selection.parts).toHaveLength(1);
+    input.remove();
+  });
 });
