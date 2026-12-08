@@ -3,3 +3,9 @@ dist/
 .superpowers/
 coverage/
 *.log
+dist-ssr/
+*.local
+.vscode/*
+!.vscode/extensions.json
+.idea/
+.DS_Store
