@@ -1,6 +1,7 @@
 import { createTransform } from './calibration';
 import { canJoin, isJointKindAllowed, JointError, partnerOf } from './joints';
 import { findPart, partSamples } from './model';
+import { vertexArray, type VertexKind } from './vertices';
 import type {
   AxisCalibration, Calibration, EndName, EndRef, JointKind, Part, PointRef, Project, Series, SortOrder, Vec2,
 } from './types';
@@ -24,7 +25,6 @@ function replacePart(s: Series, part: Part): Series {
   return { ...s, parts: s.parts.map(q => (q.id === part.id ? part : q)) };
 }
 
-type VertexKind = PointRef['kind'];
 interface Vertex { partId: string; kind: VertexKind; index: number }
 
 const key = (v: Vertex) => `${v.partId}|${v.kind === 'detached' ? 'd' : 'v'}|${v.index}`;
@@ -50,13 +50,6 @@ function getVertex(part: Part, v: Vertex): Vec2 {
   const q = arr?.[v.index];
   if (!q) throw new RangeError(`no ${v.kind} #${v.index} in part ${part.id}`);
   return q;
-}
-
-function vertexArray(part: Part, kind: VertexKind): Vec2[] | undefined {
-  if (kind === 'detached') return part.type === 'points' ? undefined : part.detached ?? undefined;
-  if (kind === 'end') return part.type === 'line' ? part.ends : undefined;
-  if (kind === 'control') return part.type === 'spline' ? part.controls : undefined;
-  return part.type === 'points' ? part.points : undefined;
 }
 
 function withVertexArray(part: Part, kind: VertexKind, arr: Vec2[]): Part {
@@ -225,4 +218,87 @@ export function setCalibration(p: Project, cal: Calibration | null): Project {
   if (cal !== null) createTransform(cal);
   if (sameCalibration(p.calibration, cal)) return p;
   return { ...p, calibration: cal };
+}
+
+/** Name, colour and visibility stay editable while a series is locked. */
+export function setSeriesProps(
+  p: Project, seriesId: string, props: Partial<Pick<Series, 'name' | 'color' | 'visible'>>,
+): Project {
+  const s = p.series.find(q => q.id === seriesId);
+  if (!s) throw new Error(`series ${seriesId} not found`);
+  const changed = (Object.keys(props) as (keyof typeof props)[]).some(k => props[k] !== undefined && props[k] !== s[k]);
+  if (!changed) return p;
+  return { ...p, series: p.series.map(q => (q.id === seriesId ? { ...q, ...props } : q)) };
+}
+
+export function setSeriesLocked(p: Project, seriesId: string, locked: boolean): Project {
+  const s = p.series.find(q => q.id === seriesId);
+  if (!s) throw new Error(`series ${seriesId} not found`);
+  if (s.locked === locked) return p;
+  return { ...p, series: p.series.map(q => (q.id === seriesId ? { ...q, locked } : q)) };
+}
+
+export function deleteSeries(p: Project, seriesId: string): Project {
+  if (!p.series.some(q => q.id === seriesId)) return p;
+  return { ...p, series: p.series.filter(q => q.id !== seriesId) };
+}
+
+export function appendPoint(p: Project, seriesId: string, partId: string, pt: Vec2): Project {
+  return updateSeries(p, seriesId, s => {
+    const part = findPart(s, partId);
+    if (part.type !== 'points') throw new RangeError(`part ${partId} is not a points part`);
+    return replacePart(s, { ...part, points: [...part.points, { ...pt }] });
+  });
+}
+
+/**
+ * Deletes vertices. A point leaves its points part; a control leaves its spline, and a joint on a
+ * removed end control goes with it; a detached point leaves the detached list. A part left with
+ * no points, fewer than two controls, or a line end selected is deleted whole.
+ */
+export function deleteVertices(p: Project, refs: PointRef[]): Project {
+  const bySeries = new Map<string, PointRef[]>();
+  for (const r of refs) bySeries.set(r.seriesId, [...(bySeries.get(r.seriesId) ?? []), r]);
+  let out = p;
+  for (const [seriesId, list] of bySeries) {
+    out = updateSeries(out, seriesId, s => {
+      let next = s;
+      for (const partId of new Set(list.map(r => r.partId))) {
+        const part = next.parts.find(q => q.id === partId);
+        if (!part) continue;
+        const mine = list.filter(r => r.partId === partId);
+        if (part.type === 'line' && mine.some(r => r.kind === 'end')) { next = removePart(next, partId); continue; }
+        let updated: Part = part;
+        const droppedEnds: EndName[] = [];
+        for (const kind of ['point', 'control', 'detached'] as const) {
+          const idx = new Set(mine.filter(r => r.kind === kind).map(r => r.index));
+          const arr = vertexArray(updated, kind);
+          if (!arr || idx.size === 0) continue;
+          if (kind === 'control') {
+            if (idx.has(0)) droppedEnds.push('start');
+            if (idx.has(arr.length - 1)) droppedEnds.push('end');
+          }
+          updated = withVertexArray(updated, kind, arr.filter((_, i) => !idx.has(i)));
+        }
+        const empty = (updated.type === 'points' && updated.points.length === 0)
+          || (updated.type === 'spline' && updated.controls.length < 2);
+        if (empty) { next = removePart(next, partId); continue; }
+        next = replacePart(next, updated);
+        if (droppedEnds.length > 0) {
+          next = { ...next, joints: next.joints.filter(j => !droppedEnds.some(e =>
+            (j.a[0] === partId && j.a[1] === e) || (j.b[0] === partId && j.b[1] === e))) };
+        }
+      }
+      return next;
+    });
+  }
+  return out;
+}
+
+function removePart(s: Series, partId: string): Series {
+  return {
+    ...s,
+    parts: s.parts.filter(q => q.id !== partId),
+    joints: s.joints.filter(j => j.a[0] !== partId && j.b[0] !== partId),
+  };
 }

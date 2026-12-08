@@ -1,11 +1,12 @@
 import {
-  addPart, addSeries, deletePart, joinEnds, movePoints, reversePart, sameCalibration, setCalibration,
+  addPart, addSeries, appendPoint, deletePart, deleteSeries, deleteVertices, setSeriesLocked, setSeriesProps, joinEnds, movePoints, reversePart, sameCalibration, setCalibration,
   setDetached, setJointKind, setN, setOrder, setPointPosition, splitJoint,
 } from './commands';
 import { CalibrationError } from './calibration';
 import { JointError } from './joints';
+import { parseProject, serializeProject } from './projectFile';
 import { createProject, createSeries, findPart, lineOf, partSamples, pointsOf, splineOf } from './model';
-import type { Calibration, LinePart, Project, SplinePart } from './types';
+import type { Calibration, LinePart, PointRef, Project, SplinePart } from './types';
 
 const base: Project = {
   ...createProject(), series: [{
@@ -145,4 +146,65 @@ test('sameCalibration', () => {
   expect(sameCalibration(cal, null)).toBe(false);
   expect(sameCalibration(cal, { ...cal, y: { ...cal.y, scale: 'log' } })).toBe(false);
   expect(sameCalibration(cal, structuredClone(cal))).toBe(true);
+});
+
+const locked = (p: Project): Project => ({ ...p, series: p.series.map(s => ({ ...s, locked: true })) });
+
+test('setSeriesProps ad, renk, görünürlük; kilitliyken de çalışır', () => {
+  const p = setSeriesProps(base, 'A', { name: 'B', color: '#123456', visible: false });
+  expect(A(p)).toMatchObject({ name: 'B', color: '#123456', visible: false });
+  expect(setSeriesProps(p, 'A', { name: 'B' })).toBe(p);
+  expect(A(setSeriesProps(locked(base), 'A', { name: 'Z' })).name).toBe('Z');
+});
+
+test('setSeriesLocked ve deleteSeries', () => {
+  const p = setSeriesLocked(base, 'A', true);
+  expect(A(p).locked).toBe(true);
+  expect(setSeriesLocked(p, 'A', true)).toBe(p);
+  expect(A(setSeriesLocked(p, 'A', false)).locked).toBe(false);
+  expect(deleteSeries(base, 'A').series).toEqual([]);
+});
+
+test('appendPoint nokta parçasına ekler; kilitliyken değişmez', () => {
+  const p0 = addPart(base, 'A', { ...pointsOf([{ x: 1, y: 1 }]), id: 'P' });
+  const p = appendPoint(p0, 'A', 'P', { x: 2, y: 3 });
+  expect(findPart(A(p), 'P')).toMatchObject({ points: [{ x: 1, y: 1 }, { x: 2, y: 3 }] });
+  expect(appendPoint(locked(p0), 'A', 'P', { x: 9, y: 9 })).toEqual(locked(p0));
+});
+
+const ref = (partId: string, kind: 'end' | 'control' | 'point' | 'detached', index: number) =>
+  ({ seriesId: 'A', partId, kind, index }) as PointRef;
+
+test('deleteVertices: nokta parçasından birden çok nokta; son nokta parçayı siler', () => {
+  const p0 = addPart(base, 'A', { ...pointsOf([0, 1, 2, 3, 4].map(i => ({ x: i, y: i }))), id: 'P' });
+  const p = deleteVertices(p0, [ref('P', 'point', 1), ref('P', 'point', 3)]);
+  expect(findPart(A(p), 'P')).toMatchObject({ points: [{ x: 0, y: 0 }, { x: 2, y: 2 }, { x: 4, y: 4 }] });
+  const one = addPart(base, 'A', { ...pointsOf([{ x: 1, y: 1 }]), id: 'Q' });
+  expect(A(deleteVertices(one, [ref('Q', 'point', 0)])).parts.map(q => q.id)).toEqual(['L', 'S']);
+});
+
+test('deleteVertices: eğri kontrolü; 2 altına düşen eğri silinir', () => {
+  const p = deleteVertices(base, [ref('S', 'control', 1)]);
+  expect((findPart(A(p), 'S') as SplinePart).controls).toEqual([{ x: 10, y: 0 }, { x: 30, y: 0 }]);
+  const gone = deleteVertices(p, [ref('S', 'control', 1)]);
+  expect(A(gone).parts.map(q => q.id)).toEqual(['L']);
+  expect(A(gone).joints).toEqual([]);
+});
+
+test('deleteVertices: eklemli uç kontrol silinince eklem kalkar ve proje geçerli kalır', () => {
+  const p = deleteVertices(base, [ref('S', 'control', 0)]);
+  expect(A(p).joints).toEqual([]);
+  expect((findPart(A(p), 'S') as SplinePart).controls).toEqual([{ x: 20, y: 10 }, { x: 30, y: 0 }]);
+  expect(() => parseProject(serializeProject(p))).not.toThrow();
+});
+
+test('deleteVertices: doğru ucu parçayı siler; kilitliyken değişmez', () => {
+  expect(A(deleteVertices(base, [ref('L', 'end', 0)])).parts.map(q => q.id)).toEqual(['S']);
+  expect(deleteVertices(locked(base), [ref('L', 'end', 0)])).toEqual(locked(base));
+});
+
+test('deleteVertices: bağımsız nokta diziden çıkar', () => {
+  const p0 = setDetached(base, 'A', 'L', true);
+  const p = deleteVertices(p0, [ref('L', 'detached', 0)]);
+  expect((findPart(A(p), 'L') as LinePart).detached).toHaveLength(9);
 });
