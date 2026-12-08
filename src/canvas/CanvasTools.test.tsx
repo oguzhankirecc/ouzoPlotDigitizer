@@ -120,3 +120,29 @@ test('nokta aracı tıklanan yere nokta koyar', async () => {
   expect(t.parts()).toHaveLength(1);
   expect(t.parts()[0]).toMatchObject({ type: 'points' });
 });
+
+test('seçili parçanın tutamacını sürüklemek yalnız o noktayı taşır', async () => {
+  const t = await setup('line');
+  t.click({ x: 100, y: 500 });
+  t.click({ x: 900, y: 500 });
+  act(() => t.store.getState().setTool('select'));
+  expect(t.store.getState().selection.parts).toHaveLength(1);       // çizilen doğru seçili
+  t.down({ x: 900, y: 500 });
+  t.move({ x: 900, y: 450 });
+  t.up({ x: 900, y: 400 });
+  const L = t.parts()[0] as LinePart;
+  expect(L.ends[0].y).toBeCloseTo(500, 6);
+  expect(L.ends[1].y).toBeCloseTo(400, 6);
+});
+
+test('seçili birden çok tepe noktasından birini sürüklemek hepsini taşır', async () => {
+  const t = await withLine();
+  t.click({ x: 100, y: 500 });
+  t.click({ x: 900, y: 500 }, { shiftKey: true });
+  t.down({ x: 900, y: 500 });
+  t.move({ x: 900, y: 450 });
+  t.up({ x: 900, y: 400 });
+  const L = t.parts()[0] as LinePart;
+  expect(L.ends[0].y).toBeCloseTo(400, 6);
+  expect(L.ends[1].y).toBeCloseTo(400, 6);
+});

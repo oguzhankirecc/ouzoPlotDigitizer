@@ -67,7 +67,7 @@ function SeriesRow({ s, active }: { s: Series; active: boolean }) {
       </button>
       <button
         type="button"
-        className="icon"
+        className="icon lock"
         aria-label={t(s.locked ? 'panel.unlock' : 'panel.lock')}
         title={t(s.locked ? 'panel.unlock' : 'panel.lock')}
         aria-pressed={s.locked}

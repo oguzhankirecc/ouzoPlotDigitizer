@@ -261,11 +261,14 @@ function selectionOf(hit: NonNullable<Hit>): Selection {
   return hit.kind === 'vertex' ? { parts: [], vertices: [hit.ref] } : { parts: [hit.key], vertices: [] };
 }
 
+/**
+ * Whether pressing on `hit` drags the whole current selection. A vertex counts only when it was
+ * selected itself: grabbing a handle of a selected part reshapes that part, it does not move it.
+ */
 function isSelected(sel: Selection, hit: NonNullable<Hit>): boolean {
   if (hit.kind === 'part') return sel.parts.some(k => k.seriesId === hit.key.seriesId && k.partId === hit.key.partId);
   const r = hit.ref;
-  return sel.parts.some(k => k.seriesId === r.seriesId && k.partId === r.partId)
-    || sel.vertices.some(q => q.seriesId === r.seriesId && q.partId === r.partId && q.kind === r.kind && q.index === r.index);
+  return sel.vertices.some(q => q.seriesId === r.seriesId && q.partId === r.partId && q.kind === r.kind && q.index === r.index);
 }
 
 function local(el: Element, e: { clientX: number; clientY: number }): Vec2 {

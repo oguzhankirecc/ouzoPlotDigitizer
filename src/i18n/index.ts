@@ -40,6 +40,11 @@ export function initI18n(lang?: Lang): i18n {
     interpolation: { escapeValue: false },
     initAsync: false,
   });
-  instance.on('languageChanged', writeStored);
+  // Keep <html lang> in step: CSS text-transform (e.g. Turkish dotted İ) depends on it.
+  document.documentElement.lang = instance.language;
+  instance.on('languageChanged', (lng: string) => {
+    writeStored(lng);
+    document.documentElement.lang = lng;
+  });
   return instance;
 }
