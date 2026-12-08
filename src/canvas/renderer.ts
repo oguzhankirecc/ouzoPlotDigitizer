@@ -1,0 +1,53 @@
+import type { DecodedImage } from './imageInput';
+import type { Viewport } from './viewport';
+
+export const BACKGROUND = '#e9ebef';
+export const SHARP_PIXELS_FROM = 4;
+export const PIXEL_GRID_FROM = 16;
+const GRID_COLOR = 'rgba(0,0,0,0.15)';
+
+export interface Scene {
+  /** CSS pixels. */
+  width: number;
+  height: number;
+  dpr: number;
+  viewport: Viewport;
+  image: DecodedImage | null;
+}
+
+export function drawScene(ctx: CanvasRenderingContext2D, scene: Scene): void {
+  const { width, height, dpr, viewport: v, image } = scene;
+  ctx.setTransform(dpr, 0, 0, dpr, 0, 0);
+  ctx.fillStyle = BACKGROUND;
+  ctx.fillRect(0, 0, width, height);
+  if (!image) return;
+
+  ctx.imageSmoothingEnabled = v.scale < SHARP_PIXELS_FROM;
+  ctx.setTransform(dpr * v.scale, 0, 0, dpr * v.scale, dpr * v.offsetX, dpr * v.offsetY);
+  ctx.drawImage(image.source, 0, 0);
+
+  if (v.scale >= PIXEL_GRID_FROM) drawPixelGrid(ctx, scene, image);
+}
+
+/** Pixel boundaries of the visible part of the image, 1 device pixel wide. */
+function drawPixelGrid(ctx: CanvasRenderingContext2D, scene: Scene, image: DecodedImage): void {
+  const { width, height, dpr, viewport: v } = scene;
+  const x0 = Math.max(0, Math.floor(-v.offsetX / v.scale));
+  const x1 = Math.min(image.width, Math.ceil((width - v.offsetX) / v.scale));
+  const y0 = Math.max(0, Math.floor(-v.offsetY / v.scale));
+  const y1 = Math.min(image.height, Math.ceil((height - v.offsetY) / v.scale));
+  if (x1 < x0 || y1 < y0) return;
+  const dev = (img: number, off: number) => Math.round(dpr * (img * v.scale + off)) + 0.5;
+  const top = dev(y0, v.offsetY), bottom = dev(y1, v.offsetY);
+  const left = dev(x0, v.offsetX), right = dev(x1, v.offsetX);
+
+  ctx.setTransform(1, 0, 0, 1, 0, 0);
+  ctx.strokeStyle = GRID_COLOR;
+  ctx.lineWidth = 1;
+  ctx.beginPath();
+  for (let i = x0; i <= x1; i++) { const X = dev(i, v.offsetX); ctx.moveTo(X, top); ctx.lineTo(X, bottom); }
+  ctx.stroke();
+  ctx.beginPath();
+  for (let j = y0; j <= y1; j++) { const Y = dev(j, v.offsetY); ctx.moveTo(left, Y); ctx.lineTo(right, Y); }
+  ctx.stroke();
+}
