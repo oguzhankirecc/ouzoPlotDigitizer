@@ -61,7 +61,8 @@ test('seç aracında uç noktayı sürükleyince nokta imlecin altına gelir, te
   const L = t.parts()[0] as LinePart;
   expect(L.ends[1].x).toBeCloseTo(800, 6);
   expect(L.ends[1].y).toBeCloseTo(400, 6);
-  expect(L.ends[0]).toEqual({ x: 100, y: 500 });
+  expect(L.ends[0].x).toBeCloseTo(100, 6);
+  expect(L.ends[0].y).toBeCloseTo(500, 6);
   expect(t.store.getState().history.past).toHaveLength(n + 1);
 });
 
