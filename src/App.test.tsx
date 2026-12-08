@@ -1,12 +1,10 @@
-import { render, screen } from '@testing-library/react';
+import { screen } from '@testing-library/react';
 import userEvent from '@testing-library/user-event';
-import { I18nextProvider } from 'react-i18next';
-import { initI18n } from './i18n';
 import App from './App';
+import { renderApp } from './test/renderApp';
 
 test('Türkçe açılır ve İngilizceye geçer', async () => {
-  const i18n = initI18n('tr');
-  render(<I18nextProvider i18n={i18n}><App /></I18nextProvider>);
+  renderApp(<App />, 'tr');
   expect(screen.getByRole('heading', { name: 'ouzoPlotDigitizer' })).toBeInTheDocument();
   expect(screen.getByText('Grafikten veriye')).toBeInTheDocument();
   await userEvent.click(screen.getByRole('button', { name: 'English' }));

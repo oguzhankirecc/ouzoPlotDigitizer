@@ -1,4 +1,20 @@
 {
   "app": { "tagline": "From plot to data" },
-  "lang": { "switch": "Türkçe" }
+  "lang": { "switch": "Türkçe" },
+  "toolbar": {
+    "open": "Open image",
+    "fit": "Fit",
+    "actual": "100%",
+    "zoomIn": "Zoom in",
+    "zoomOut": "Zoom out"
+  },
+  "panel": { "series": "Series", "noSeries": "No series yet" },
+  "empty": { "hint": "Drop an image here, paste with Ctrl+V, or open one" },
+  "status": { "noCursor": "—", "zoom": "{{value}}%", "notCalibrated": "Not calibrated" },
+  "confirm": { "replaceWork": "A new image will discard the current work. Continue?" },
+  "error": {
+    "notImage": "This file is not an image.",
+    "decodeFailed": "The image could not be opened.",
+    "dismiss": "Dismiss"
+  }
 }

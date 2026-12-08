@@ -1,4 +1,20 @@
 {
   "app": { "tagline": "Grafikten veriye" },
-  "lang": { "switch": "English" }
+  "lang": { "switch": "English" },
+  "toolbar": {
+    "open": "Görsel aç",
+    "fit": "Sığdır",
+    "actual": "%100",
+    "zoomIn": "Yakınlaştır",
+    "zoomOut": "Uzaklaştır"
+  },
+  "panel": { "series": "Seriler", "noSeries": "Henüz seri yok" },
+  "empty": { "hint": "Görseli buraya sürükle, Ctrl+V ile yapıştır veya aç" },
+  "status": { "noCursor": "—", "zoom": "%{{value}}", "notCalibrated": "Kalibre değil" },
+  "confirm": { "replaceWork": "Yeni görsel mevcut çalışmayı silecek. Devam edilsin mi?" },
+  "error": {
+    "notImage": "Bu dosya bir görsel değil.",
+    "decodeFailed": "Görsel açılamadı.",
+    "dismiss": "Kapat"
+  }
 }
