@@ -176,3 +176,28 @@ test('görsel yokken setCursor imleci boş bırakır', () => {
   s.getState().setCursor({ x: 1, y: 2 });
   expect(s.getState().cursor).toBeNull();
 });
+
+test('kaydedilmemiş taslakta geri al önce taslağı geri alır, eski düzenlemeye dokunmaz', async () => {
+  const s = await calibrated();
+  s.getState().setCalValue('x2', '20');
+  s.getState().commitCal();
+  const h = s.getState().history;
+  s.getState().setCalScale('x', 'log');                 // X1 = 0 → geçersiz, işlenmez
+  s.getState().undo();
+  expect(s.getState().history).toBe(h);
+  expect(s.getState().calDraft?.scale.x).toBe('linear');
+  expect(s.getState().calDraft?.values.x2).toBe('20');
+});
+
+test('yarım yerleştirmede geri al son yerleştirilen noktayı kaldırır', async () => {
+  const s = await loaded();
+  s.getState().placeCalPoint(PTS[0]);
+  s.getState().placeCalPoint(PTS[1]);
+  s.getState().setCalValue('x1', '5');
+  s.getState().undo();
+  expect(s.getState().calDraft?.points.x2).toBeNull();
+  expect(s.getState().calDraft?.points.x1).toEqual(PTS[0]);
+  expect(s.getState().calDraft?.values.x1).toBe('5');
+  s.getState().undo();
+  expect(s.getState().calDraft?.points.x1).toBeNull();
+});

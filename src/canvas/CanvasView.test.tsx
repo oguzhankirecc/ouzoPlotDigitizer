@@ -123,8 +123,9 @@ test('noktaya basıp sürükleyince nokta kayar, bırakınca bir kez işlenir', 
   expect(store.getState().history.past.length).toBe(n);
   fireEvent.pointerUp(canvas, { button: 0, clientX: 733, clientY: 510, pointerId: 1 });
   const p = store.getState().calDraft!.points.x2!;
-  expect(p.x).toBeCloseTo(start.x + 30 / v.scale, 9);
-  expect(p.y).toBeCloseTo(start.y + 10 / v.scale, 9);
+  // Sürükleme başlayınca nokta imlecin tam altına gelir (büyüteç artısıyla hizalama için).
+  expect(p).toEqual(screenToImage(v, { x: 733, y: 510 }));
+  expect(start).not.toEqual(p);
   expect(store.getState().history.past.length).toBe(n + 1);
   expect(store.getState().history.present.calibration?.x.p2).toEqual(p);
 });

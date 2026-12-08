@@ -22,11 +22,12 @@ export function CanvasView() {
   const panFrom = useRef<Vec2 | null>(null);
   const [panning, setPanning] = useState(false);
   /**
-   * Press on a calibration marker: the grab offset (point − cursor, image px) and where it started.
-   * It becomes a drag only after moving DRAG_THRESHOLD px; a plain click while points are still
-   * missing places the next one there instead (X1 and Y1 often share the origin).
+   * Press on a calibration marker and where it started. It becomes a drag only after moving
+   * DRAG_THRESHOLD px; a plain click while points are still missing places the next one there
+   * instead (X1 and Y1 often share the origin). While dragging, the point sits exactly under the
+   * cursor, so the loupe crosshair shows where it lands.
    */
-  const drag = useRef<{ slot: CalSlot; offset: Vec2; start: Vec2; img: Vec2; moved: boolean } | null>(null);
+  const drag = useRef<{ slot: CalSlot; start: Vec2; img: Vec2; moved: boolean } | null>(null);
   const [dragging, setDragging] = useState(false);
   const [overMarker, setOverMarker] = useState(false);
 
@@ -99,9 +100,8 @@ export function CanvasView() {
     const img = screenToImage(s.viewport, screen);
     const hit = hitCalPoint(s.calDraft, s.viewport, screen);
     if (hit) {
-      const p = s.calDraft.points[hit]!;
       s.selectCal(hit);
-      drag.current = { slot: hit, offset: { x: p.x - img.x, y: p.y - img.y }, start: screen, img, moved: false };
+      drag.current = { slot: hit, start: screen, img, moved: false };
       e.currentTarget.setPointerCapture?.(e.pointerId);
     } else {
       s.placeCalPoint(img);
@@ -121,7 +121,7 @@ export function CanvasView() {
       setDragging(true);
     }
     if (g?.moved) {
-      s.moveCalPoint(g.slot, { x: img.x + g.offset.x, y: img.y + g.offset.y });
+      s.moveCalPoint(g.slot, img);
     } else if (!g) {
       const d = s.tool === 'calibrate' ? s.calDraft : null;
       setOverMarker(d !== null && hitCalPoint(d, s.viewport, p) !== null);

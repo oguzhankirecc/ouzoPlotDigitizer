@@ -4,7 +4,7 @@ import { createStore, type StoreApi } from 'zustand/vanilla';
 import type { DecodedImage } from '../canvas/imageInput';
 import { fitToView, panBy, zoomAt, zoomTo, type Viewport } from '../canvas/viewport';
 import {
-  draftFromCalibration, draftToCalibration, emptyDraft, nextSlot, type CalDraft, type CalSlot,
+  CAL_SLOTS, draftFromCalibration, parseNumber, draftToCalibration, emptyDraft, nextSlot, type CalDraft, type CalSlot,
 } from '../core/calibrationDraft';
 import { sameCalibration, setCalibration } from '../core/commands';
 import { apply, createHistory, redo, undo, type History } from '../core/history';
@@ -55,6 +55,19 @@ export interface AppState {
 }
 
 const ZOOM_STEP = 1.25;
+
+const sameText = (a: string, b: string) => {
+  const x = parseNumber(a), y = parseNumber(b);
+  return x !== null && y !== null ? x === y : a.trim() === b.trim();
+};
+/** Whether two drafts describe the same calibration (values compared as numbers when both parse). */
+function sameDraft(a: CalDraft, b: CalDraft): boolean {
+  return a.scale.x === b.scale.x && a.scale.y === b.scale.y && CAL_SLOTS.every(sl => {
+    const p = a.points[sl], q = b.points[sl];
+    const samePoint = p === null || q === null ? p === q : p.x === q.x && p.y === q.y;
+    return samePoint && sameText(a.values[sl], b.values[sl]);
+  });
+}
 
 export function createAppStore(deps: { decode: (dataUrl: string) => Promise<DecodedImage> }): StoreApi<AppState> {
   return createStore<AppState>()((set, get) => {
@@ -170,7 +183,23 @@ export function createAppStore(deps: { decode: (dataUrl: string) => Promise<Deco
         if (!r.ok || sameCalibration(r.cal, get().history.present.calibration)) return;
         set({ history: apply(get().history, p => setCalibration(p, r.cal)) });
       },
-      undo() { restore(undo(get().history)); },
+      undo() {
+        // Uncommitted draft edits are undone first, so Ctrl+Z never reaches past them to an older edit.
+        const d = get().calDraft;
+        if (d) {
+          const committed = draftFromCalibration(get().history.present.calibration);
+          if (!sameDraft(d, committed)) {
+            // Points are placed in slot order, so the last uncommitted one is the latest placement.
+            const placed = [...CAL_SLOTS].reverse().find(sl => d.points[sl] && !committed.points[sl]);
+            set({
+              calDraft: placed ? { ...d, points: { ...d.points, [placed]: null } } : committed,
+              selectedCal: null,
+            });
+            return;
+          }
+        }
+        restore(undo(get().history));
+      },
       redo() { restore(redo(get().history)); },
     };
   });
