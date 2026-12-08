@@ -122,6 +122,8 @@ export function createAppStore(deps: StoreDeps): StoreApi<AppState> {
     let move: { base: History; refs: PointRef[] } | null = null;
     /** The selection and project a nudge produced, so the next identical nudge can merge into it. */
     let lastNudge: { selection: Selection; present: Project } | null = null;
+    /** The series and project the last colour edit produced, so a picker drag stays one undo step. */
+    let lastColor: { id: string; present: Project } | null = null;
 
     const commit = (fn: (p: Project) => Project) => {
       const history = apply(get().history, fn);
@@ -278,7 +280,18 @@ export function createAppStore(deps: StoreDeps): StoreApi<AppState> {
       setActiveSeries(id) {
         if (id !== get().activeSeriesId) set({ activeSeriesId: id, drawing: null });
       },
-      setSeriesProps(id, props) { commit(p => setSeriesPropsCmd(p, id, props)); },
+      setSeriesProps(id, props) {
+        const history = get().history;
+        const colorOnly = props.color !== undefined && Object.keys(props).length === 1;
+        if (colorOnly && lastColor?.id === id && lastColor.present === history.present) {
+          const present = setSeriesPropsCmd(history.present, id, props);
+          set({ history: { ...history, present, future: [] } });
+          lastColor = { id, present };
+          return;
+        }
+        commit(p => setSeriesPropsCmd(p, id, props));
+        lastColor = colorOnly ? { id, present: get().history.present } : null;
+      },
       setSeriesLocked(id, locked) { commit(p => setSeriesLockedCmd(p, id, locked)); },
       deleteSeries(id) {
         commit(p => deleteSeriesCmd(p, id));
@@ -293,7 +306,10 @@ export function createAppStore(deps: StoreDeps): StoreApi<AppState> {
           const t = drawTarget();
           if (!t) return;
           const s = t.s;
-          if (d?.tool === 'point' && s.parts.some(q => q.id === d.partId)) {
+          const cur = d?.tool === 'point' ? s.parts.find(q => q.id === d.partId) : undefined;
+          if (d?.tool === 'point' && cur?.type === 'points') {
+            const last = cur.points[cur.points.length - 1];
+            if (last && dist(pt, last) < tol) return;   // a double-click must not duplicate the point
             commit(p => appendPoint(p, s.id, d.partId, pt));
             set({ selection: { parts: [{ seriesId: s.id, partId: d.partId }], vertices: [] } });
           } else {
@@ -389,6 +405,8 @@ export function createAppStore(deps: StoreDeps): StoreApi<AppState> {
       },
 
       undo() {
+        // A half-drawn line or curve is cancelled first; history is left alone.
+        if (get().drawing && get().drawing?.tool !== 'point') { set({ drawing: null }); return; }
         // Uncommitted draft edits are undone first, so Ctrl+Z never reaches past them to an older edit.
         const d = get().calDraft;
         if (d) {

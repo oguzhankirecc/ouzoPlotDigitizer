@@ -77,12 +77,12 @@ test('nokta aracı aynı parçaya ekler; Esc sonrası yeni parça', async () => 
   const s = await loaded();
   s.getState().setTool('point');
   s.getState().drawClick({ x: 1, y: 1 }, TOL);
-  s.getState().drawClick({ x: 2, y: 2 }, TOL);
+  s.getState().drawClick({ x: 20, y: 20 }, TOL);
   expect(series(s)[0].parts).toHaveLength(1);
   expect(part<PointsPart>(s).points).toHaveLength(2);
   expect(s.getState().history.past).toHaveLength(2);
   s.getState().cancelDrawing();
-  s.getState().drawClick({ x: 3, y: 3 }, TOL);
+  s.getState().drawClick({ x: 40, y: 40 }, TOL);
   expect(series(s)[0].parts).toHaveLength(2);
 });
 
@@ -202,6 +202,8 @@ test('geri al çizimi iptal eder ve seçimi budar', async () => {
   s.getState().drawClick({ x: 5, y: 5 }, TOL);
   s.getState().undo();
   expect(s.getState().drawing).toBeNull();
+  expect(series(s)[0].parts).toHaveLength(1);   // yarım çizim varken geri al yalnız onu iptal eder
+  s.getState().undo();
   expect(series(s)).toHaveLength(0);            // otomatik seri, ilk parçayla aynı adımda geri alınır
   expect(s.getState().activeSeriesId).toBeNull();
   expect(s.getState().selection).toEqual({ parts: [], vertices: [] });
@@ -231,3 +233,25 @@ test('select toggle ve add', async () => {
   expect(s.getState().selection.vertices).toEqual([end(1)]);
 });
 
+
+test('renk sürüklemesi tek geri alma adımıdır', async () => {
+  const { s, sid } = await withLine();
+  const before = series(s)[0].color;
+  const steps = s.getState().history.past.length;
+  s.getState().setSeriesProps(sid, { color: '#111111' });
+  s.getState().setSeriesProps(sid, { color: '#222222' });
+  s.getState().setSeriesProps(sid, { color: '#333333' });
+  expect(s.getState().history.past).toHaveLength(steps + 1);
+  s.getState().undo();
+  expect(series(s)[0].color).toBe(before);
+});
+
+test('nokta aracında aynı yere ikinci tık nokta eklemez', async () => {
+  const s = await loaded();
+  s.getState().setTool('point');
+  s.getState().drawClick({ x: 10, y: 10 }, TOL);
+  s.getState().drawClick({ x: 11, y: 10 }, TOL);
+  expect(part<PointsPart>(s).points).toHaveLength(1);
+  s.getState().drawClick({ x: 30, y: 10 }, TOL);
+  expect(part<PointsPart>(s).points).toHaveLength(2);
+});
