@@ -1,0 +1,121 @@
+import { act, fireEvent, render, screen } from '@testing-library/react';
+import type { LinePart, SplinePart, Vec2 } from '../core/types';
+import { createAppStore, StoreProvider, type Tool } from '../state/store';
+import { CanvasView } from './CanvasView';
+import { imageToScreen } from './viewport';
+
+async function setup(tool: Tool) {
+  const store = createAppStore({ decode: async () => ({ width: 1000, height: 800, source: {} as CanvasImageSource }) });
+  render(<StoreProvider store={store}><div style={{ width: 800, height: 600 }}><CanvasView /></div></StoreProvider>);
+  await act(() => store.getState().loadImage({ name: 'a.png', dataUrl: 'data:image/png;base64,AA' }));
+  act(() => store.getState().setTool(tool));
+  const canvas = screen.getByTestId('main-canvas');
+  const S = (p: Vec2) => imageToScreen(store.getState().viewport, p);
+  const down = (p: Vec2, o: object = {}) => fireEvent.pointerDown(canvas, { button: 0, clientX: S(p).x, clientY: S(p).y, pointerId: 1, ...o });
+  const move = (p: Vec2, o: object = {}) => fireEvent.pointerMove(canvas, { buttons: 1, clientX: S(p).x, clientY: S(p).y, pointerId: 1, ...o });
+  const up = (p: Vec2, o: object = {}) => fireEvent.pointerUp(canvas, { button: 0, clientX: S(p).x, clientY: S(p).y, pointerId: 1, ...o });
+  const click = (p: Vec2, o: object = {}) => { down(p, o); up(p, o); };
+  const parts = () => store.getState().history.present.series[0]?.parts ?? [];
+  return { store, canvas, S, down, move, up, click, parts };
+}
+
+test('doğru aracıyla iki tık doğru çizer', async () => {
+  const t = await setup('line');
+  t.click({ x: 100, y: 700 });
+  t.click({ x: 900, y: 100 });
+  expect((t.parts()[0] as LinePart).ends).toEqual([{ x: 100, y: 700 }, { x: 900, y: 100 }].map(p => expect.objectContaining({ x: expect.closeTo(p.x, 6), y: expect.closeTo(p.y, 6) })));
+});
+
+test('bas-sürükle-bırak da doğru çizer', async () => {
+  const t = await setup('line');
+  t.down({ x: 100, y: 700 });
+  t.move({ x: 500, y: 400 });
+  t.up({ x: 900, y: 100 });
+  expect(t.parts()).toHaveLength(1);
+  expect((t.parts()[0] as LinePart).ends[1].x).toBeCloseTo(900, 6);
+});
+
+test('eğri aracıyla üç tık + son noktaya tık eğriyi bitirir', async () => {
+  const t = await setup('spline');
+  for (const p of [{ x: 100, y: 700 }, { x: 500, y: 300 }, { x: 900, y: 600 }]) t.click(p);
+  expect(t.parts()).toHaveLength(0);
+  t.click({ x: 901, y: 601 });
+  expect((t.parts()[0] as SplinePart).controls).toHaveLength(3);
+});
+
+async function withLine() {
+  const t = await setup('line');
+  t.click({ x: 100, y: 500 });
+  t.click({ x: 900, y: 500 });
+  act(() => t.store.getState().setTool('select'));
+  act(() => t.store.getState().clearSelection());
+  return t;
+}
+
+test('seç aracında uç noktayı sürükleyince nokta imlecin altına gelir, tek girdi', async () => {
+  const t = await withLine();
+  const n = t.store.getState().history.past.length;
+  t.down({ x: 903, y: 502 });                      // ucun hemen yanından tut
+  t.move({ x: 850, y: 450 });
+  t.up({ x: 800, y: 400 });
+  const L = t.parts()[0] as LinePart;
+  expect(L.ends[1].x).toBeCloseTo(800, 6);
+  expect(L.ends[1].y).toBeCloseTo(400, 6);
+  expect(L.ends[0]).toEqual({ x: 100, y: 500 });
+  expect(t.store.getState().history.past).toHaveLength(n + 1);
+});
+
+test('gövdeyi sürükleyince parça tutulduğu yerden kayar', async () => {
+  const t = await withLine();
+  t.down({ x: 500, y: 501 });
+  t.move({ x: 520, y: 511 });
+  t.up({ x: 540, y: 521 });
+  const L = t.parts()[0] as LinePart;
+  expect(L.ends[0].x).toBeCloseTo(140, 6);
+  expect(L.ends[0].y).toBeCloseTo(520, 6);
+  expect(L.ends[1].x).toBeCloseTo(940, 6);
+});
+
+test('Shift+tık seçime ekler/çıkarır; boşluğa tık temizler', async () => {
+  const t = await withLine();
+  t.click({ x: 100, y: 500 });
+  t.click({ x: 900, y: 500 }, { shiftKey: true });
+  expect(t.store.getState().selection.vertices).toHaveLength(2);
+  t.click({ x: 900, y: 500 }, { shiftKey: true });
+  expect(t.store.getState().selection.vertices).toHaveLength(1);
+  t.click({ x: 500, y: 100 });
+  expect(t.store.getState().selection).toEqual({ parts: [], vertices: [] });
+});
+
+test('kutu seçimi içteki tepe noktalarını seçer', async () => {
+  const t = await withLine();
+  t.down({ x: 50, y: 450 });
+  t.move({ x: 300, y: 550 });
+  t.up({ x: 300, y: 550 });
+  expect(t.store.getState().selection.vertices).toEqual([expect.objectContaining({ kind: 'end', index: 0 })]);
+});
+
+test('pointercancel sürüklemeyi geri alır', async () => {
+  const t = await withLine();
+  const before = t.store.getState().history;
+  t.down({ x: 900, y: 500 });
+  t.move({ x: 800, y: 400 });
+  fireEvent.pointerCancel(t.canvas, { pointerId: 1 });
+  expect(t.store.getState().history).toBe(before);
+});
+
+test('Space basılıyken sol tuş çizmez', async () => {
+  const t = await setup('point');
+  fireEvent.keyDown(window, { code: 'Space' });
+  t.click({ x: 100, y: 100 });
+  fireEvent.keyUp(window, { code: 'Space' });
+  expect(t.parts()).toHaveLength(0);
+});
+
+test('nokta aracı tıklanan yere nokta koyar', async () => {
+  const t = await setup('point');
+  t.click({ x: 100, y: 100 });
+  t.click({ x: 200, y: 100 });
+  expect(t.parts()).toHaveLength(1);
+  expect(t.parts()[0]).toMatchObject({ type: 'points' });
+});

@@ -1,11 +1,14 @@
 import { useEffect, useRef, useState } from 'react';
 import { nextSlot, type CalSlot } from '../core/calibrationDraft';
 import type { Vec2 } from '../core/types';
-import { useApp, useAppStore } from '../state/store';
+import { PALETTE, useApp, useAppStore } from '../state/store';
 import { isControl, isTextField } from '../ui/textField';
+import { vertexPosition } from '../core/vertices';
+import type { Selection } from '../state/selection';
 import { hitCalPoint } from './calibrationView';
+import { hitTest, verticesInBox, type Hit } from './hitTest';
 import { drawScene } from './renderer';
-import { screenToImage, wheelFactor } from './viewport';
+import { imageToScreen, screenToImage, wheelFactor } from './viewport';
 
 const MIDDLE = 1;
 const DRAG_THRESHOLD = 3;
@@ -18,6 +21,14 @@ export function CanvasView() {
   const viewSize = useApp(s => s.viewSize);
   const calDraft = useApp(s => s.calDraft);
   const selectedCal = useApp(s => s.selectedCal);
+  const project = useApp(s => s.history.present);
+  const selection = useApp(s => s.selection);
+  const drawing = useApp(s => s.drawing);
+  const cursor = useApp(s => s.cursor);
+  const activeSeriesId = useApp(s => s.activeSeriesId);
+  /** Select/draw gesture in progress (the calibration drag keeps its own ref). */
+  const gesture = useRef<Gesture | null>(null);
+  const [box, setBox] = useState<{ a: Vec2; b: Vec2 } | null>(null);
   const spaceHeld = useRef(false);
   const panFrom = useRef<Vec2 | null>(null);
   const [panning, setPanning] = useState(false);
@@ -56,10 +67,18 @@ export function CanvasView() {
     const frame = requestAnimationFrame(() => {
       const ctx = canvas.getContext('2d');
       const calibration = calDraft ? { draft: calDraft, selected: selectedCal } : null;
-      if (ctx) drawScene(ctx, { width: viewSize.width, height: viewSize.height, dpr, viewport, image: decoded, calibration });
+      const active = project.series.find(q => q.id === activeSeriesId);
+      const drawingColor = active?.color ?? PALETTE[project.series.length % PALETTE.length];
+      const cursorScreen = cursor ? imageToScreen(viewport, cursor) : null;
+      if (ctx) {
+        drawScene(ctx, {
+          width: viewSize.width, height: viewSize.height, dpr, viewport, image: decoded, calibration,
+          project, selection, drawing, drawingColor, cursorScreen, box,
+        });
+      }
     });
     return () => cancelAnimationFrame(frame);
-  }, [viewport, decoded, viewSize, calDraft, selectedCal]);
+  }, [viewport, decoded, viewSize, calDraft, selectedCal, project, selection, drawing, cursor, activeSeriesId, box]);
 
   // Wheel zoom needs a non-passive listener to stop page scrolling.
   useEffect(() => {
@@ -95,7 +114,9 @@ export function CanvasView() {
       return;
     }
     const s = store.getState();
-    if (e.button !== 0 || s.tool !== 'calibrate' || !s.calDraft || !s.decoded) return;
+    if (e.button !== 0 || !s.decoded) return;
+    if (s.tool !== 'calibrate') { startGesture(e); return; }
+    if (!s.calDraft) return;
     const screen = local(e.currentTarget, e);
     const img = screenToImage(s.viewport, screen);
     const hit = hitCalPoint(s.calDraft, s.viewport, screen);
@@ -122,15 +143,90 @@ export function CanvasView() {
     }
     if (g?.moved) {
       s.moveCalPoint(g.slot, img);
+    } else if (gesture.current) {
+      moveGesture(p);
     } else if (!g) {
       const d = s.tool === 'calibrate' ? s.calDraft : null;
       setOverMarker(d !== null && hitCalPoint(d, s.viewport, p) !== null);
     }
     s.setCursor(img);
   };
-  const endPointer = (cancelled = false) => {
+  const startGesture = (e: React.PointerEvent<HTMLCanvasElement>) => {
+    const s = store.getState();
+    const screen = local(e.currentTarget, e);
+    const img = screenToImage(s.viewport, screen);
+    const tol = DRAG_THRESHOLD / s.viewport.scale;
+    if (s.tool === 'point' || s.tool === 'spline') { s.drawClick(img, tol); return; }
+    if (s.tool === 'line') {
+      const first = !s.drawing;
+      s.drawClick(img, tol);
+      if (first) gesture.current = { type: 'line', start: screen };
+      return;
+    }
+    const hit = hitTest(s.history.present, s.viewport, screen);
+    e.currentTarget.setPointerCapture?.(e.pointerId);
+    if (!hit) {
+      gesture.current = { type: 'box', start: screen, add: e.shiftKey };
+      return;
+    }
+    const sel = selectionOf(hit);
+    if (e.shiftKey) { s.select(sel, 'toggle'); return; }
+    if (!isSelected(s.selection, hit)) s.select(sel, 'replace');
+    const anchor = hit.kind === 'vertex' ? vertexPosition(s.history.present, hit.ref) : null;
+    gesture.current = { type: 'move', start: screen, startImg: img, anchor, moved: false };
+  };
+  const moveGesture = (p: Vec2) => {
+    const s = store.getState();
+    const g = gesture.current;
+    if (!g) return;
+    if (g.type === 'box') { setBox({ a: g.start, b: p }); return; }
+    if (g.type !== 'move') return;
+    if (!g.moved) {
+      if (Math.hypot(p.x - g.start.x, p.y - g.start.y) <= DRAG_THRESHOLD) return;
+      g.moved = true;
+      s.beginMove();
+      setDragging(true);
+    }
+    const img = screenToImage(s.viewport, p);
+    const from = g.anchor ?? g.startImg;
+    s.previewMove({ x: img.x - from.x, y: img.y - from.y });
+  };
+  const endGesture = (p: Vec2 | null, cancelled: boolean) => {
+    const s = store.getState();
+    const g = gesture.current;
+    gesture.current = null;
+    setBox(null);
+    setDragging(false);
+    if (!g) return;
+    if (g.type === 'move') {
+      if (!g.moved) return;
+      if (cancelled) { s.cancelMove(); return; }
+      if (p) {
+        const img = screenToImage(s.viewport, p);
+        const from = g.anchor ?? g.startImg;
+        s.previewMove({ x: img.x - from.x, y: img.y - from.y });
+      }
+      s.endMove();
+      return;
+    }
+    if (cancelled || !p) return;
+    if (g.type === 'line') {
+      if (Math.hypot(p.x - g.start.x, p.y - g.start.y) > DRAG_THRESHOLD && s.drawing) {
+        s.drawClick(screenToImage(s.viewport, p), DRAG_THRESHOLD / s.viewport.scale);
+      }
+      return;
+    }
+    if (Math.abs(p.x - g.start.x) <= DRAG_THRESHOLD && Math.abs(p.y - g.start.y) <= DRAG_THRESHOLD) {
+      if (!g.add) s.clearSelection();
+      return;
+    }
+    s.select({ parts: [], vertices: verticesInBox(s.history.present, s.viewport, g.start, p) }, g.add ? 'add' : 'replace');
+  };
+
+  const endPointer = (cancelled = false, p: Vec2 | null = null) => {
     panFrom.current = null;
     setPanning(false);
+    endGesture(p, cancelled);
     const g = drag.current;
     if (!g) return;
     drag.current = null;
@@ -148,12 +244,28 @@ export function CanvasView() {
       style={{ position: 'absolute', inset: 0, width: '100%', height: '100%', display: 'block', cursor: panning || dragging ? 'grabbing' : overMarker ? 'move' : 'crosshair', touchAction: 'none' }}
       onPointerDown={onPointerDown}
       onPointerMove={onPointerMove}
-      onPointerUp={() => endPointer()}
+      onPointerUp={e => endPointer(false, local(e.currentTarget, e))}
       onPointerCancel={() => endPointer(true)}
       onPointerLeave={() => store.getState().setCursor(null)}
       onAuxClick={e => e.preventDefault()}
     />
   );
+}
+
+type Gesture =
+  | { type: 'line'; start: Vec2 }
+  | { type: 'box'; start: Vec2; add: boolean }
+  | { type: 'move'; start: Vec2; startImg: Vec2; anchor: Vec2 | null; moved: boolean };
+
+function selectionOf(hit: NonNullable<Hit>): Selection {
+  return hit.kind === 'vertex' ? { parts: [], vertices: [hit.ref] } : { parts: [hit.key], vertices: [] };
+}
+
+function isSelected(sel: Selection, hit: NonNullable<Hit>): boolean {
+  if (hit.kind === 'part') return sel.parts.some(k => k.seriesId === hit.key.seriesId && k.partId === hit.key.partId);
+  const r = hit.ref;
+  return sel.parts.some(k => k.seriesId === r.seriesId && k.partId === r.partId)
+    || sel.vertices.some(q => q.seriesId === r.seriesId && q.partId === r.partId && q.kind === r.kind && q.index === r.index);
 }
 
 function local(el: Element, e: { clientX: number; clientY: number }): Vec2 {
