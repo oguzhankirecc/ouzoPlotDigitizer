@@ -47,3 +47,15 @@ test('v1 = v2 → CalibrationError', () => {
 test('paralel eksenler → CalibrationError', () => {
   expect(() => createTransform({ ...axisAligned, y: lin({ x: 100, y: 300 }, 0, { x: 500, y: 300 }, 100) })).toThrow(CalibrationError);
 });
+
+const codeOf = (cal: Calibration) => {
+  try { createTransform(cal); } catch (e) { return e instanceof CalibrationError ? [e.code, e.axis] : ['other', null]; }
+  return null;
+};
+
+test('hata kodları ve eksen', () => {
+  expect(codeOf({ ...axisAligned, x: { ...axisAligned.x, v1: 0, scale: 'log' } })).toEqual(['logNonPositive', 'x']);
+  expect(codeOf({ ...axisAligned, y: { ...axisAligned.y, v2: axisAligned.y.v1 } })).toEqual(['sameValue', 'y']);
+  expect(codeOf({ ...axisAligned, y: lin({ x: 100, y: 300 }, 0, { x: 500, y: 300 }, 100) })).toEqual(['degenerate', null]);
+  expect(codeOf({ ...axisAligned, x: { ...axisAligned.x, v1: Number.NaN } })).toEqual(['notFinite', 'x']);
+});

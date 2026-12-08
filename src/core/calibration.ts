@@ -1,9 +1,16 @@
 import type { AxisCalibration, Calibration, Vec2 } from './types';
 
+export type CalibrationErrorCode = 'notFinite' | 'logNonPositive' | 'sameValue' | 'degenerate';
+
 export class CalibrationError extends Error {
-  constructor(message: string) {
+  readonly code: CalibrationErrorCode;
+  /** The axis at fault, or null when the problem involves both axes. */
+  readonly axis: 'x' | 'y' | null;
+  constructor(code: CalibrationErrorCode, axis: 'x' | 'y' | null, message: string) {
     super(message);
     this.name = 'CalibrationError';
+    this.code = code;
+    this.axis = axis;
   }
 }
 
@@ -22,13 +29,13 @@ const len = (a: Vec2): number => Math.hypot(a.x, a.y);
 function makeAxis(axis: AxisCalibration, name: 'x' | 'y') {
   const { v1, v2, scale } = axis;
   if (!Number.isFinite(v1) || !Number.isFinite(v2)) {
-    throw new CalibrationError(`${name} axis: values must be finite numbers`);
+    throw new CalibrationError('notFinite', name, `${name} axis: values must be finite numbers`);
   }
   if (scale === 'log' && (v1 <= 0 || v2 <= 0)) {
-    throw new CalibrationError(`${name} axis: log scale needs values greater than 0`);
+    throw new CalibrationError('logNonPositive', name, `${name} axis: log scale needs values greater than 0`);
   }
   if (v1 === v2) {
-    throw new CalibrationError(`${name} axis: the two reference values must differ`);
+    throw new CalibrationError('sameValue', name, `${name} axis: the two reference values must differ`);
   }
   const g = scale === 'log' ? Math.log10 : (v: number) => v;
   const gInv = scale === 'log' ? (u: number) => 10 ** u : (u: number) => u;
@@ -57,7 +64,7 @@ export function createTransform(cal: Calibration): Transform {
   const ey = sub(cal.y.p2, Y1);
   const det = cross(ex, ey);
   if (len(ex) === 0 || len(ey) === 0 || Math.abs(det) < 1e-9 * len(ex) * len(ey)) {
-    throw new CalibrationError('x and y axes must not be parallel and their points must differ');
+    throw new CalibrationError('degenerate', null, 'x and y axes must not be parallel and their points must differ');
   }
   const w = sub(Y1, X1);
   const beta = cross(ex, w) / det;

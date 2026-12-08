@@ -1,7 +1,8 @@
+import { createTransform } from './calibration';
 import { canJoin, isJointKindAllowed, JointError, partnerOf } from './joints';
 import { findPart, partSamples } from './model';
 import type {
-  EndName, EndRef, JointKind, Part, PointRef, Project, Series, SortOrder, Vec2,
+  AxisCalibration, Calibration, EndName, EndRef, JointKind, Part, PointRef, Project, Series, SortOrder, Vec2,
 } from './types';
 
 // All commands are pure: they return a new Project, or the same reference when
@@ -208,4 +209,20 @@ export function reversePart(p: Project, seriesId: string, partId: string): Proje
 
 export function setOrder(p: Project, seriesId: string, order: SortOrder): Project {
   return updateSeries(p, seriesId, s => (s.order === order ? s : { ...s, order }));
+}
+
+const sameVec = (a: Vec2, b: Vec2) => a.x === b.x && a.y === b.y;
+const sameAxis = (a: AxisCalibration, b: AxisCalibration) =>
+  sameVec(a.p1, b.p1) && sameVec(a.p2, b.p2) && a.v1 === b.v1 && a.v2 === b.v2 && a.scale === b.scale;
+
+export function sameCalibration(a: Calibration | null, b: Calibration | null): boolean {
+  if (a === null || b === null) return a === b;
+  return sameAxis(a.x, b.x) && sameAxis(a.y, b.y);
+}
+
+/** Sets or clears the calibration. Throws CalibrationError when `cal` is not usable. */
+export function setCalibration(p: Project, cal: Calibration | null): Project {
+  if (cal !== null) createTransform(cal);
+  if (sameCalibration(p.calibration, cal)) return p;
+  return { ...p, calibration: cal };
 }

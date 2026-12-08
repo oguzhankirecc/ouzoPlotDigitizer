@@ -1,10 +1,11 @@
 import {
-  addPart, addSeries, deletePart, joinEnds, movePoints, reversePart, setDetached, setJointKind,
-  setN, setOrder, setPointPosition, splitJoint,
+  addPart, addSeries, deletePart, joinEnds, movePoints, reversePart, sameCalibration, setCalibration,
+  setDetached, setJointKind, setN, setOrder, setPointPosition, splitJoint,
 } from './commands';
+import { CalibrationError } from './calibration';
 import { JointError } from './joints';
 import { createProject, createSeries, findPart, lineOf, partSamples, pointsOf, splineOf } from './model';
-import type { LinePart, Project, SplinePart } from './types';
+import type { Calibration, LinePart, Project, SplinePart } from './types';
 
 const base: Project = {
   ...createProject(), series: [{
@@ -119,4 +120,29 @@ test('sıfır kaydırma ve aynı konuma yerleştirme projeyi değiştirmez', () 
   const ref = { seriesId: 'A', partId: 'L', kind: 'end' as const, index: 0 as const };
   expect(movePoints(base, [ref], { x: 0, y: 0 })).toBe(base);
   expect(setPointPosition(base, ref, { x: 0, y: 0 })).toBe(base);
+});
+
+const cal: Calibration = {
+  x: { p1: { x: 0, y: 100 }, v1: 0, p2: { x: 100, y: 100 }, v2: 10, scale: 'linear' },
+  y: { p1: { x: 0, y: 100 }, v1: 0, p2: { x: 0, y: 0 }, v2: 5, scale: 'linear' },
+};
+
+test('setCalibration yazar, null siler, aynısında aynı projeyi döndürür', () => {
+  const p = setCalibration(base, cal);
+  expect(p.calibration).toEqual(cal);
+  expect(setCalibration(p, structuredClone(cal))).toBe(p);
+  expect(setCalibration(p, null).calibration).toBeNull();
+  expect(setCalibration(base, null)).toBe(base);
+});
+
+test('setCalibration geçersizde hata atar', () => {
+  expect(() => setCalibration(base, { ...cal, x: { ...cal.x, v2: 0 } })).toThrow(CalibrationError);
+  expect(base.calibration).toBeNull();
+});
+
+test('sameCalibration', () => {
+  expect(sameCalibration(null, null)).toBe(true);
+  expect(sameCalibration(cal, null)).toBe(false);
+  expect(sameCalibration(cal, { ...cal, y: { ...cal.y, scale: 'log' } })).toBe(false);
+  expect(sameCalibration(cal, structuredClone(cal))).toBe(true);
 });
