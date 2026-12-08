@@ -29,3 +29,21 @@ button.primary { background: var(--ink); color: #fff; border-color: var(--ink); 
 .loupe-slot { position: absolute; left: 16px; bottom: 16px; pointer-events: none; }
 .loupe { display: block; border-radius: 50%; border: 2px solid var(--ink); box-shadow: 0 4px 14px rgba(0,0,0,.2); background: #fff; }
 .statusbar { display: flex; gap: 18px; align-items: center; padding: 0 10px; background: var(--panel); border-top: 1px solid var(--line); color: var(--mute); font-size: 12px; font-variant-numeric: tabular-nums; }
+
+.toolbar button[aria-pressed="true"] { background: var(--ink); color: #fff; border-color: var(--ink); }
+.statusbar .warn { color: #b35c00; font-weight: 600; }
+.cal-card { position: absolute; top: 10px; right: 10px; width: 270px; background: var(--panel); border: 1px solid var(--line); border-radius: 8px; padding: 10px 12px; box-shadow: 0 4px 14px rgba(0,0,0,.12); font-size: 12px; }
+.cal-card h2 { font-size: 13px; margin: 0 0 4px; }
+.cal-hint { margin: 0 0 8px; color: var(--mute); }
+.cal-axis { border: 1px solid var(--line); border-radius: 6px; margin: 0 0 8px; padding: 4px 8px 8px; }
+.cal-axis legend { padding: 0 4px; color: var(--mute); }
+.cal-axis select { margin-top: 4px; width: 100%; }
+.cal-row { display: grid; grid-template-columns: 26px 1fr auto; gap: 6px; align-items: center; margin-top: 4px; }
+.cal-row input { min-width: 0; padding: 3px 5px; border: 1px solid var(--line); border-radius: 4px; font: inherit; }
+.cal-slot { font-weight: 700; }
+.cal-x { color: #d9480f; }
+.cal-y { color: #1971c2; }
+.cal-placed { color: var(--mute); }
+.cal-ok { margin: 0 0 8px; color: #2b8a3e; }
+.cal-issue { margin: 0 0 8px; color: #b35c00; }
+.cal-actions { display: flex; justify-content: flex-end; gap: 6px; }

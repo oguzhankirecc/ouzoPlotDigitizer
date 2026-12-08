@@ -1,20 +1,63 @@
 {
-  "app": { "tagline": "From plot to data" },
-  "lang": { "switch": "Türkçe" },
+  "app": {
+    "tagline": "From plot to data"
+  },
+  "lang": {
+    "switch": "Türkçe"
+  },
   "toolbar": {
     "open": "Open image",
     "fit": "Fit",
     "actual": "100%",
     "zoomIn": "Zoom in",
-    "zoomOut": "Zoom out"
+    "zoomOut": "Zoom out",
+    "select": "Select (V)",
+    "calibrate": "Calibrate (C)"
   },
-  "panel": { "series": "Series", "noSeries": "No series yet" },
-  "empty": { "hint": "Drop an image here, paste with Ctrl+V, or open one" },
-  "status": { "noCursor": "—", "zoom": "{{value}}%", "notCalibrated": "Not calibrated" },
-  "confirm": { "replaceWork": "A new image will discard the current work. Continue?" },
+  "panel": {
+    "series": "Series",
+    "noSeries": "No series yet"
+  },
+  "empty": {
+    "hint": "Drop an image here, paste with Ctrl+V, or open one"
+  },
+  "status": {
+    "noCursor": "—",
+    "zoom": "{{value}}%",
+    "notCalibrated": "Not calibrated",
+    "cursorPx": "x {{x}} · y {{y}} px",
+    "cursorData": "x {{x}} · y {{y}}",
+    "calibrated": "Calibrated ✓"
+  },
+  "confirm": {
+    "replaceWork": "A new image will discard the current work. Continue?"
+  },
   "error": {
     "notImage": "This file is not an image.",
     "decodeFailed": "The image could not be opened.",
     "dismiss": "Dismiss"
+  },
+  "cal": {
+    "title": "Calibration",
+    "place": "Click the {{slot}} point on the image",
+    "adjust": "Drag points, or select and nudge with arrow keys",
+    "xAxis": "X axis",
+    "yAxis": "Y axis",
+    "valueLabel": "{{slot}} value",
+    "placed": "placed",
+    "notPlaced": "not placed",
+    "linear": "Linear",
+    "log": "Logarithmic",
+    "applied": "Calibration applied ✓",
+    "reset": "Reset",
+    "done": "Done",
+    "issue": {
+      "missingPoint": "{{slot}} point not placed",
+      "missingValue": "{{slot}} value missing",
+      "badNumber": "{{slot}}: not a valid number",
+      "logNonPositive": "{{axis}} axis is log: values must be greater than 0",
+      "sameValue": "{{axis}} axis: the two values must differ",
+      "degenerate": "X and Y axes must not be parallel"
+    }
   }
 }

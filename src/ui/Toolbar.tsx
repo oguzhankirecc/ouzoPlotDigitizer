@@ -7,8 +7,13 @@ export function Toolbar(props: { onOpen: () => void }) {
   const fit = useApp(s => s.fit);
   const zoomTo100 = useApp(s => s.zoomTo100);
   const zoomStep = useApp(s => s.zoomStep);
+  const tool = useApp(s => s.tool);
+  const setTool = useApp(s => s.setTool);
   return (
     <div className="toolbar" role="toolbar">
+      <button type="button" disabled={!hasImage} aria-pressed={tool === 'select'} onClick={() => setTool('select')}>{t('toolbar.select')}</button>
+      <button type="button" disabled={!hasImage} aria-pressed={tool === 'calibrate'} onClick={() => setTool('calibrate')}>{t('toolbar.calibrate')}</button>
+      <span className="toolbar-sep" />
       <button type="button" onClick={props.onOpen}>{t('toolbar.open')}</button>
       <span className="toolbar-sep" />
       <button type="button" disabled={!hasImage} onClick={fit}>{t('toolbar.fit')}</button>

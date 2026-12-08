@@ -1,20 +1,63 @@
 {
-  "app": { "tagline": "Grafikten veriye" },
-  "lang": { "switch": "English" },
+  "app": {
+    "tagline": "Grafikten veriye"
+  },
+  "lang": {
+    "switch": "English"
+  },
   "toolbar": {
     "open": "Görsel aç",
     "fit": "Sığdır",
     "actual": "%100",
     "zoomIn": "Yakınlaştır",
-    "zoomOut": "Uzaklaştır"
+    "zoomOut": "Uzaklaştır",
+    "select": "Seç (V)",
+    "calibrate": "Kalibrasyon (C)"
   },
-  "panel": { "series": "Seriler", "noSeries": "Henüz seri yok" },
-  "empty": { "hint": "Görseli buraya sürükle, Ctrl+V ile yapıştır veya aç" },
-  "status": { "noCursor": "—", "zoom": "%{{value}}", "notCalibrated": "Kalibre değil" },
-  "confirm": { "replaceWork": "Yeni görsel mevcut çalışmayı silecek. Devam edilsin mi?" },
+  "panel": {
+    "series": "Seriler",
+    "noSeries": "Henüz seri yok"
+  },
+  "empty": {
+    "hint": "Görseli buraya sürükle, Ctrl+V ile yapıştır veya aç"
+  },
+  "status": {
+    "noCursor": "—",
+    "zoom": "%{{value}}",
+    "notCalibrated": "Kalibre değil",
+    "cursorPx": "x {{x}} · y {{y}} px",
+    "cursorData": "x {{x}} · y {{y}}",
+    "calibrated": "Kalibre ✓"
+  },
+  "confirm": {
+    "replaceWork": "Yeni görsel mevcut çalışmayı silecek. Devam edilsin mi?"
+  },
   "error": {
     "notImage": "Bu dosya bir görsel değil.",
     "decodeFailed": "Görsel açılamadı.",
     "dismiss": "Kapat"
+  },
+  "cal": {
+    "title": "Kalibrasyon",
+    "place": "Görselde {{slot}} noktasına tıkla",
+    "adjust": "Noktaları sürükle veya seçip ok tuşlarıyla kaydır",
+    "xAxis": "X ekseni",
+    "yAxis": "Y ekseni",
+    "valueLabel": "{{slot}} değeri",
+    "placed": "yerleşti",
+    "notPlaced": "yerleşmedi",
+    "linear": "Lineer",
+    "log": "Logaritmik",
+    "applied": "Kalibrasyon uygulandı ✓",
+    "reset": "Sıfırla",
+    "done": "Bitti",
+    "issue": {
+      "missingPoint": "{{slot}} noktası yerleştirilmedi",
+      "missingValue": "{{slot}} değeri girilmedi",
+      "badNumber": "{{slot}}: geçerli bir sayı değil",
+      "logNonPositive": "{{axis}} ekseni log: değerler 0'dan büyük olmalı",
+      "sameValue": "{{axis}} ekseni: iki değer farklı olmalı",
+      "degenerate": "X ve Y eksenleri paralel olamaz"
+    }
   }
 }

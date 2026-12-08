@@ -4,6 +4,7 @@ import { CanvasView } from '../canvas/CanvasView';
 import { Loupe } from '../canvas/Loupe';
 import { useApp } from '../state/store';
 import './AppShell.css';
+import { CalibrationCard } from './CalibrationCard';
 import { LeftPanel } from './LeftPanel';
 import { StatusBar } from './StatusBar';
 import { Toolbar } from './Toolbar';
@@ -49,6 +50,7 @@ export function AppShell() {
         >
           <CanvasView />
           <Toolbar onOpen={openPicker} />
+          <CalibrationCard />
           {!hasImage && (
             <div className="empty">
               <p>{t('empty.hint')}</p>

@@ -1,4 +1,5 @@
 import { act, fireEvent, screen, waitFor } from '@testing-library/react';
+import { imageToScreen } from '../canvas/viewport';
 import { createHistory } from '../core/history';
 import { createProject, createSeries } from '../core/model';
 import { fakeDataTransfer } from '../test/dataTransfer';
@@ -108,4 +109,72 @@ test('tuval dışına bırakılan görsel de yüklenir; tarayıcının varsayıl
   expect(fireEvent.dragOver(panel, { dataTransfer: fakeDataTransfer({ files: [png()] }) })).toBe(false);
   expect(fireEvent.drop(panel, { dataTransfer: fakeDataTransfer({ files: [png('kenar.png')] }) })).toBe(false);
   await waitFor(() => expect(store.getState().history.present.image?.name).toBe('kenar.png'));
+});
+
+describe('kalibrasyon kabulü', () => {
+  const clickImage = (store: ReturnType<typeof renderApp>['store'], p: { x: number; y: number }) => {
+    const s = imageToScreen(store.getState().viewport, p);
+    const canvas = screen.getByTestId('main-canvas');
+    fireEvent.pointerDown(canvas, { button: 0, clientX: s.x, clientY: s.y, pointerId: 1 });
+    fireEvent.pointerUp(canvas, { button: 0, clientX: s.x, clientY: s.y, pointerId: 1 });
+  };
+  const hover = (store: ReturnType<typeof renderApp>['store'], p: { x: number; y: number }) => {
+    const s = imageToScreen(store.getState().viewport, p);
+    fireEvent.pointerMove(screen.getByTestId('main-canvas'), { clientX: s.x, clientY: s.y });
+  };
+  const readout = () => {
+    const m = /^x (\S+) · y (\S+)$/.exec(screen.getByTestId('cursor-readout').textContent ?? '');
+    if (!m) throw new Error(`readout: ${screen.getByTestId('cursor-readout').textContent}`);
+    return { x: Number(m[1]), y: Number(m[2]) };
+  };
+  async function calibrate(values: [string, string, string, string], xLog = false) {
+    const r = renderApp(<AppShell />, 'tr', { width: 1000, height: 800 });
+    fireEvent.paste(document.body, { clipboardData: fakeDataTransfer({ files: [png()] }) });
+    await waitFor(() => expect(r.store.getState().decoded).not.toBeNull());
+    for (const p of [{ x: 100, y: 700 }, { x: 900, y: 700 }, { x: 100, y: 700 }, { x: 100, y: 100 }]) clickImage(r.store, p);
+    if (xLog) fireEvent.change(screen.getByLabelText('X ekseni'), { target: { value: 'log' } });
+    ['X1', 'X2', 'Y1', 'Y2'].forEach((slot, i) => {
+      const input = screen.getByLabelText(`${slot} değeri`);
+      fireEvent.change(input, { target: { value: values[i] } });
+      fireEvent.keyDown(input, { key: 'Enter' });
+    });
+    return r;
+  }
+
+  test('bilinen grafikte imleç değeri ±1 piksel doğrulukla', async () => {
+    const { store } = await calibrate(['0', '10', '0', '60']);
+    expect(screen.getByText('Kalibre ✓')).toBeInTheDocument();
+    hover(store, { x: 500, y: 400 });
+    expect(screen.getByTestId('cursor-readout')).toHaveTextContent(/^x 5 · y 30$/);
+    hover(store, { x: 500.4, y: 400.4 });
+    const r = readout();
+    expect(Math.abs(r.x - 5)).toBeLessThanOrEqual(10 / 800);
+    expect(Math.abs(r.y - 30)).toBeLessThanOrEqual(60 / 600);
+  });
+
+  test('log x ekseni', async () => {
+    const { store } = await calibrate(['1', '1000', '0', '60'], true);
+    hover(store, { x: 500, y: 400 });
+    expect(readout().x).toBe(31.6228);
+  });
+});
+
+test('kalibrasyonsuz okuma piksel, uyarı görünür', async () => {
+  const { store } = renderApp(<AppShell />, 'tr');
+  fireEvent.paste(document.body, { clipboardData: fakeDataTransfer({ files: [png()] }) });
+  await waitFor(() => expect(store.getState().decoded).not.toBeNull());
+  act(() => store.getState().setCursor({ x: 10, y: 20 }));
+  expect(screen.getByTestId('cursor-readout')).toHaveTextContent('x 10.0 · y 20.0 px');
+  expect(screen.getByText('Kalibre değil')).toHaveClass('warn');
+});
+
+test('araç düğmeleri', async () => {
+  const { store } = renderApp(<AppShell />, 'tr');
+  expect(screen.getByRole('button', { name: 'Kalibrasyon (C)' })).toBeDisabled();
+  fireEvent.paste(document.body, { clipboardData: fakeDataTransfer({ files: [png()] }) });
+  await waitFor(() => expect(store.getState().decoded).not.toBeNull());
+  expect(screen.getByRole('button', { name: 'Kalibrasyon (C)' })).toHaveAttribute('aria-pressed', 'true');
+  fireEvent.click(screen.getByRole('button', { name: 'Seç (V)' }));
+  expect(store.getState().tool).toBe('select');
+  expect(screen.getByRole('button', { name: 'Seç (V)' })).toHaveAttribute('aria-pressed', 'true');
 });
