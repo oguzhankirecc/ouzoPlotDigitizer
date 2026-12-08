@@ -1,0 +1,32 @@
+/** Point or vector in image pixel space (y grows downward) or in data space. */
+export interface Vec2 { x: number; y: number }
+
+export type AxisScale = 'linear' | 'log';
+export interface AxisCalibration { p1: Vec2; v1: number; p2: Vec2; v2: number; scale: AxisScale }
+export interface Calibration { x: AxisCalibration; y: AxisCalibration }
+
+export interface LinePart { id: string; type: 'line'; ends: [Vec2, Vec2]; n: number; detached: Vec2[] | null }
+export interface SplinePart { id: string; type: 'spline'; controls: Vec2[]; n: number; detached: Vec2[] | null }
+export interface PointsPart { id: string; type: 'points'; points: Vec2[] }
+export type Part = LinePart | SplinePart | PointsPart;
+
+export type EndName = 'start' | 'end';
+export type EndRef = [partId: string, end: EndName];
+export type JointKind = 'corner' | 'tangent';
+export interface Joint { a: EndRef; b: EndRef; kind: JointKind }
+
+export type SortOrder = 'x' | 'path';
+export interface Series {
+  id: string; name: string; color: string; visible: boolean; locked: boolean;
+  order: SortOrder; parts: Part[]; joints: Joint[];
+}
+
+export interface ExportSettings { decimal: '.' | ','; digits: number; layout: 'wide' | 'long' }
+export interface ProjectImage { name: string; dataUrl: string }
+export interface Project {
+  image: ProjectImage | null; calibration: Calibration | null; series: Series[]; export: ExportSettings;
+}
+
+export type PointRef =
+  | { seriesId: string; partId: string; kind: 'end'; index: 0 | 1 }
+  | { seriesId: string; partId: string; kind: 'control' | 'point' | 'detached'; index: number };
