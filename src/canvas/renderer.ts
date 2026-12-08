@@ -1,5 +1,8 @@
 import type { CalDraft, CalSlot } from '../core/calibrationDraft';
+import type { Project, Vec2 } from '../core/types';
+import type { Drawing, Selection } from '../state/store';
 import { drawCalibration } from './calibrationView';
+import { drawBox, drawDrawing, drawSeries } from './seriesView';
 import type { DecodedImage } from './imageInput';
 import type { Viewport } from './viewport';
 
@@ -17,6 +20,14 @@ export interface Scene {
   image: DecodedImage | null;
   /** Calibration markers; drawn only while the calibrate tool is active. */
   calibration?: { draft: CalDraft; selected: CalSlot | null } | null;
+  project?: Project;
+  selection?: Selection;
+  drawing?: Drawing;
+  drawingColor?: string;
+  /** Cursor in CSS pixels, for the shape being drawn. */
+  cursorScreen?: Vec2 | null;
+  /** Box selection corners in CSS pixels. */
+  box?: { a: Vec2; b: Vec2 } | null;
 }
 
 export function drawScene(ctx: CanvasRenderingContext2D, scene: Scene): void {
@@ -31,6 +42,9 @@ export function drawScene(ctx: CanvasRenderingContext2D, scene: Scene): void {
   ctx.drawImage(image.source, 0, 0);
 
   if (v.scale >= PIXEL_GRID_FROM) drawPixelGrid(ctx, scene, image);
+  if (scene.project) drawSeries(ctx, scene.project, v, dpr, scene.selection ?? { parts: [], vertices: [] });
+  if (scene.drawing) drawDrawing(ctx, scene.drawing, scene.cursorScreen ?? null, scene.drawingColor ?? '#000', v, dpr);
+  if (scene.box) drawBox(ctx, scene.box.a, scene.box.b, dpr);
   if (scene.calibration) drawCalibration(ctx, scene.calibration.draft, scene.calibration.selected, v, dpr);
 }
 

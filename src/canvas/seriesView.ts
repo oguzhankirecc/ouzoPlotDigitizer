@@ -1,0 +1,93 @@
+import { partSamples } from '../core/model';
+import { splineToPolyline } from '../core/spline';
+import type { PointRef, Project, Vec2 } from '../core/types';
+import { sameRef, vertexPosition, vertexRefs } from '../core/vertices';
+import type { Drawing, Selection } from '../state/store';
+import { partPolyline } from './hitTest';
+import { imageToScreen, type Viewport } from './viewport';
+
+const SAMPLE_R = 3;
+const POINT_R = 4;
+const HANDLE = 7;
+
+function strokePolyline(ctx: CanvasRenderingContext2D, pts: Vec2[]): void {
+  if (pts.length < 2) return;
+  ctx.beginPath();
+  ctx.moveTo(pts[0].x, pts[0].y);
+  for (let i = 1; i < pts.length; i++) ctx.lineTo(pts[i].x, pts[i].y);
+  ctx.stroke();
+}
+
+function dot(ctx: CanvasRenderingContext2D, q: Vec2, r: number): void {
+  ctx.beginPath();
+  ctx.arc(q.x, q.y, r, 0, Math.PI * 2);
+  ctx.fill();
+}
+
+function handle(ctx: CanvasRenderingContext2D, q: Vec2, color: string, selected: boolean): void {
+  const h = HANDLE / 2;
+  ctx.fillStyle = selected ? color : '#ffffff';
+  ctx.fillRect(q.x - h, q.y - h, HANDLE, HANDLE);
+  ctx.strokeStyle = color;
+  ctx.lineWidth = 1.5;
+  ctx.strokeRect(q.x - h, q.y - h, HANDLE, HANDLE);
+}
+
+/** Visible series: shapes, sample points, and handles of selected parts, in screen space. */
+export function drawSeries(ctx: CanvasRenderingContext2D, p: Project, v: Viewport, dpr: number, sel: Selection): void {
+  ctx.setTransform(dpr, 0, 0, dpr, 0, 0);
+  const toS = (q: Vec2) => imageToScreen(v, q);
+  for (const s of p.series) {
+    if (!s.visible) continue;
+    for (const part of s.parts) {
+      const partSelected = sel.parts.some(k => k.seriesId === s.id && k.partId === part.id);
+      const selVertices = sel.vertices.filter(r => r.seriesId === s.id && r.partId === part.id);
+      const isSel = (r: PointRef) => partSelected || selVertices.some(q => sameRef(q, r));
+      ctx.strokeStyle = s.color;
+      ctx.fillStyle = s.color;
+      ctx.lineWidth = partSelected ? 3.5 : 2;
+      strokePolyline(ctx, partPolyline(s, part).map(toS));
+      if (part.type === 'points') {
+        for (const q of part.points) dot(ctx, toS(q), POINT_R);
+      } else {
+        for (const q of partSamples(s, part.id)) dot(ctx, toS(q), SAMPLE_R);
+      }
+      if (!partSelected && selVertices.length === 0) continue;
+      for (const ref of vertexRefs(s.id, part)) {
+        if (part.type === 'points' || ref.kind === 'detached') {
+          if (isSel(ref)) handle(ctx, toS(vertexPosition(p, ref)!), s.color, true);
+          continue;
+        }
+        handle(ctx, toS(vertexPosition(p, ref)!), s.color, selVertices.some(q => sameRef(q, ref)));
+      }
+    }
+  }
+}
+
+/** The shape being drawn, stretched to the cursor (screen space). */
+export function drawDrawing(
+  ctx: CanvasRenderingContext2D, d: Drawing, cursor: Vec2 | null, color: string, v: Viewport, dpr: number,
+): void {
+  if (!d || d.tool === 'point') return;
+  ctx.setTransform(dpr, 0, 0, dpr, 0, 0);
+  const pts = d.points.map(q => imageToScreen(v, q));
+  const all = cursor ? [...pts, cursor] : pts;
+  ctx.strokeStyle = color;
+  ctx.lineWidth = 2;
+  ctx.setLineDash([]);
+  if (d.tool === 'line') strokePolyline(ctx, all.slice(0, 2));
+  else strokePolyline(ctx, all.length >= 2 ? splineToPolyline(all) : all);
+  for (const q of pts) handle(ctx, q, color, false);
+}
+
+export function drawBox(ctx: CanvasRenderingContext2D, a: Vec2, b: Vec2, dpr: number): void {
+  ctx.setTransform(dpr, 0, 0, dpr, 0, 0);
+  const x = Math.min(a.x, b.x), y = Math.min(a.y, b.y), w = Math.abs(a.x - b.x), h = Math.abs(a.y - b.y);
+  ctx.fillStyle = 'rgba(25,113,194,0.08)';
+  ctx.fillRect(x, y, w, h);
+  ctx.strokeStyle = '#1971c2';
+  ctx.lineWidth = 1;
+  ctx.setLineDash([4, 3]);
+  ctx.strokeRect(x, y, w, h);
+  ctx.setLineDash([]);
+}
