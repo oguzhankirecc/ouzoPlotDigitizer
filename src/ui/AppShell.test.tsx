@@ -1,4 +1,5 @@
 import { act, fireEvent, screen, waitFor } from '@testing-library/react';
+import { partSamples } from '../core/model';
 import { imageToScreen } from '../canvas/viewport';
 import { createHistory } from '../core/history';
 import { createProject, createSeries } from '../core/model';
@@ -177,4 +178,41 @@ test('araç düğmeleri', async () => {
   fireEvent.click(screen.getByRole('button', { name: 'Seç (V)' }));
   expect(store.getState().tool).toBe('select');
   expect(screen.getByRole('button', { name: 'Seç (V)' })).toHaveAttribute('aria-pressed', 'true');
+});
+
+test('kabul: doğru + eğri, tek tek tıklamadan, N=20 (6 tuval tıkı, 40 nokta)', async () => {
+  const { store } = renderApp(<AppShell />, 'tr', { width: 1000, height: 800 });
+  fireEvent.paste(document.body, { clipboardData: fakeDataTransfer({ files: [png()] }) });
+  await waitFor(() => expect(store.getState().decoded).not.toBeNull());
+  const canvas = screen.getByTestId('main-canvas');
+  let clicks = 0;
+  const click = (p: { x: number; y: number }) => {
+    const s = imageToScreen(store.getState().viewport, p);
+    fireEvent.pointerDown(canvas, { button: 0, clientX: s.x, clientY: s.y, pointerId: 1 });
+    fireEvent.pointerUp(canvas, { button: 0, clientX: s.x, clientY: s.y, pointerId: 1 });
+    clicks++;
+  };
+  fireEvent.click(screen.getByRole('button', { name: 'Doğru (L)' }));
+  click({ x: 100, y: 700 }); click({ x: 400, y: 500 });
+  const box = () => screen.getByLabelText('Nokta sayısı (N)');
+  fireEvent.change(box(), { target: { value: '20' } }); fireEvent.keyDown(box(), { key: 'Enter' });
+  fireEvent.click(screen.getByRole('button', { name: 'Eğri (S)' }));
+  click({ x: 400, y: 500 }); click({ x: 600, y: 300 }); click({ x: 800, y: 250 }); click({ x: 900, y: 100 });
+  fireEvent.keyDown(document.body, { key: 'Enter' });
+  fireEvent.change(box(), { target: { value: '20' } }); fireEvent.keyDown(box(), { key: 'Enter' });
+  const s = store.getState().history.present.series[0];
+  expect(s.parts.map(p => [p.type, 'n' in p ? p.n : 0])).toEqual([['line', 20], ['spline', 20]]);
+  expect(s.parts.flatMap(p => partSamples(s, p.id))).toHaveLength(40);
+  expect(clicks).toBe(6);
+});
+
+test('çizim araç düğmeleri', async () => {
+  const { store } = renderApp(<AppShell />, 'tr');
+  fireEvent.paste(document.body, { clipboardData: fakeDataTransfer({ files: [png()] }) });
+  await waitFor(() => expect(store.getState().decoded).not.toBeNull());
+  for (const [name, tool] of [['Nokta (P)', 'point'], ['Doğru (L)', 'line'], ['Eğri (S)', 'spline']] as const) {
+    fireEvent.click(screen.getByRole('button', { name }));
+    expect(store.getState().tool).toBe(tool);
+    expect(screen.getByRole('button', { name })).toHaveAttribute('aria-pressed', 'true');
+  }
 });

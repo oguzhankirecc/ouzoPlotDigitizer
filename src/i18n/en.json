@@ -12,11 +12,24 @@
     "zoomIn": "Zoom in",
     "zoomOut": "Zoom out",
     "select": "Select (V)",
-    "calibrate": "Calibrate (C)"
+    "calibrate": "Calibrate (C)",
+    "point": "Point (P)",
+    "line": "Line (L)",
+    "spline": "Curve (S)"
   },
   "panel": {
     "series": "Series",
-    "noSeries": "No series yet"
+    "noSeries": "No series yet",
+    "newSeries": "+ New series",
+    "seriesName": "Series {{n}}",
+    "parts": "Parts",
+    "show": "Show",
+    "hide": "Hide",
+    "lock": "Lock",
+    "unlock": "Unlock",
+    "delete": "Delete series",
+    "color": "Colour",
+    "rename": "Series name"
   },
   "empty": {
     "hint": "Drop an image here, paste with Ctrl+V, or open one"
@@ -30,12 +43,15 @@
     "calibrated": "Calibrated ✓"
   },
   "confirm": {
-    "replaceWork": "A new image will discard the current work. Continue?"
+    "replaceWork": "A new image will discard the current work. Continue?",
+    "deleteSeries": "Delete series \"{{name}}\" and all its parts?"
   },
   "error": {
     "notImage": "This file is not an image.",
     "decodeFailed": "The image could not be opened.",
-    "dismiss": "Dismiss"
+    "dismiss": "Dismiss",
+    "seriesLocked": "The active series is locked.",
+    "seriesHidden": "The active series is hidden."
   },
   "cal": {
     "title": "Calibration",
@@ -59,5 +75,15 @@
       "sameValue": "{{axis}} axis: the two values must differ",
       "degenerate": "X and Y axes must not be parallel"
     }
+  },
+  "part": {
+    "line": "Line",
+    "spline": "Curve",
+    "points": "Points",
+    "summaryN": "{{type}} · N={{n}}",
+    "summaryCount": "{{type}} · {{count}}",
+    "n": "Number of points (N)",
+    "nLess": "Decrease N",
+    "nMore": "Increase N"
   }
 }

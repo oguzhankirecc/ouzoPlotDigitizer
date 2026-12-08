@@ -17,7 +17,7 @@ button.primary { background: var(--ink); color: #fff; border-color: var(--ink); 
 .topbar .spacer { flex: 1; }
 .topbar button { background: transparent; color: #e7e9ee; border-color: #4b5467; }
 .body { display: flex; min-height: 0; }
-.leftpanel { width: 180px; flex: none; background: var(--panel); border-right: 1px solid var(--line); padding: 10px; }
+.leftpanel { width: 220px; overflow-y: auto; flex: none; background: var(--panel); border-right: 1px solid var(--line); padding: 10px; }
 .panel-label { font-size: 11px; text-transform: uppercase; letter-spacing: .06em; color: var(--mute); margin: 0 0 6px; font-weight: 600; }
 .muted { color: var(--mute); margin: 0; }
 .canvas-area { position: relative; flex: 1; min-width: 0; overflow: hidden; background: var(--bg); }
@@ -48,3 +48,19 @@ button.primary { background: var(--ink); color: #fff; border-color: var(--ink); 
 .cal-issue { margin: 0 0 8px; color: #b35c00; }
 .cal-actions { display: flex; justify-content: flex-end; gap: 6px; }
 .toolbar button { white-space: nowrap; }
+
+.series-list, .part-list { list-style: none; margin: 0 0 8px; padding: 0; }
+.series-row { display: grid; grid-template-columns: 22px 1fr auto auto auto; gap: 4px; align-items: center; padding: 3px 4px; border-radius: 5px; }
+.series-row.active { background: #e7f0fb; }
+.series-row input[type="color"] { width: 20px; height: 20px; padding: 0; border: none; background: none; }
+.series-name { cursor: pointer; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+.series-name-input { min-width: 0; font: inherit; padding: 1px 4px; }
+.series-row button.icon { padding: 1px 4px; border: none; background: transparent; }
+.add-series { width: 100%; }
+.parts-label { margin-top: 12px; }
+.part-list button { width: 100%; text-align: left; border: none; background: transparent; padding: 3px 6px; border-radius: 4px; }
+.part-list button.selected { background: #e7f0fb; font-weight: 600; }
+.part-card { position: absolute; top: 60px; right: 10px; width: 200px; background: var(--panel); border: 1px solid var(--line); border-radius: 8px; padding: 10px 12px; box-shadow: 0 4px 14px rgba(0,0,0,.12); font-size: 12px; }
+.part-card h2 { font-size: 13px; margin: 0 0 6px; }
+.n-row { display: grid; grid-template-columns: 28px 1fr 28px; gap: 4px; }
+.n-row input { min-width: 0; text-align: center; font: inherit; border: 1px solid var(--line); border-radius: 4px; }

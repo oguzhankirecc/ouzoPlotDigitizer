@@ -6,11 +6,12 @@ import { initI18n } from './i18n';
 import { createAppStore, StoreProvider } from './state/store';
 import App from './App.tsx';
 
-const store = createAppStore({ decode: decodeImage });
+const i18n = initI18n();
+const store = createAppStore({ decode: decodeImage, seriesName: n => i18n.t('panel.seriesName', { n }) });
 
 createRoot(document.getElementById('root')!).render(
   <StrictMode>
-    <I18nextProvider i18n={initI18n()}>
+    <I18nextProvider i18n={i18n}>
       <StoreProvider store={store}>
         <App />
       </StoreProvider>

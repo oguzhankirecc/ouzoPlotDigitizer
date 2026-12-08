@@ -6,6 +6,7 @@ import { useApp } from '../state/store';
 import './AppShell.css';
 import { CalibrationCard } from './CalibrationCard';
 import { LeftPanel } from './LeftPanel';
+import { PartCard } from './PartCard';
 import { StatusBar } from './StatusBar';
 import { Toolbar } from './Toolbar';
 import { useImageIntake } from './useImageIntake';
@@ -51,6 +52,7 @@ export function AppShell() {
           <CanvasView />
           <Toolbar onOpen={openPicker} />
           <CalibrationCard />
+          <PartCard />
           {!hasImage && (
             <div className="empty">
               <p>{t('empty.hint')}</p>

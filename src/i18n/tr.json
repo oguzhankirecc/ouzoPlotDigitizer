@@ -12,11 +12,24 @@
     "zoomIn": "Yakınlaştır",
     "zoomOut": "Uzaklaştır",
     "select": "Seç (V)",
-    "calibrate": "Kalibrasyon (C)"
+    "calibrate": "Kalibrasyon (C)",
+    "point": "Nokta (P)",
+    "line": "Doğru (L)",
+    "spline": "Eğri (S)"
   },
   "panel": {
     "series": "Seriler",
-    "noSeries": "Henüz seri yok"
+    "noSeries": "Henüz seri yok",
+    "newSeries": "+ Yeni seri",
+    "seriesName": "Seri {{n}}",
+    "parts": "Parçalar",
+    "show": "Göster",
+    "hide": "Gizle",
+    "lock": "Kilitle",
+    "unlock": "Kilidi aç",
+    "delete": "Seriyi sil",
+    "color": "Renk",
+    "rename": "Seri adı"
   },
   "empty": {
     "hint": "Görseli buraya sürükle, Ctrl+V ile yapıştır veya aç"
@@ -30,12 +43,15 @@
     "calibrated": "Kalibre ✓"
   },
   "confirm": {
-    "replaceWork": "Yeni görsel mevcut çalışmayı silecek. Devam edilsin mi?"
+    "replaceWork": "Yeni görsel mevcut çalışmayı silecek. Devam edilsin mi?",
+    "deleteSeries": "\"{{name}}\" serisi ve tüm parçaları silinsin mi?"
   },
   "error": {
     "notImage": "Bu dosya bir görsel değil.",
     "decodeFailed": "Görsel açılamadı.",
-    "dismiss": "Kapat"
+    "dismiss": "Kapat",
+    "seriesLocked": "Etkin seri kilitli.",
+    "seriesHidden": "Etkin seri gizli."
   },
   "cal": {
     "title": "Kalibrasyon",
@@ -59,5 +75,15 @@
       "sameValue": "{{axis}} ekseni: iki değer farklı olmalı",
       "degenerate": "X ve Y eksenleri paralel olamaz"
     }
+  },
+  "part": {
+    "line": "Doğru",
+    "spline": "Eğri",
+    "points": "Noktalar",
+    "summaryN": "{{type}} · N={{n}}",
+    "summaryCount": "{{type}} · {{count}}",
+    "n": "Nokta sayısı (N)",
+    "nLess": "N azalt",
+    "nMore": "N artır"
   }
 }
