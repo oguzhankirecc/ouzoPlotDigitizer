@@ -1,0 +1,167 @@
+# 05 — Geliştirme Yol Haritası
+
+> Durum: **Taslak, onay bekliyor**. Son güncelleme: 2026-12-08
+> Dayandığı tasarım: [01](01-amac-ve-vizyon.md) · [02](02-ozellikler.md) ·
+> [03](03-teknik-mimari.md) · [04](04-arayuz.md)
+
+## İlkeler
+
+- **Önce çekirdek, sonra ekran.** Hassasiyet vaadi matematik çekirdeğinde;
+  arayüzden önce testlerle sağlamlaşır.
+- **Her aşama çalışan, test edilmiş bir şey bırakır.** Yarım özellik ana dala
+  girmez.
+- **Elle araçlar önce, otomatik çıkarma sonra** (tasarım kararı).
+- **Her aşamanın ayrıntılı planı, o aşamaya başlamadan yazılır** ve
+  `docs/plans/` altına konur. Bu belge aşamaları ve kabul ölçütlerini verir.
+- Test önce yazılır (TDD); her görev küçük bir commit'tir.
+
+## Genel bakış
+
+```
+M0 Altyapı ─► M1 Çekirdek ─► M2 Tuval ─► M3 Kalibrasyon ─► M4 Elle araçlar ─► M5 Dışa aktarma+Proje
+                                                                                    │
+                                                        ★ v0.1 — ilk kullanılabilir sürüm
+                                                                                    │
+                     M6 Serbest çizim ◄──────────────────────────────────────────────┘
+                     M7 Renk altyapısı + Snap ─► M8 Otomatik çıkarma ─► M9 Cila + Yayın ★ v1.0
+```
+
+M6 ve M7 birbirinden bağımsızdır; sırası değişebilir.
+
+---
+
+## M0 — Proje altyapısı
+
+**Amaç:** Boş ama tam donanımlı proje iskeleti.
+
+- Git deposu; Vite + React + TypeScript (strict).
+- Vitest + Testing Library; `npm test` çalışır.
+- i18next iskeleti: `tr` ve `en` çeviri dosyaları, dil tarayıcıdan seçilir,
+  tercih `localStorage`'da.
+- Klasör yapısı: `src/core` (saf TS), `src/canvas`, `src/ui`, `src/worker`,
+  `src/i18n`.
+- **Ön koşul:** Node.js LTS kurulu.
+
+**Kabul:** `npm run dev` boş uygulamayı açar, başlık TR/EN geçer; `npm test`
+yeşil.
+
+## M1 — Çekirdek matematik ve veri modeli (saf TypeScript)
+
+**Amaç:** Arayüz olmadan, testlerle kanıtlanmış hesap motoru.
+
+- Kalibrasyon: 4 nokta, eksen başına lineer/log, eğik/dönük görsel desteği,
+  ileri ve geri dönüşüm, hatalı girişte anlaşılır hata.
+- Yay uzunluğuyla örnekleme (N uç noktaları sayar).
+- Centripetal Catmull-Rom spline; uçta zorlanmış teğet desteği.
+- Proje modeli: seri, parça (doğru / spline / nokta), eklem (sivri / teğet),
+  bağımsız noktalar, sıralama ayarı.
+- Eklem kuralları (doğru katı; eğri+eğri ortalama teğet; doğru+doğru teğet yok).
+- Komutlar (parça ekle, nokta taşı, N değiştir, bağımsız yap, birleştir, ayır,
+  yön çevir, sil) + geri al / yinele.
+- Dışa aktarma: x'e göre / eğri boyunca sıralama, eklem tekrarsız, geniş /
+  uzun tablo, ondalık ayırıcı, basamak.
+- Proje dosyası kaydet/aç (sürüm kontrollü).
+
+**Kabul:** Tüm çekirdek testleri yeşil; doğruluk testlerinde (y = 2x + 1,
+log-log güç yasası, histerezis döngüsü) kayan nokta hatası < 1e-6.
+
+## M2 — Tuval ve görüntüleme
+
+**Amaç:** Görseli yükleyip rahatça gezinmek.
+
+- Görsel girişi: dosya seç, sürükle-bırak, Ctrl+V.
+- Canvas 2D çizici: görsel + şekil katmanı, piksel uzayı ↔ ekran dönüşümü.
+- Yakınlaştırma (tekerlek, imleç merkezli), kaydırma (Space+sürükle).
+- Büyüteç (lup) bileşeni.
+- Tuval odaklı düzen iskeleti: sol panel, yüzen araç çubuğu, durum çubuğu.
+
+**Kabul:** 4000×3000 görselde akıcı zoom/pan; durum çubuğu imleç pikselini
+gösterir.
+
+## M3 — Kalibrasyon arayüzü
+
+- Kalibrasyon aracı: X1, X2, Y1, Y2 tıklanır, değerler kartta yazılır, eksen
+  tipi lineer/log seçilir.
+- Kalibrasyon noktaları sürüklenir ve ok tuşuyla kaydırılır.
+- Durum çubuğu artık veri koordinatı gösterir; kalibrasyon eksikse uyarı.
+
+**Kabul:** Bilinen grafikte imleç koordinatı ±1 piksel doğrulukla doğru değeri
+gösterir.
+
+## M4 — Elle sayısallaştırma araçları
+
+**Amaç:** Uygulamanın kalbi.
+
+- Seri paneli (ekle, ad, renk, görünür, kilit) ve parça listesi.
+- Nokta, doğru ve eğri (spline) araçları.
+- Seçim: tekli, Shift+tık, kutu seçimi; ok tuşu 1 px / Shift 10 px (ekran
+  pikseli); kaydırırken lup.
+- Bağlam kartı: N (− / +), bağımsız toggle (kapatırken uyarı), eklem tipi,
+  sıralama, yönü ters çevir, x/y'yi yazarak girme.
+- Eklem oluşturma (uç uca sürükle-bırak) ve ayırma.
+- Kontrol noktası ekleme (eğri üzerine tıklama) ve silme.
+- Kısayollar (V, C, P, L, S, Delete, Ctrl+Z/Y, + / −).
+
+**Kabul:** Doğru + eğriden oluşan bir seri, tek tek tıklamadan, N=20 ile
+oturtulabilir; Playwright ile ana akış testi.
+
+## M5 — Dışa aktarma, proje kaydı, tamamlanmış i18n → ★ v0.1
+
+- Dışa aktar penceresi: panoya kopyala (sekmeli), CSV indir; düzen, ondalık
+  ayırıcı, basamak.
+- Proje `.json` kaydet / aç (görsel içinde gömülü).
+- Otomatik kayıt: son çalışma tarayıcı deposunda (IndexedDB).
+- Tüm metinler TR + EN.
+
+**Kabul:** Uçtan uca: yapıştır → kalibre et → doğru + eğri → N değiştir →
+panoya kopyala → Excel'e yapıştır. **v0.1 yerel olarak kullanılabilir.**
+
+## M6 — Serbest çizim + yumuşatma
+
+- Serbest çizim aracı (F); yumuşatma kaydırıcısı kontrol noktası sayısını
+  belirler (Ramer–Douglas–Peucker benzeri sadeleştirme).
+- Sonuç normal bir spline parçası.
+
+## M7 — Renk algılama altyapısı + Snap
+
+- Web Worker; görsel pikselleri Worker'a aktarılır.
+- Damlalık, renk toleransı, eşleşen piksellerin önizleme vurgusu.
+- Snap (G): bırakılan nokta en yakın eşleşen çizginin ortasına.
+- Kalibrasyon noktaları da snap kullanabilir.
+
+**Kabul:** Snap açıkken bilinen çizgide noktalar çizgi merkezine ≤0,5 px.
+
+## M8 — Otomatik çıkarma
+
+- Arama alanı dikdörtgeni.
+- **Eğri modu:** bağlantılı her parça → spline (az kontrol noktalı oturtma).
+- **Ham nokta modu:** algılanan çizgi boyunca N nokta, yay uzunluğuyla.
+- **Nokta (işaretçi) modu:** her işaretçinin merkezi bir nokta.
+- Renk, tolerans ve alan proje dosyasında saklanır.
+
+**Kabul:** Üretilmiş test grafiklerinde (çizgi, kesik çizgi, scatter) gerçek
+veriye ortalama hata belirlenen eşiğin altında.
+
+## M9 — Cila ve yayın → ★ v1.0
+
+- PWA: çevrim dışı çalışma.
+- Performans (çok seri / çok nokta), erişilebilirlik, hata mesajları.
+- Kullanım kılavuzu (TR + EN), örnek proje.
+- GitHub deposu + GitHub Actions ile GitHub Pages'e otomatik yayın
+  (deponun herkese açık olup olmayacağı ve lisans kararı bu aşamada).
+
+---
+
+## Sonraki sürümlere bırakılanlar
+
+Koyu tema · fırçayla maske · x'te eşit aralık örnekleme · tarih/zaman eksenleri
+· polar / üçgen / bar grafikler · PDF içe aktarma.
+
+## Riskler
+
+| Risk | Etki | Önlem |
+|---|---|---|
+| Teğet eklem + sürükleme etkileşimi kafa karıştırıcı olabilir | Kullanım | M4'te erken prototip; davranış tek yerde (çekirdek) |
+| Otomatik çıkarma gürültülü görsellerde zayıf | Doğruluk | Çıktı her zaman düzenlenebilir; alan daraltma |
+| Büyük görsellerde Canvas yavaşlığı | Akıcılık | M2'de 4000×3000 ölçütü; katmanlı çizim |
+| Kalibrasyondaki küçük hata tüm veriye yayılır | Doğruluk | Kalibrasyonda da lup, ok tuşu, snap |

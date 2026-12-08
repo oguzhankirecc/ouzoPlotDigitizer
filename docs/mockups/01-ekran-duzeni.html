@@ -1,0 +1,203 @@
+<!DOCTYPE html>
+<html lang="tr">
+<head>
+<meta charset="utf-8">
+<title>ouzoPlotDigitizer — Ekran düzeni seçenekleri</title>
+<style>
+  :root{--bg:#f4f5f7;--panel:#fff;--line:#d9dce1;--ink:#1d2433;--mute:#6b7280;--acc:#e8590c;--blue:#2563eb;--sel:#fff4ec}
+  *{box-sizing:border-box}
+  body{margin:0;font:14px/1.45 system-ui,-apple-system,"Segoe UI",sans-serif;background:var(--bg);color:var(--ink);padding:28px}
+  h1{font-size:22px;margin:0 0 4px}
+  .sub{color:var(--mute);margin:0 0 24px}
+  .opt{background:var(--panel);border:1px solid var(--line);border-radius:10px;padding:18px;margin-bottom:28px}
+  .opt h2{font-size:17px;margin:0 0 4px}
+  .opt h2 b{display:inline-block;background:var(--ink);color:#fff;border-radius:6px;padding:0 8px;margin-right:8px}
+  .opt p.d{margin:0 0 14px;color:var(--mute)}
+  .rec{color:var(--acc);font-weight:600;margin-left:6px;font-size:13px}
+  .wrap{display:flex;gap:20px;align-items:flex-start;flex-wrap:wrap}
+  .app{width:760px;height:470px;border:1px solid #b9bec7;border-radius:8px;overflow:hidden;display:flex;flex-direction:column;background:#eef0f3;font-size:11.5px;flex:none}
+  .bar{background:#2b3240;color:#e7e9ee;height:34px;display:flex;align-items:center;gap:14px;padding:0 12px;flex:none}
+  .bar .logo{font-weight:700;color:#fff}
+  .bar span{opacity:.85}
+  .row{flex:1;display:flex;min-height:0}
+  .col{background:#fff;border-right:1px solid var(--line);padding:8px;display:flex;flex-direction:column;gap:6px}
+  .col.r{border-right:0;border-left:1px solid var(--line)}
+  .lbl{font-size:10px;text-transform:uppercase;letter-spacing:.06em;color:var(--mute);margin-top:4px}
+  .tool{width:34px;height:34px;border:1px solid var(--line);border-radius:6px;display:flex;align-items:center;justify-content:center;font-size:15px;background:#fff}
+  .tool.on{background:var(--sel);border-color:var(--acc)}
+  .ser{display:flex;align-items:center;gap:6px;padding:4px 6px;border-radius:5px}
+  .ser.on{background:var(--sel);outline:1px solid var(--acc)}
+  .dot{width:10px;height:10px;border-radius:50%}
+  .ic{margin-left:auto;color:var(--mute);font-size:10px}
+  .canvas{flex:1;position:relative;display:flex;align-items:center;justify-content:center;min-width:0}
+  .canvas svg{width:100%;height:100%}
+  .field{display:flex;justify-content:space-between;align-items:center;border:1px solid var(--line);border-radius:5px;padding:3px 6px}
+  .btn{background:var(--ink);color:#fff;border-radius:5px;padding:5px 8px;text-align:center}
+  .btn.g{background:#fff;color:var(--ink);border:1px solid var(--line)}
+  .seg{display:flex;border:1px solid var(--line);border-radius:5px;overflow:hidden}
+  .seg div{flex:1;text-align:center;padding:3px}
+  .seg .on{background:var(--acc);color:#fff}
+  .status{height:24px;background:#fff;border-top:1px solid var(--line);display:flex;align-items:center;gap:16px;padding:0 10px;color:var(--mute);flex:none}
+  .float{position:absolute;background:#fff;border:1px solid var(--line);border-radius:8px;box-shadow:0 4px 14px rgba(0,0,0,.12);padding:6px;display:flex;gap:5px}
+  .loupe{position:absolute;width:86px;height:86px;border-radius:50%;border:2px solid var(--ink);background:#fff;overflow:hidden;box-shadow:0 4px 14px rgba(0,0,0,.2)}
+  .steps{display:flex;gap:0;flex:none;background:#fff;border-bottom:1px solid var(--line)}
+  .steps div{flex:1;text-align:center;padding:7px 4px;color:var(--mute);border-bottom:3px solid transparent}
+  .steps .done{color:var(--ink)}
+  .steps .on{color:var(--acc);border-bottom-color:var(--acc);font-weight:600}
+  .notes{flex:1;min-width:260px}
+  .notes h4{margin:0 0 4px;font-size:13px}
+  .notes ul{margin:0 0 12px;padding-left:18px}
+  .pro h4{color:#15803d}.con h4{color:#b91c1c}
+</style>
+</head>
+<body>
+<h1>Ekran düzeni: hangisi sana daha yakın?</h1>
+<p class="sub">Üçünde de aynı an gösteriliyor: "Numune A" serisinde bir doğru + bir eğri oturtulmuş, eğri seçili, N=12 nokta. Turuncu = senin şeklin, mavi = görseldeki orijinal çizgi.</p>
+
+<!-- Paylaşılan grafik SVG'si -->
+<template id="plot">
+<svg viewBox="0 0 420 300" preserveAspectRatio="xMidYMid meet">
+  <rect x="0" y="0" width="420" height="300" fill="#fff"/>
+  <g stroke="#e5e7eb"><line x1="50" y1="60" x2="400" y2="60"/><line x1="50" y1="120" x2="400" y2="120"/><line x1="50" y1="180" x2="400" y2="180"/><line x1="50" y1="240" x2="400" y2="240"/><line x1="120" y1="20" x2="120" y2="260"/><line x1="190" y1="20" x2="190" y2="260"/><line x1="260" y1="20" x2="260" y2="260"/><line x1="330" y1="20" x2="330" y2="260"/></g>
+  <line x1="50" y1="260" x2="400" y2="260" stroke="#111"/><line x1="50" y1="20" x2="50" y2="260" stroke="#111"/>
+  <g fill="#555" font-size="10"><text x="46" y="275">0</text><text x="183" y="275">200</text><text x="322" y="275">400</text><text x="30" y="243">0</text><text x="24" y="123">50</text><text x="20" y="63">100</text></g>
+  <!-- orijinal görsel çizgi (mavi) -->
+  <path d="M60 250 L150 160 C 190 120, 230 70, 300 62 S 380 58, 395 57" fill="none" stroke="#2563eb" stroke-width="3" opacity=".55"/>
+  <path d="M60 255 C 150 250, 250 210, 395 150" fill="none" stroke="#16a34a" stroke-width="3" opacity=".45"/>
+  <!-- kullanıcının doğrusu -->
+  <line x1="60" y1="250" x2="150" y2="160" stroke="#e8590c" stroke-width="1.6"/>
+  <g fill="#fff" stroke="#e8590c" stroke-width="1.5"><rect x="56" y="246" width="8" height="8"/></g>
+  <!-- eğri (seçili) -->
+  <path d="M150 160 C 190 120, 230 70, 300 62 S 380 58, 395 57" fill="none" stroke="#e8590c" stroke-width="2.2"/>
+  <g fill="#e8590c"><circle cx="171" cy="137" r="2.4"/><circle cx="193" cy="115" r="2.4"/><circle cx="216" cy="94" r="2.4"/><circle cx="240" cy="78" r="2.4"/><circle cx="265" cy="68" r="2.4"/><circle cx="291" cy="63" r="2.4"/><circle cx="318" cy="60" r="2.4"/><circle cx="345" cy="59" r="2.4"/><circle cx="371" cy="58" r="2.4"/><circle cx="83" cy="227" r="2.4"/><circle cx="105" cy="205" r="2.4"/><circle cx="128" cy="182" r="2.4"/></g>
+  <!-- eklem + kontrol noktaları -->
+  <g fill="#fff" stroke="#e8590c" stroke-width="2"><rect x="145" y="155" width="10" height="10" transform="rotate(45 150 160)"/><circle cx="215" cy="95" r="5"/><circle cx="300" cy="62" r="5"/><circle cx="395" cy="57" r="5"/></g>
+  <circle cx="300" cy="62" r="8" fill="none" stroke="#1d2433" stroke-dasharray="2 2"/>
+</svg>
+</template>
+
+<!-- ============ A ============ -->
+<div class="opt">
+  <h2><b>A</b>Klasik üç panel</h2>
+  <p class="d">Solda dikey araç çubuğu, ortada tuval, sağda sabit panel: seriler + seçili parçanın ayarları + dışa aktarma. Photoshop / Inkscape alışkanlığı.</p>
+  <div class="wrap">
+    <div class="app">
+      <div class="bar"><span class="logo">ouzoPlotDigitizer</span><span>Dosya</span><span>Düzen</span><span>Görünüm</span><span style="margin-left:auto">💾 Kaydet</span><span>⤓ Dışa aktar</span></div>
+      <div class="row">
+        <div class="col" style="padding:6px">
+          <div class="tool" title="Seç">↖</div>
+          <div class="tool" title="Kalibrasyon">⊹</div>
+          <div class="tool" title="Nokta">•</div>
+          <div class="tool" title="Doğru">╱</div>
+          <div class="tool on" title="Eğri">∿</div>
+          <div class="tool" title="Serbest çizim">✎</div>
+          <div class="tool" title="Otomatik">🪄</div>
+          <div class="tool" title="Snap" style="margin-top:auto">🧲</div>
+        </div>
+        <div class="canvas"></div>
+        <div class="col r" style="width:200px">
+          <div class="lbl">Seriler</div>
+          <div class="ser on"><span class="dot" style="background:#e8590c"></span>Numune A<span class="ic">👁 🔓</span></div>
+          <div class="ser"><span class="dot" style="background:#16a34a"></span>Numune B<span class="ic">👁 🔓</span></div>
+          <div class="ser" style="color:var(--mute)">+ Yeni seri</div>
+          <div class="lbl">Seçili parça · Eğri</div>
+          <div class="field">Nokta sayısı N <b>12</b></div>
+          <div class="field">Kontrol noktası <b>4</b></div>
+          <div class="field">Bağımsız noktalar <b>○</b></div>
+          <div class="lbl">Eklem (sol uç)</div>
+          <div class="seg"><div class="on">Sivri</div><div>Teğet</div></div>
+          <div class="lbl">Seçili nokta</div>
+          <div class="field">x <b>401.7</b></div>
+          <div class="field">y <b>97.3</b></div>
+          <div class="btn" style="margin-top:auto">Panoya kopyala</div>
+        </div>
+      </div>
+      <div class="status"><span>x 401.7 · y 97.3</span><span>Zoom 200%</span><span>Kalibre ✓ (lin / lin)</span><span style="margin-left:auto">← → ↑ ↓ 1px · Shift 10px</span></div>
+    </div>
+    <div class="notes">
+      <div class="pro"><h4>Artıları</h4><ul><li>Her şey her an görünür, arama yok</li><li>Tanıdık düzen, öğrenmesi kolay</li><li>Seçili noktanın x/y'si sürekli ekranda</li></ul></div>
+      <div class="con"><h4>Eksileri</h4><ul><li>Tuval daha dar; küçük ekranda (laptop) sıkışır</li><li>İlk kullanımda "nereden başlamalı" belli değil</li></ul></div>
+    </div>
+  </div>
+</div>
+
+<!-- ============ B ============ -->
+<div class="opt">
+  <h2><b>B</b>Tuval odaklı, yüzen araçlar <span class="rec">← önerim</span></h2>
+  <p class="d">Tuval neredeyse tüm ekran. Araçlar tuvalin üstünde yüzen bir çubukta; seçili şeyin ayarları seçimin yanında küçük bir kartta çıkar. Ok tuşlarıyla kaydırırken büyüteç (lup) açılır.</p>
+  <div class="wrap">
+    <div class="app">
+      <div class="bar"><span class="logo">ouzoPlotDigitizer</span><span style="margin-left:auto">💾</span><span>⤓ Dışa aktar</span></div>
+      <div class="row">
+        <div class="col" style="width:150px">
+          <div class="lbl">Seriler</div>
+          <div class="ser on"><span class="dot" style="background:#e8590c"></span>Numune A<span class="ic">👁</span></div>
+          <div class="ser"><span class="dot" style="background:#16a34a"></span>Numune B<span class="ic">👁</span></div>
+          <div class="ser" style="color:var(--mute)">+ Yeni seri</div>
+          <div class="lbl">Parçalar (A)</div>
+          <div class="ser">╱ Doğru · N=4</div>
+          <div class="ser on">∿ Eğri · N=12</div>
+        </div>
+        <div class="canvas">
+          <div class="float" style="top:10px;left:50%;transform:translateX(-50%)">
+            <div class="tool">↖</div><div class="tool">⊹</div><div class="tool">•</div><div class="tool">╱</div><div class="tool on">∿</div><div class="tool">✎</div><div class="tool">🪄</div><div class="tool">🧲</div>
+          </div>
+          <div class="float" style="top:120px;right:14px;flex-direction:column;width:140px;gap:4px">
+            <div class="lbl" style="margin:0">Eğri</div>
+            <div class="field">N <b>− 12 +</b></div>
+            <div class="field">Bağımsız <b>○</b></div>
+            <div class="seg"><div class="on">Sivri</div><div>Teğet</div></div>
+          </div>
+          <div class="loupe" style="bottom:16px;left:16px">
+            <svg viewBox="0 0 86 86"><rect width="86" height="86" fill="#fff"/><path d="M0 60 C 30 40, 50 30, 86 26" stroke="#2563eb" stroke-width="10" opacity=".45" fill="none"/><path d="M0 60 C 30 40, 50 30, 86 26" stroke="#e8590c" stroke-width="2" fill="none"/><circle cx="43" cy="36" r="6" fill="#fff" stroke="#e8590c" stroke-width="2"/><line x1="43" y1="0" x2="43" y2="86" stroke="#1d2433" stroke-width=".6"/><line x1="0" y1="36" x2="86" y2="36" stroke="#1d2433" stroke-width=".6"/></svg>
+          </div>
+        </div>
+      </div>
+      <div class="status"><span>x 401.7 · y 97.3</span><span>Zoom 200%</span><span>Kalibre ✓</span><span style="margin-left:auto">← → ↑ ↓ 1px · Shift 10px</span></div>
+    </div>
+    <div class="notes">
+      <div class="pro"><h4>Artıları</h4><ul><li>Görsele en çok yer; laptopta da rahat</li><li>Ayar, baktığın yerin yanında (göz tuvalden ayrılmaz)</li><li>Seri altında parça listesi: hangi parçada ne N var tek bakışta</li></ul></div>
+      <div class="con"><h4>Eksileri</h4><ul><li>Yüzen kart bazen görselin bir kısmını örter (sürüklenebilir olmalı)</li><li>Bazı ayarlar ancak seçim yapınca görünür</li></ul></div>
+    </div>
+  </div>
+</div>
+
+<!-- ============ C ============ -->
+<div class="opt">
+  <h2><b>C</b>Adım adım akış</h2>
+  <p class="d">Üstte 4 adım: Görsel → Kalibrasyon → Sayısallaştır → Dışa aktar. Her adımda sadece o adımın araçları görünür. WebPlotDigitizer'ın akışına benzer ama daha belirgin.</p>
+  <div class="wrap">
+    <div class="app">
+      <div class="bar"><span class="logo">ouzoPlotDigitizer</span><span style="margin-left:auto">💾</span></div>
+      <div class="steps"><div class="done">1 · Görsel ✓</div><div class="done">2 · Kalibrasyon ✓</div><div class="on">3 · Sayısallaştır</div><div>4 · Dışa aktar</div></div>
+      <div class="row">
+        <div class="col" style="padding:6px">
+          <div class="tool">↖</div><div class="tool">•</div><div class="tool">╱</div><div class="tool on">∿</div><div class="tool">✎</div><div class="tool">🪄</div><div class="tool" style="margin-top:auto">🧲</div>
+        </div>
+        <div class="canvas"></div>
+        <div class="col r" style="width:180px">
+          <div class="lbl">Seriler</div>
+          <div class="ser on"><span class="dot" style="background:#e8590c"></span>Numune A</div>
+          <div class="ser"><span class="dot" style="background:#16a34a"></span>Numune B</div>
+          <div class="lbl">Seçili eğri</div>
+          <div class="field">N <b>12</b></div>
+          <div class="field">Bağımsız <b>○</b></div>
+          <div class="seg"><div class="on">Sivri</div><div>Teğet</div></div>
+          <div class="btn" style="margin-top:auto">Sonraki: Dışa aktar →</div>
+        </div>
+      </div>
+      <div class="status"><span>x 401.7 · y 97.3</span><span>Zoom 200%</span></div>
+    </div>
+    <div class="notes">
+      <div class="pro"><h4>Artıları</h4><ul><li>Yeni kullanıcı kaybolmaz; kalibrasyon unutulmaz</li><li>Her ekran sade</li></ul></div>
+      <div class="con"><h4>Eksileri</h4><ul><li>Sayısallaştırırken kalibrasyonu düzeltmek için adım değiştirmek gerekir</li><li>Deneyimli kullanıcıyı yavaşlatır</li></ul></div>
+    </div>
+  </div>
+</div>
+
+<script>
+  const tpl = document.getElementById('plot').innerHTML;
+  document.querySelectorAll('.canvas').forEach(c => c.insertAdjacentHTML('afterbegin', tpl));
+</script>
+</body>
+</html>
