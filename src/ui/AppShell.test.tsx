@@ -90,6 +90,8 @@ test('araç çubuğu: sığdır, %100, yakınlaştır, uzaklaştır', async () =
 
 test('imleç durum çubuğunda görsel pikseli olarak görünür', async () => {
   const { store } = renderApp(<AppShell />, 'tr');
+  fireEvent.paste(document.body, { clipboardData: fakeDataTransfer({ files: [png()] }) });
+  await waitFor(() => expect(store.getState().decoded).not.toBeNull());
   act(() => store.getState().setCursor({ x: 123.44, y: 56.66 }));
   expect(screen.getByTestId('cursor-readout')).toHaveTextContent('x 123.4 · y 56.7 px');
 });

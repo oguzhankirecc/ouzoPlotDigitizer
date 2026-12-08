@@ -1,3 +1,4 @@
+import { emptyDraft } from '../core/calibrationDraft';
 import { ImageInputError } from '../canvas/imageInput';
 import { screenToImage } from '../canvas/viewport';
 import { createAppStore } from './store';
@@ -52,4 +53,126 @@ test('panBy, zoomAt, setCursor, fit', async () => {
   expect(s.getState().viewport).toEqual({ scale: 0.2, offsetX: 24, offsetY: 24 });
   s.getState().setCursor({ x: 1, y: 2 });
   expect(s.getState().cursor).toEqual({ x: 1, y: 2 });
+});
+
+async function loaded() {
+  const s = createAppStore({ decode: async () => ({ width: 1000, height: 800, source: {} as CanvasImageSource }) });
+  s.getState().setViewSize(800, 600);
+  await s.getState().loadImage(img);
+  return s;
+}
+const PTS = [{ x: 100, y: 700 }, { x: 900, y: 700 }, { x: 100, y: 700 }, { x: 100, y: 100 }];
+async function calibrated() {
+  const s = await loaded();
+  for (const p of PTS) s.getState().placeCalPoint(p);
+  s.getState().setCalValue('x1', '0');
+  s.getState().setCalValue('x2', '10');
+  s.getState().setCalValue('y1', '0');
+  s.getState().setCalValue('y2', '60');
+  s.getState().commitCal();
+  return s;
+}
+
+test('görsel yüklenince kalibrasyon aracı açılır ve taslak boştur', async () => {
+  const s = await loaded();
+  expect(s.getState().tool).toBe('calibrate');
+  expect(s.getState().calDraft).toEqual(emptyDraft());
+  expect(s.getState().selectedCal).toBeNull();
+});
+
+test('dört yerleştirme sırayla; değerler girilip commitCal ile proje kalibre olur', async () => {
+  const s = await loaded();
+  s.getState().placeCalPoint(PTS[0]);
+  expect(s.getState().calDraft?.points.x1).toEqual(PTS[0]);
+  expect(s.getState().selectedCal).toBe('x1');
+  s.getState().placeCalPoint(PTS[1]);
+  expect(s.getState().selectedCal).toBe('x2');
+  const s2 = await calibrated();
+  expect(s2.getState().history.present.calibration).toEqual({
+    x: { p1: PTS[0], v1: 0, p2: PTS[1], v2: 10, scale: 'linear' },
+    y: { p1: PTS[2], v1: 0, p2: PTS[3], v2: 60, scale: 'linear' },
+  });
+});
+
+test('dört nokta varken placeCalPoint yalnız seçimi kaldırır', async () => {
+  const s = await calibrated();
+  s.getState().selectCal('y1');
+  const h = s.getState().history;
+  s.getState().placeCalPoint({ x: 5, y: 5 });
+  expect(s.getState().selectedCal).toBeNull();
+  expect(s.getState().history).toBe(h);
+});
+
+test('geçersiz taslak projeyi değiştirmez', async () => {
+  const s = await calibrated();
+  const before = s.getState().history.present;
+  s.getState().setCalScale('x', 'log');
+  expect(s.getState().calDraft?.scale.x).toBe('log');
+  expect(s.getState().history.present).toBe(before);
+  s.getState().setCalValue('y2', 'abc');
+  s.getState().commitCal();
+  expect(s.getState().history.present).toBe(before);
+});
+
+test('setCalValue işlemez; moveCalPoint işlemez; commitCal bir kez işler', async () => {
+  const s = await calibrated();
+  const n = s.getState().history.past.length;
+  s.getState().setCalValue('x2', '20');
+  s.getState().moveCalPoint('x2', { x: 950, y: 700 });
+  expect(s.getState().history.past.length).toBe(n);
+  s.getState().commitCal();
+  s.getState().commitCal();
+  expect(s.getState().history.past.length).toBe(n + 1);
+  expect(s.getState().history.present.calibration?.x.v2).toBe(20);
+  expect(s.getState().history.present.calibration?.x.p2).toEqual({ x: 950, y: 700 });
+});
+
+test('nudgeCal seçili noktayı görsel pikselinde kaydırır ve bir kez işler', async () => {
+  const s = await calibrated();
+  const n = s.getState().history.past.length;
+  s.getState().selectCal(null);
+  s.getState().nudgeCal(10, 0);
+  expect(s.getState().history.past.length).toBe(n);
+  s.getState().selectCal('x1');
+  s.getState().nudgeCal(10, -2);
+  expect(s.getState().calDraft?.points.x1).toEqual({ x: 110, y: 698 });
+  expect(s.getState().history.present.calibration?.x.p1).toEqual({ x: 110, y: 698 });
+  expect(s.getState().history.past.length).toBe(n + 1);
+});
+
+test('geri al taslağı projeden yeniden kurar', async () => {
+  const s = await calibrated();
+  s.getState().setCalValue('x2', '20');
+  s.getState().commitCal();
+  s.getState().selectCal('x2');
+  s.getState().undo();
+  expect(s.getState().calDraft?.values.x2).toBe('10');
+  expect(s.getState().selectedCal).toBeNull();
+  s.getState().redo();
+  expect(s.getState().calDraft?.values.x2).toBe('20');
+});
+
+test('resetCal kalibrasyonu siler ve geri alınabilir', async () => {
+  const s = await calibrated();
+  s.getState().resetCal();
+  expect(s.getState().history.present.calibration).toBeNull();
+  expect(s.getState().calDraft).toEqual(emptyDraft());
+  s.getState().undo();
+  expect(s.getState().history.present.calibration?.y.v2).toBe(60);
+});
+
+test('araç değişince taslak bırakılır; tekrar açınca projeden kurulur', async () => {
+  const s = await calibrated();
+  s.getState().setCalValue('x2', '99');
+  s.getState().setTool('select');
+  expect(s.getState().tool).toBe('select');
+  expect(s.getState().calDraft).toBeNull();
+  s.getState().setTool('calibrate');
+  expect(s.getState().calDraft?.values.x2).toBe('10');
+});
+
+test('görsel yokken setCursor imleci boş bırakır', () => {
+  const s = createAppStore({ decode: fakeDecode });
+  s.getState().setCursor({ x: 1, y: 2 });
+  expect(s.getState().cursor).toBeNull();
 });
