@@ -72,7 +72,8 @@ log-log güç yasası, histerezis döngüsü) kayan nokta hatası < 1e-6.
 - Görsel girişi: dosya seç, sürükle-bırak, Ctrl+V.
 - Canvas 2D çizici: görsel + şekil katmanı, piksel uzayı ↔ ekran dönüşümü.
 - Yakınlaştırma (tekerlek, imleç merkezli), kaydırma (Space+sürükle).
-- Büyüteç (lup) bileşeni.
+- Büyüteç (lup) bileşeni; `scale ≥ 16`'da piksel ızgarası.
+- Ayrıntılı plan: [plans/2026-12-08-m2-tuval-ve-goruntuleme.md](plans/2026-12-08-m2-tuval-ve-goruntuleme.md).
 - Tuval odaklı düzen iskeleti: sol panel, yüzen araç çubuğu, durum çubuğu.
 
 **Kabul:** 4000×3000 görselde akıcı zoom/pan; durum çubuğu imleç pikselini
