@@ -91,6 +91,8 @@ gösterir.
 
 ## M4 — Elle sayısallaştırma araçları
 
+> İki planda uygulanır: **M4a** (seri paneli, araçlar, seçim, N) ve **M4b** (eklemler, bağlam kartının geri kalanı, Playwright). Bkz. `plans/2026-12-08-m4a-cizim-ve-secim.md`.
+
 **Amaç:** Uygulamanın kalbi.
 
 - Seri paneli (ekle, ad, renk, görünür, kilit) ve parça listesi.
