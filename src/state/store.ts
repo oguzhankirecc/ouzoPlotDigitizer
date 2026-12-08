@@ -6,12 +6,26 @@ import { fitToView, panBy, zoomAt, zoomTo, type Viewport } from '../canvas/viewp
 import {
   CAL_SLOTS, draftFromCalibration, parseNumber, draftToCalibration, emptyDraft, nextSlot, type CalDraft, type CalSlot,
 } from '../core/calibrationDraft';
-import { sameCalibration, setCalibration } from '../core/commands';
+import {
+  addPart, addSeries as addSeriesCmd, appendPoint, deletePart, deleteSeries as deleteSeriesCmd, deleteVertices,
+  movePoints, sameCalibration, setCalibration, setN, setSeriesLocked as setSeriesLockedCmd,
+  setSeriesProps as setSeriesPropsCmd,
+} from '../core/commands';
 import { apply, createHistory, redo, undo, type History } from '../core/history';
-import { createProject } from '../core/model';
-import type { AxisScale, ProjectImage, Vec2 } from '../core/types';
+import { createProject, createSeries, lineOf, pointsOf, splineOf } from '../core/model';
+import type { AxisScale, PointRef, Project, ProjectImage, Series, Vec2 } from '../core/types';
+import {
+  combineSelection, EMPTY_SELECTION, pruneSelection, selectionParts, selectionRefs, type PartKey, type Selection,
+} from './selection';
 
-export type Tool = 'select' | 'calibrate';
+export type { PartKey, Selection } from './selection';
+export type Tool = 'select' | 'calibrate' | 'point' | 'line' | 'spline';
+export type Drawing = { tool: 'point'; partId: string } | { tool: 'line' | 'spline'; points: Vec2[] } | null;
+
+/** Colours given to new series, in order. */
+export const PALETTE = ['#e8590c', '#1971c2', '#2f9e44', '#9c36b5', '#c92a2a', '#0c8599', '#f08c00', '#5f3dc4'] as const;
+export const N_MIN = 2;
+export const N_MAX = 1000;
 
 export interface AppState {
   history: History;
@@ -26,6 +40,9 @@ export interface AppState {
   /** The calibration being edited; non-null exactly while the calibrate tool is active. */
   calDraft: CalDraft | null;
   selectedCal: CalSlot | null;
+  activeSeriesId: string | null;
+  selection: Selection;
+  drawing: Drawing;
   loadImage(image: ProjectImage): Promise<void>;
   setViewSize(width: number, height: number): void;
   zoomAt(screen: Vec2, factor: number): void;
@@ -52,6 +69,27 @@ export interface AppState {
   commitCal(): void;
   undo(): void;
   redo(): void;
+  /** Adds a series (name from the UI, or the default namer) with the next palette colour and makes it active. */
+  addSeries(name?: string): void;
+  setActiveSeries(id: string): void;
+  setSeriesProps(id: string, props: Partial<Pick<Series, 'name' | 'color' | 'visible'>>): void;
+  setSeriesLocked(id: string, locked: boolean): void;
+  deleteSeries(id: string): void;
+  /** A click of a drawing tool at image point `p`; `tol` is the image-pixel distance that counts as the same spot. */
+  drawClick(p: Vec2, tol: number): void;
+  finishDrawing(): void;
+  cancelDrawing(): void;
+  select(sel: Selection, mode: 'replace' | 'toggle' | 'add'): void;
+  clearSelection(): void;
+  beginMove(): void;
+  previewMove(delta: Vec2): void;
+  endMove(): void;
+  cancelMove(): void;
+  /** Moves the selection by image pixels; consecutive nudges of the same selection make one undo step. */
+  nudgeSelection(dx: number, dy: number): void;
+  deleteSelection(): void;
+  setPartN(key: PartKey, n: number): void;
+  stepN(dir: 1 | -1): void;
 }
 
 const ZOOM_STEP = 1.25;
@@ -69,14 +107,55 @@ function sameDraft(a: CalDraft, b: CalDraft): boolean {
   });
 }
 
-export function createAppStore(deps: { decode: (dataUrl: string) => Promise<DecodedImage> }): StoreApi<AppState> {
+const dist = (a: Vec2, b: Vec2) => Math.hypot(a.x - b.x, a.y - b.y);
+
+export interface StoreDeps {
+  decode: (dataUrl: string) => Promise<DecodedImage>;
+  /** Name for the n-th automatically created series (1-based). */
+  seriesName?: (n: number) => string;
+}
+
+export function createAppStore(deps: StoreDeps): StoreApi<AppState> {
+  const seriesName = deps.seriesName ?? (n => `Seri ${n}`);
   return createStore<AppState>()((set, get) => {
+    /** Undo base and moved vertices of a drag in progress. */
+    let move: { base: History; refs: PointRef[] } | null = null;
+    /** The selection and project a nudge produced, so the next identical nudge can merge into it. */
+    let lastNudge: { selection: Selection; present: Project } | null = null;
+
+    const commit = (fn: (p: Project) => Project) => {
+      const history = apply(get().history, fn);
+      if (history !== get().history) set({ history, selection: pruneSelection(history.present, get().selection) });
+    };
+    /**
+     * The series to draw into: the active one, or a new one (added by `prep` in the same undo step
+     * as the drawn part). Null, with an error set, when it is locked or hidden.
+     */
+    const drawTarget = (): { s: Series; prep: (p: Project) => Project } | null => {
+      const p = get().history.present;
+      const existing = p.series.find(q => q.id === get().activeSeriesId);
+      if (!existing) {
+        const s = createSeries(seriesName(p.series.length + 1), PALETTE[p.series.length % PALETTE.length]);
+        return { s, prep: q => addSeriesCmd(q, s) };
+      }
+      if (existing.locked) { set({ error: 'error.seriesLocked' }); return null; }
+      if (!existing.visible) { set({ error: 'error.seriesHidden' }); return null; }
+      return { s: existing, prep: q => q };
+    };
+    const addAndSelect = (t: { s: Series; prep: (p: Project) => Project }, part: Parameters<typeof addPart>[2]) => {
+      commit(p => addPart(t.prep(p), t.s.id, part));
+      set({ activeSeriesId: t.s.id, selection: { parts: [{ seriesId: t.s.id, partId: part.id }], vertices: [] }, drawing: null });
+    };
     const restore = (history: History) => {
       if (history === get().history) return;
+      const active = get().activeSeriesId;
       set({
         history,
         calDraft: get().calDraft ? draftFromCalibration(history.present.calibration) : null,
         selectedCal: null,
+        drawing: null,
+        selection: pruneSelection(history.present, get().selection),
+        activeSeriesId: history.present.series.some(q => q.id === active) ? active : history.present.series[0]?.id ?? null,
       });
     };
     const center = (): Vec2 => ({ x: get().viewSize.width / 2, y: get().viewSize.height / 2 });
@@ -90,6 +169,9 @@ export function createAppStore(deps: { decode: (dataUrl: string) => Promise<Deco
       tool: 'select',
       calDraft: null,
       selectedCal: null,
+      activeSeriesId: null,
+      selection: EMPTY_SELECTION,
+      drawing: null,
 
       async loadImage(image) {
         let decoded: DecodedImage;
@@ -109,6 +191,9 @@ export function createAppStore(deps: { decode: (dataUrl: string) => Promise<Deco
           tool: 'calibrate',
           calDraft: emptyDraft(),
           selectedCal: null,
+          activeSeriesId: null,
+          selection: EMPTY_SELECTION,
+          drawing: null,
         });
       },
       setViewSize(width, height) {
@@ -133,6 +218,7 @@ export function createAppStore(deps: { decode: (dataUrl: string) => Promise<Deco
         if (tool === get().tool) return;
         set({
           tool,
+          drawing: null,
           calDraft: tool === 'calibrate' ? draftFromCalibration(get().history.present.calibration) : null,
           selectedCal: null,
         });
@@ -183,6 +269,125 @@ export function createAppStore(deps: { decode: (dataUrl: string) => Promise<Deco
         if (!r.ok || sameCalibration(r.cal, get().history.present.calibration)) return;
         set({ history: apply(get().history, p => setCalibration(p, r.cal)) });
       },
+      addSeries(name) {
+        const p = get().history.present;
+        const s = createSeries(name ?? seriesName(p.series.length + 1), PALETTE[p.series.length % PALETTE.length]);
+        commit(q => addSeriesCmd(q, s));
+        set({ activeSeriesId: s.id, drawing: null });
+      },
+      setActiveSeries(id) {
+        if (id !== get().activeSeriesId) set({ activeSeriesId: id, drawing: null });
+      },
+      setSeriesProps(id, props) { commit(p => setSeriesPropsCmd(p, id, props)); },
+      setSeriesLocked(id, locked) { commit(p => setSeriesLockedCmd(p, id, locked)); },
+      deleteSeries(id) {
+        commit(p => deleteSeriesCmd(p, id));
+        if (get().activeSeriesId === id) set({ activeSeriesId: get().history.present.series[0]?.id ?? null, drawing: null });
+      },
+
+      drawClick(pt, tol) {
+        const tool = get().tool;
+        if (tool !== 'point' && tool !== 'line' && tool !== 'spline') return;
+        const d = get().drawing;
+        if (tool === 'point') {
+          const t = drawTarget();
+          if (!t) return;
+          const s = t.s;
+          if (d?.tool === 'point' && s.parts.some(q => q.id === d.partId)) {
+            commit(p => appendPoint(p, s.id, d.partId, pt));
+            set({ selection: { parts: [{ seriesId: s.id, partId: d.partId }], vertices: [] } });
+          } else {
+            const part = pointsOf([pt]);
+            addAndSelect(t, part);
+            set({ drawing: { tool: 'point', partId: part.id } });
+          }
+          return;
+        }
+        if (!d || d.tool !== tool) { set({ drawing: { tool, points: [pt] } }); return; }
+        const last = d.points[d.points.length - 1];
+        if (dist(pt, last) < tol) {
+          if (tool === 'spline') get().finishDrawing();
+          return;
+        }
+        if (tool === 'line') {
+          const t = drawTarget();
+          if (!t) return;
+          addAndSelect(t, lineOf(d.points[0], pt));
+          return;
+        }
+        set({ drawing: { tool, points: [...d.points, pt] } });
+      },
+      finishDrawing() {
+        const d = get().drawing;
+        if (d?.tool === 'spline' && d.points.length >= 2) {
+          const t = drawTarget();
+          if (!t) return;
+          addAndSelect(t, splineOf(d.points));
+          return;
+        }
+        set({ drawing: null });
+      },
+      cancelDrawing() { if (get().drawing) set({ drawing: null }); },
+
+      select(sel, mode) {
+        const p = get().history.present;
+        set({ selection: pruneSelection(p, combineSelection(get().selection, sel, mode)) });
+      },
+      clearSelection() { set({ selection: EMPTY_SELECTION }); },
+      beginMove() {
+        move = { base: get().history, refs: selectionRefs(get().history.present, get().selection) };
+      },
+      previewMove(delta) {
+        if (!move) return;
+        const base = move.base;
+        set({ history: { ...base, present: movePoints(base.present, move.refs, delta) } });
+      },
+      endMove() {
+        if (!move) return;
+        const { base } = move;
+        const present = get().history.present;
+        move = null;
+        set({ history: present === base.present ? base : apply(base, () => present) });
+      },
+      cancelMove() {
+        if (!move) return;
+        set({ history: move.base });
+        move = null;
+      },
+      nudgeSelection(dx, dy) {
+        const { history, selection } = get();
+        const refs = selectionRefs(history.present, selection);
+        if (refs.length === 0) return;
+        const merge = lastNudge !== null && lastNudge.selection === selection && lastNudge.present === history.present;
+        const next = merge
+          ? { ...history, present: movePoints(history.present, refs, { x: dx, y: dy }), future: [] }
+          : apply(history, p => movePoints(p, refs, { x: dx, y: dy }));
+        lastNudge = { selection, present: next.present };
+        set({ history: next });
+      },
+      deleteSelection() {
+        const sel = pruneSelection(get().history.present, get().selection);
+        if (sel.parts.length === 0 && sel.vertices.length === 0) return;
+        commit(p => sel.parts.reduce((q, k) => deletePart(q, k.seriesId, k.partId), deleteVertices(p, sel.vertices)));
+        set({ selection: EMPTY_SELECTION });
+      },
+      setPartN(key, n) {
+        if (!Number.isInteger(n)) return;
+        const clamped = Math.min(N_MAX, Math.max(N_MIN, n));
+        const part = get().history.present.series.find(q => q.id === key.seriesId)?.parts.find(q => q.id === key.partId);
+        if (!part || part.type === 'points') return;
+        commit(p => setN(p, key.seriesId, key.partId, clamped));
+      },
+      stepN(dir) {
+        const p0 = get().history.present;
+        const keys = selectionParts(pruneSelection(p0, get().selection));
+        commit(p => keys.reduce((q, k) => {
+          const part = q.series.find(s => s.id === k.seriesId)?.parts.find(x => x.id === k.partId);
+          if (!part || part.type === 'points') return q;
+          return setN(q, k.seriesId, k.partId, Math.min(N_MAX, Math.max(N_MIN, part.n + dir)));
+        }, p));
+      },
+
       undo() {
         // Uncommitted draft edits are undone first, so Ctrl+Z never reaches past them to an older edit.
         const d = get().calDraft;
