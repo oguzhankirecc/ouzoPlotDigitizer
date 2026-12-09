@@ -8,10 +8,11 @@ import {
 } from '../core/calibrationDraft';
 import {
   addPart, addSeries as addSeriesCmd, appendPoint, deletePart, deleteSeries as deleteSeriesCmd, deleteVertices,
-  insertControl, joinEnds, movePoints, reversePart, setDetached, setJointKind, setOrder, setPointPosition, splitJoint, sameCalibration, setCalibration, setN, setSeriesLocked as setSeriesLockedCmd,
+  insertControl, joinEnds, movePoints, replaceControls, reversePart, setDetached, setJointKind, setOrder, setPointPosition, splitJoint, sameCalibration, setCalibration, setN, setSeriesLocked as setSeriesLockedCmd,
   setSeriesProps as setSeriesPropsCmd,
 } from '../core/commands';
 import { createTransform } from '../core/calibration';
+import { controlCountFor, DEFAULT_SMOOTHING, fitControls, strokeLength } from '../core/freehand';
 import { nearestOnSpline } from '../core/curveQuery';
 import { findJoinTarget } from '../core/joinTarget';
 import { JointError, jointAt } from '../core/joints';
@@ -25,8 +26,11 @@ import {
 } from './selection';
 
 export type { PartKey, Selection } from './selection';
-export type Tool = 'select' | 'calibrate' | 'point' | 'line' | 'spline';
-export type Drawing = { tool: 'point'; partId: string } | { tool: 'line' | 'spline'; points: Vec2[] } | null;
+export type Tool = 'select' | 'calibrate' | 'point' | 'line' | 'spline' | 'freehand';
+export type Drawing =
+  | { tool: 'point'; partId: string }
+  | { tool: 'line' | 'spline' | 'freehand'; points: Vec2[] }
+  | null;
 
 /** Colours given to new series, in order. */
 export const PALETTE = ['#e8590c', '#1971c2', '#2f9e44', '#9c36b5', '#c92a2a', '#0c8599', '#f08c00', '#5f3dc4'] as const;
@@ -55,6 +59,8 @@ export interface AppState {
   activeSeriesId: string | null;
   selection: Selection;
   drawing: Drawing;
+  /** Freehand smoothing 0–100: higher means fewer control points. */
+  smoothing: number;
   /** Export settings; not part of the undo history. */
   exportSettings: ExportSettings;
   setExportSettings(patch: Partial<ExportSettings>): void;
@@ -95,6 +101,14 @@ export interface AppState {
   /** A click of a drawing tool at image point `p`; `tol` is the image-pixel distance that counts as the same spot. */
   drawClick(p: Vec2, tol: number): void;
   finishDrawing(): void;
+  /** Freehand: starts a stroke at `p` (image px). Only with the freehand tool. */
+  beginStroke(p: Vec2): void;
+  /** Adds `p` to the stroke unless it is within `minStep` image px of the last point. */
+  extendStroke(p: Vec2, minStep: number): void;
+  /** Turns the stroke into a spline of at most `controlCountFor(smoothing)` controls; a stroke shorter than `minLength` image px makes nothing. */
+  endStroke(minLength: number): void;
+  /** Sets the smoothing; the last stroke is refitted while nothing else has changed since it was drawn. */
+  setSmoothing(level: number): void;
   cancelDrawing(): void;
   select(sel: Selection, mode: 'replace' | 'toggle' | 'add'): void;
   clearSelection(): void;
@@ -152,6 +166,8 @@ export function createAppStore(deps: StoreDeps): StoreApi<AppState> {
     let lastNudge: { selection: Selection; present: Project } | null = null;
     /** The series and project the last colour edit produced, so a picker drag stays one undo step. */
     let lastColor: { id: string; present: Project } | null = null;
+    /** The last freehand stroke, its part, and the project it produced, so the smoothing slider can refit it. */
+    let lastStroke: { points: Vec2[]; key: PartKey; present: Project } | null = null;
 
     const commit = (fn: (p: Project) => Project) => {
       const history = apply(get().history, fn);
@@ -178,6 +194,7 @@ export function createAppStore(deps: StoreDeps): StoreApi<AppState> {
     };
     const restore = (history: History) => {
       if (history === get().history) return;
+      lastStroke = null;
       const active = get().activeSeriesId;
       set({
         history,
@@ -203,6 +220,7 @@ export function createAppStore(deps: StoreDeps): StoreApi<AppState> {
       selection: EMPTY_SELECTION,
       drawing: null,
       exportSettings: DEFAULT_EXPORT,
+      smoothing: DEFAULT_SMOOTHING,
 
       setExportSettings(patch) {
         const cur = get().exportSettings;
@@ -280,6 +298,7 @@ export function createAppStore(deps: StoreDeps): StoreApi<AppState> {
 
       setTool(tool) {
         if (tool === get().tool) return;
+        lastStroke = null;
         set({
           tool,
           drawing: null,
@@ -404,6 +423,40 @@ export function createAppStore(deps: StoreDeps): StoreApi<AppState> {
           return;
         }
         set({ drawing: null });
+      },
+      beginStroke(p) {
+        if (get().tool !== 'freehand' || get().drawing?.tool === 'freehand') return;
+        set({ drawing: { tool: 'freehand', points: [p] } });
+      },
+      extendStroke(p, minStep) {
+        const d = get().drawing;
+        if (d?.tool !== 'freehand') return;
+        if (dist(p, d.points[d.points.length - 1]) <= minStep) return;
+        set({ drawing: { tool: 'freehand', points: [...d.points, p] } });
+      },
+      endStroke(minLength) {
+        const d = get().drawing;
+        if (d?.tool !== 'freehand') return;
+        set({ drawing: null });
+        const controls = strokeLength(d.points) < minLength ? [] : fitControls(d.points, controlCountFor(get().smoothing));
+        if (controls.length < 2) return;
+        const t = drawTarget();
+        if (!t) return;
+        const part = splineOf(controls);
+        addAndSelect(t, part);
+        lastStroke = { points: d.points, key: { seriesId: t.s.id, partId: part.id }, present: get().history.present };
+      },
+      setSmoothing(level) {
+        if (!Number.isFinite(level)) return;
+        set({ smoothing: Math.min(100, Math.max(0, Math.round(level))) });
+        const h = get().history;
+        if (!lastStroke || lastStroke.present !== h.present) return;
+        const controls = fitControls(lastStroke.points, controlCountFor(get().smoothing));
+        if (controls.length < 2) return;
+        const present = replaceControls(h.present, lastStroke.key.seriesId, lastStroke.key.partId, controls);
+        if (present === h.present) return;
+        set({ history: { ...h, present, future: [] } });
+        lastStroke = { ...lastStroke, present };
       },
       cancelDrawing() { if (get().drawing) set({ drawing: null }); },
 
