@@ -174,5 +174,8 @@
     "title": "Beklenmeyen bir hata oldu",
     "body": "Çalışman otomatik kaydedildi; sayfayı yenileyince kaldığın yerden devam edersin.",
     "reload": "Yenile"
+  },
+  "canvas": {
+    "label": "Grafik tuvali · Araç: {{tool}}"
   }
 }

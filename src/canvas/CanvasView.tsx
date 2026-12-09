@@ -1,4 +1,5 @@
 import { useEffect, useRef, useState } from 'react';
+import { useTranslation } from 'react-i18next';
 import { nextSlot, type CalSlot } from '../core/calibrationDraft';
 import type { Vec2 } from '../core/types';
 import { PALETTE, useApp, useAppStore } from '../state/store';
@@ -24,6 +25,7 @@ const snap = (s: SnapStore, p: Vec2, seriesId: string | null) => s.snapAt(p, SNA
 
 export function CanvasView() {
   const store = useAppStore();
+  const { t } = useTranslation();
   const canvasRef = useRef<HTMLCanvasElement>(null);
   const viewport = useApp(s => s.viewport);
   const decoded = useApp(s => s.decoded);
@@ -301,6 +303,8 @@ export function CanvasView() {
       ref={canvasRef}
       data-testid="main-canvas"
       tabIndex={0}
+      role="img"
+      aria-label={t('canvas.label', { tool: t(`toolbar.${tool}`) })}
       style={{ position: 'absolute', inset: 0, width: '100%', height: '100%', display: 'block', cursor: panning || dragging ? 'grabbing' : overMarker ? 'move' : 'crosshair', touchAction: 'none' }}
       onPointerDown={onPointerDown}
       onPointerMove={onPointerMove}

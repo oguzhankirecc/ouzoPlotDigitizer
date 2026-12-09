@@ -174,5 +174,8 @@
     "title": "Something went wrong",
     "body": "Your work was saved automatically; reload the page to carry on where you left off.",
     "reload": "Reload"
+  },
+  "canvas": {
+    "label": "Chart canvas · Tool: {{tool}}"
   }
 }
