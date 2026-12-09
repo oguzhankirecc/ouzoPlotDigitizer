@@ -61,7 +61,8 @@
     "newerProject": "Proje daha yeni bir sürümle kaydedilmiş.",
     "noProjectImage": "Projede görsel yok.",
     "clipboardFailed": "Panoya kopyalanamadı.",
-    "noPixels": "Görselin pikselleri okunamadı; renk araçları kullanılamaz."
+    "noPixels": "Görselin pikselleri okunamadı; renk araçları kullanılamaz.",
+    "noColor": "Önce görselde çizginin rengine tıkla."
   },
   "cal": {
     "title": "Kalibrasyon",

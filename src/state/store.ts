@@ -8,7 +8,7 @@ import {
 } from '../core/calibrationDraft';
 import {
   addPart, addSeries as addSeriesCmd, appendPoint, deletePart, deleteSeries as deleteSeriesCmd, deleteVertices,
-  insertControl, joinEnds, movePoints, replaceControls, reversePart, setDetached, setSeriesDetect, setJointKind, setOrder, setPointPosition, splitJoint, sameCalibration, setCalibration, setN, setSeriesLocked as setSeriesLockedCmd,
+  insertControl, joinEnds, movePoints, replaceControls, reversePart, setDetached, setSeriesDetect, replaceExtracted, setJointKind, setOrder, setPointPosition, splitJoint, sameCalibration, setCalibration, setN, setSeriesLocked as setSeriesLockedCmd,
   setSeriesProps as setSeriesPropsCmd,
 } from '../core/commands';
 import { createTransform } from '../core/calibration';
@@ -16,6 +16,7 @@ import {
   backgroundColor, DEFAULT_TOLERANCE, parseHex, pixelAt, snapToLine, toHex, type Rgb, type RgbaImage,
 } from '../core/color';
 import { createLocalColorEngine, type ColorEngine } from '../worker/colorEngine';
+import { DEFAULT_EXTRACT_N, EXTRACT_N_MAX, EXTRACT_N_MIN } from '../core/detect';
 import { controlCountFor, DEFAULT_SMOOTHING, fitControls, strokeLength } from '../core/freehand';
 import { nearestOnSpline } from '../core/curveQuery';
 import { findJoinTarget } from '../core/joinTarget';
@@ -24,13 +25,13 @@ import { apply, createHistory, redo, undo, type History } from '../core/history'
 import { vertexPosition } from '../core/vertices';
 import { MAX_DIGITS } from '../core/export';
 import { createProject, createSeries, lineOf, pointsOf, splineOf } from '../core/model';
-import type { AxisScale, EndName, ExportSettings, JointKind, PointRef, Project, ProjectImage, Series, SortOrder, Vec2 } from '../core/types';
+import type { AxisScale, EndName, ExportSettings, ExtractMode, JointKind, PointRef, Project, ProjectImage, Series, SortOrder, Vec2 } from '../core/types';
 import {
   combineSelection, EMPTY_SELECTION, pruneSelection, selectionParts, selectionRefs, type PartKey, type Selection,
 } from './selection';
 
 export type { PartKey, Selection } from './selection';
-export type Tool = 'select' | 'calibrate' | 'point' | 'line' | 'spline' | 'freehand' | 'eyedropper';
+export type Tool = 'select' | 'calibrate' | 'point' | 'line' | 'spline' | 'freehand' | 'eyedropper' | 'auto';
 export type Drawing =
   | { tool: 'point'; partId: string }
   | { tool: 'line' | 'spline' | 'freehand'; points: Vec2[] }
@@ -79,6 +80,15 @@ export interface AppState {
   pickColor(p: Vec2): void;
   /** Tolerance (0–100) of the active series' line colour; a slider drag is one undo step. */
   setTolerance(t: number): void;
+  /** Auto extraction search area of the active series, from two corners (image px, clipped to the image). */
+  setArea(a: Vec2, b: Vec2): void;
+  clearArea(): void;
+  setExtractMode(mode: ExtractMode): void;
+  setExtractN(n: number): void;
+  /** Runs auto extraction for the active series; its parts replace the previous extraction's, as one undo step. */
+  extract(): Promise<void>;
+  /** Parts the last extraction made, and the project it left (the message shows while that is current). */
+  extractResult: { count: number; present: Project } | null;
   /** How many pixels the last mask answer matched; null before the first one. */
   maskCount: number | null;
   /** Pixels matching the active series' line colour, or null when there is none. */
@@ -159,6 +169,8 @@ export interface AppState {
 }
 
 const ZOOM_STEP = 1.25;
+/** Search areas narrower than this (image px) are a slip of the mouse. */
+const MIN_AREA = 3;
 
 const sameText = (a: string, b: string) => {
   const x = parseNumber(a), y = parseNumber(b);
@@ -203,6 +215,12 @@ export function createAppStore(deps: StoreDeps): StoreApi<AppState> {
     /** The series and project the last colour edit produced, so a picker drag stays one undo step. */
     let lastColor: { id: string; present: Project } | null = null;
     /** The last freehand stroke, its part, and the project it produced, so the smoothing slider can refit it. */
+    /** The active series when it has colour settings; otherwise warns and gives null. */
+    const withDetect = (): Series | null => {
+      const s = get().history.present.series.find(q => q.id === get().activeSeriesId);
+      if (!s?.detect) { set({ error: 'error.noColor' }); return null; }
+      return s;
+    };
     /** The series and project the last tolerance edit produced, so a slider drag stays one undo step. */
     let lastTolerance: { id: string; present: Project } | null = null;
     let lastStroke: { points: Vec2[]; key: PartKey; present: Project } | null = null;
@@ -263,6 +281,7 @@ export function createAppStore(deps: StoreDeps): StoreApi<AppState> {
       background: null,
       snapEnabled: false,
       maskCount: null,
+      extractResult: null,
 
       toggleSnap() { set({ snapEnabled: !get().snapEnabled }); },
       snapAt(pt, radius, seriesId) {
@@ -300,6 +319,50 @@ export function createAppStore(deps: StoreDeps): StoreApi<AppState> {
         }
         commit(p => setSeriesDetect(p, id, detect));
         lastTolerance = get().history === history ? null : { id, present: get().history.present };
+      },
+      setArea(a, b) {
+        const { decoded } = get();
+        const s = withDetect();
+        if (!decoded || !s) return;
+        const x0 = Math.max(0, Math.min(a.x, b.x)), x1 = Math.min(decoded.width, Math.max(a.x, b.x));
+        const y0 = Math.max(0, Math.min(a.y, b.y)), y1 = Math.min(decoded.height, Math.max(a.y, b.y));
+        if (x1 - x0 < MIN_AREA || y1 - y0 < MIN_AREA) return;
+        commit(p => setSeriesDetect(p, s.id, { area: { x: x0, y: y0, width: x1 - x0, height: y1 - y0 } }));
+      },
+      clearArea() {
+        const s = withDetect();
+        if (s?.detect?.area) commit(p => setSeriesDetect(p, s.id, { area: null }));
+      },
+      setExtractMode(mode) {
+        const s = withDetect();
+        if (s) commit(p => setSeriesDetect(p, s.id, { mode }));
+      },
+      setExtractN(n) {
+        const s = withDetect();
+        if (!s || !Number.isFinite(n)) return;
+        commit(p => setSeriesDetect(p, s.id, { n: Math.min(EXTRACT_N_MAX, Math.max(EXTRACT_N_MIN, Math.round(n))) }));
+      },
+      async extract() {
+        const pixels = get().pixels;
+        if (!pixels) { set({ error: 'error.noPixels' }); return; }
+        const s = withDetect();
+        if (!s?.detect) return;
+        if (s.locked) { set({ error: 'error.seriesLocked' }); return; }
+        if (!s.visible) { set({ error: 'error.seriesHidden' }); return; }
+        const d = s.detect;
+        const r = await engine.extract({
+          color: parseHex(d.color)!, tolerance: d.tolerance, area: d.area ?? null, mode: d.mode ?? 'curve', n: d.n ?? DEFAULT_EXTRACT_N,
+        });
+        // Drop the answer if the image or the settings changed while it was computed.
+        const now = get().history.present.series.find(q => q.id === s.id);
+        if (!r || get().pixels !== pixels || !now?.detect || now.detect !== d) return;
+        const parts = r.parts.map(pts => (r.kind === 'splines' ? splineOf(pts) : pointsOf(pts)));
+        commit(p => replaceExtracted(p, s.id, parts));
+        set({
+          activeSeriesId: s.id,
+          selection: { parts: parts.map(q => ({ seriesId: s.id, partId: q.id })), vertices: [] },
+          extractResult: { count: parts.length, present: get().history.present },
+        });
       },
       async requestMask() {
         const { pixels, activeSeriesId } = get();

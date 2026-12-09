@@ -1,0 +1,96 @@
+import { createAppStore } from './store';
+import { redLineImage } from '../test/pixels';
+import type { RgbaImage } from '../core/color';
+import type { PointsPart, SplinePart } from '../core/types';
+
+async function setup(readPixels: () => RgbaImage | null = () => redLineImage()) {
+  const s = createAppStore({ decode: async () => ({ width: 200, height: 200, source: {} as CanvasImageSource }), readPixels });
+  s.getState().setViewSize(800, 600);
+  await s.getState().loadImage({ name: 'a.png', dataUrl: 'data:,' });
+  return s;
+}
+async function picked() {
+  const s = await setup();
+  s.getState().setTool('auto');
+  s.getState().pickColor({ x: 50, y: 100 });
+  return s;
+}
+const series = (s: Awaited<ReturnType<typeof setup>>) => s.getState().history.present.series[0];
+
+test('auto aracı seçilebilir', async () => {
+  const s = await setup();
+  s.getState().setTool('auto');
+  expect(s.getState().tool).toBe('auto');
+});
+
+test('setArea iki köşeden kırpılmış dikdörtgen, tek geçmiş girdisi; küçük alan yok sayılır', async () => {
+  const s = await picked();
+  const n = s.getState().history.past.length;
+  s.getState().setArea({ x: 150, y: 250 }, { x: -20, y: 30 });
+  expect(series(s).detect?.area).toEqual({ x: 0, y: 30, width: 150, height: 170 });
+  expect(s.getState().history.past).toHaveLength(n + 1);
+  s.getState().setArea({ x: 10, y: 10 }, { x: 12, y: 40 });
+  expect(series(s).detect?.area).toEqual({ x: 0, y: 30, width: 150, height: 170 });
+  s.getState().clearArea();
+  expect(series(s).detect?.area).toBeNull();
+});
+
+test('renk yokken alan ve çıkarma uyarı verir', async () => {
+  const s = await setup();
+  s.getState().setArea({ x: 0, y: 0 }, { x: 50, y: 50 });
+  expect(s.getState().error).toBe('error.noColor');
+  s.getState().clearError();
+  await s.getState().extract();
+  expect(s.getState().error).toBe('error.noColor');
+});
+
+test('mod ve N kaydedilir; N kırpılır', async () => {
+  const s = await picked();
+  s.getState().setExtractMode('raw');
+  s.getState().setExtractN(5000);
+  expect(series(s).detect).toMatchObject({ mode: 'raw', n: 1000 });
+  s.getState().setExtractN(7.6);
+  expect(series(s).detect?.n).toBe(8);
+  const h = s.getState().history;
+  s.getState().setExtractN(NaN);
+  expect(s.getState().history).toBe(h);
+});
+
+test('eğri modu: kırmızı çizgiden bir spline, seçili, tek geçmiş girdisi; tekrar çıkarma yerine geçer', async () => {
+  const s = await picked();
+  const n = s.getState().history.past.length;
+  await s.getState().extract();
+  const parts = series(s).parts;
+  expect(parts).toHaveLength(1);
+  const sp = parts[0] as SplinePart;
+  expect(sp.type).toBe('spline');
+  for (const c of sp.controls) expect(Math.abs(c.y - 100.5)).toBeLessThanOrEqual(0.5);
+  expect(s.getState().history.past).toHaveLength(n + 1);
+  expect(s.getState().selection.parts).toEqual([{ seriesId: series(s).id, partId: sp.id }]);
+  expect(s.getState().extractResult).toEqual({ count: 1, present: s.getState().history.present });
+  s.getState().setExtractMode('raw');
+  await s.getState().extract();
+  expect(series(s).parts).toHaveLength(1);
+  expect((series(s).parts[0] as PointsPart).points).toHaveLength(20);
+  s.getState().undo();
+  expect(series(s).parts[0].type).toBe('spline');
+});
+
+test('boş sonuç: model aynı, count 0', async () => {
+  const s = await picked();
+  s.getState().setArea({ x: 0, y: 0 }, { x: 200, y: 50 });
+  const h = s.getState().history;
+  await s.getState().extract();
+  expect(s.getState().history).toBe(h);
+  expect(s.getState().extractResult?.count).toBe(0);
+});
+
+test('kilitli seri ve piksel yokluğu uyarı', async () => {
+  const s = await picked();
+  s.getState().setSeriesLocked(series(s).id, true);
+  await s.getState().extract();
+  expect(s.getState().error).toBe('error.seriesLocked');
+  const t = await setup(() => null);
+  await t.getState().extract();
+  expect(t.getState().error).toBe('error.noPixels');
+});

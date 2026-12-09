@@ -61,7 +61,8 @@
     "newerProject": "The project was saved by a newer version.",
     "noProjectImage": "The project has no image.",
     "clipboardFailed": "Could not copy to the clipboard.",
-    "noPixels": "The image pixels could not be read; colour tools are unavailable."
+    "noPixels": "The image pixels could not be read; colour tools are unavailable.",
+    "noColor": "Click the line's colour in the image first."
   },
   "cal": {
     "title": "Calibration",
