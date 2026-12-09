@@ -8,15 +8,17 @@ import {
 } from '../core/calibrationDraft';
 import {
   addPart, addSeries as addSeriesCmd, appendPoint, deletePart, deleteSeries as deleteSeriesCmd, deleteVertices,
-  insertControl, joinEnds, movePoints, setJointKind, splitJoint, sameCalibration, setCalibration, setN, setSeriesLocked as setSeriesLockedCmd,
+  insertControl, joinEnds, movePoints, reversePart, setDetached, setJointKind, setOrder, setPointPosition, splitJoint, sameCalibration, setCalibration, setN, setSeriesLocked as setSeriesLockedCmd,
   setSeriesProps as setSeriesPropsCmd,
 } from '../core/commands';
+import { createTransform } from '../core/calibration';
 import { nearestOnSpline } from '../core/curveQuery';
 import { findJoinTarget } from '../core/joinTarget';
 import { JointError, jointAt } from '../core/joints';
 import { apply, createHistory, redo, undo, type History } from '../core/history';
+import { vertexPosition } from '../core/vertices';
 import { createProject, createSeries, lineOf, pointsOf, splineOf } from '../core/model';
-import type { AxisScale, EndName, JointKind, PointRef, Project, ProjectImage, Series, Vec2 } from '../core/types';
+import type { AxisScale, EndName, JointKind, PointRef, Project, ProjectImage, Series, SortOrder, Vec2 } from '../core/types';
 import {
   combineSelection, EMPTY_SELECTION, pruneSelection, selectionParts, selectionRefs, type PartKey, type Selection,
 } from './selection';
@@ -96,6 +98,12 @@ export interface AppState {
   setJointKindAt(key: PartKey, end: EndName, kind: JointKind): void;
   /** Adds a control to the spline at the curve point nearest `p` (image px) and selects it. */
   insertControlAt(key: PartKey, p: Vec2): void;
+  /** Detaching is immediate; re-attaching discards manual edits, so `confirmDiscard` (when given) may veto it. */
+  setPartDetached(key: PartKey, on: boolean, confirmDiscard?: () => boolean): void;
+  setSeriesOrder(seriesId: string, order: SortOrder): void;
+  reverseParts(keys: PartKey[]): void;
+  /** Sets x or y of one vertex from text: data coordinates when calibrated, image pixels otherwise. Invalid text changes nothing. */
+  setVertexData(ref: PointRef, field: 'x' | 'y', text: string): void;
   setPartN(key: PartKey, n: number): void;
   stepN(dir: 1 | -1): void;
 }
@@ -428,6 +436,30 @@ export function createAppStore(deps: StoreDeps): StoreApi<AppState> {
         commit(p => insertControl(p, key.seriesId, key.partId, hit.index, hit.point));
         if (get().history === before) return;
         set({ selection: { parts: [], vertices: [{ seriesId: key.seriesId, partId: key.partId, kind: 'control', index: hit.index + 1 }] } });
+      },
+      setPartDetached(key, on, confirmDiscard) {
+        const part = get().history.present.series.find(q => q.id === key.seriesId)?.parts.find(q => q.id === key.partId);
+        if (!part || part.type === 'points' || (part.detached !== null) === on) return;
+        if (!on && confirmDiscard && !confirmDiscard()) return;
+        commit(p => setDetached(p, key.seriesId, key.partId, on));
+      },
+      setSeriesOrder(seriesId, order) { commit(p => setOrder(p, seriesId, order)); },
+      reverseParts(keys) { commit(p => keys.reduce((q, k) => reversePart(q, k.seriesId, k.partId), p)); },
+      setVertexData(ref, field, text) {
+        const p = get().history.present;
+        const cur = vertexPosition(p, ref);
+        const value = parseNumber(text);
+        if (!cur || value === null) return;
+        let pos: Vec2;
+        if (p.calibration) {
+          const t = createTransform(p.calibration);
+          const d = t.toData(cur);
+          pos = t.toPixel({ ...d, [field]: value });
+        } else {
+          pos = { ...cur, [field]: value };
+        }
+        if (!Number.isFinite(pos.x) || !Number.isFinite(pos.y)) return;
+        commit(q => setPointPosition(q, ref, pos));
       },
       setPartN(key, n) {
         if (!Number.isInteger(n)) return;
