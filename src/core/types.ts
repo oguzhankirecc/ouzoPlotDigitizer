@@ -26,7 +26,18 @@ export interface Series {
   /** Line colour picked with the eyedropper and its match tolerance (0–100). */
   detect?: SeriesDetect;
 }
-export interface SeriesDetect { color: string; tolerance: number }
+export interface SeriesDetect {
+  color: string;
+  tolerance: number;
+  /** Auto extraction search area; absent or null = the whole image. */
+  area?: Rect | null;
+  /** Auto extraction mode; absent = 'curve'. */
+  mode?: ExtractMode;
+  /** Points per line in raw mode; absent = DEFAULT_EXTRACT_N. */
+  n?: number;
+  /** Ids of the parts the last extraction made; the next one replaces them. */
+  parts?: string[];
+}
 
 export interface ExportSettings { decimal: '.' | ','; digits: number; layout: 'wide' | 'long' }
 export interface ProjectImage { name: string; dataUrl: string }

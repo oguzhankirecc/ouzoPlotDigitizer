@@ -1,5 +1,5 @@
 import { createTransform } from './calibration';
-import { parseHex } from './color';
+import { isValidDetect, normalizeDetect, sameDetect } from './detect';
 import { canJoin, isJointKindAllowed, JointError, partnerOf } from './joints';
 import { findPart, partSamples } from './model';
 import { vertexArray, type VertexKind } from './vertices';
@@ -239,15 +239,34 @@ export function setSeriesLocked(p: Project, seriesId: string, locked: boolean): 
   return { ...p, series: p.series.map(q => (q.id === seriesId ? { ...q, locked } : q)) };
 }
 
-/** Sets the series' eyedropper colour (#rrggbb) and tolerance (integer 0–100). */
-export function setSeriesDetect(p: Project, seriesId: string, detect: SeriesDetect): Project {
-  if (!parseHex(detect.color) || !Number.isInteger(detect.tolerance) || detect.tolerance < 0 || detect.tolerance > 100) {
-    throw new RangeError(`invalid detect settings ${JSON.stringify(detect)}`);
-  }
-  return updateSeries(p, seriesId, s =>
-    s.detect && s.detect.color.toLowerCase() === detect.color.toLowerCase() && s.detect.tolerance === detect.tolerance
-      ? s
-      : { ...s, detect: { color: detect.color.toLowerCase(), tolerance: detect.tolerance } });
+/**
+ * Merges `patch` into the series' colour-detection settings (eyedropper colour, tolerance, auto
+ * extraction area, mode, N). Throws RangeError when the result is not valid; the colour and
+ * tolerance are needed when the series has no settings yet.
+ */
+export function setSeriesDetect(p: Project, seriesId: string, patch: Partial<SeriesDetect>): Project {
+  const s0 = p.series.find(q => q.id === seriesId);
+  const merged = { ...s0?.detect, ...patch };
+  if (!isValidDetect(merged)) throw new RangeError(`invalid detect settings ${JSON.stringify(merged)}`);
+  return updateSeries(p, seriesId, s => (sameDetect(s.detect, merged) ? s : { ...s, detect: normalizeDetect(merged) }));
+}
+
+/**
+ * Puts the parts of a new auto extraction in place of the previous one's (those still there, with
+ * their joints); parts drawn by hand stay. The series must have detect settings.
+ */
+export function replaceExtracted(p: Project, seriesId: string, parts: Part[]): Project {
+  return updateSeries(p, seriesId, s => {
+    if (!s.detect) throw new RangeError(`series ${seriesId} has no detect settings`);
+    const old = new Set(s.detect.parts ?? []);
+    if (old.size === 0 && parts.length === 0) return s;
+    return {
+      ...s,
+      parts: [...s.parts.filter(q => !old.has(q.id)), ...parts],
+      joints: s.joints.filter(j => !old.has(j.a[0]) && !old.has(j.b[0])),
+      detect: { ...s.detect, parts: parts.map(q => q.id) },
+    };
+  });
 }
 
 export function deleteSeries(p: Project, seriesId: string): Project {

@@ -74,6 +74,11 @@ describe('detect alanı', () => {
     expect(parseProject(serializeProject(sample)).series[0].detect).toBeUndefined();
     const p = { ...sample, series: [{ ...sample.series[0], detect: { color: '#d6336c', tolerance: 30 } }, sample.series[1]] };
     expect(parseProject(serializeProject(p))).toEqual(p);
+    const full = { color: '#d6336c', tolerance: 30, area: { x: 1, y: 2, width: 3, height: 4 }, mode: 'markers' as const, n: 50, parts: ['a'] };
+    const q = { ...sample, series: [{ ...sample.series[0], detect: full }, sample.series[1]] };
+    expect(parseProject(serializeProject(q))).toEqual(q);
+    const nullArea = { ...sample, series: [{ ...sample.series[0], detect: { color: '#d6336c', tolerance: 30, area: null } }, sample.series[1]] };
+    expect(parseProject(serializeProject(nullArea))).toEqual(nullArea);
   });
   test.each([
     [{ color: 'red', tolerance: 20 }],
@@ -81,6 +86,10 @@ describe('detect alanı', () => {
     [{ color: '#000000', tolerance: 2.5 }],
     [{ color: '#000000' }],
     ['#000000'],
+    [{ color: '#000000', tolerance: 20, area: { x: 0, y: 0, width: -1, height: 5 } }],
+    [{ color: '#000000', tolerance: 20, mode: 'blob' }],
+    [{ color: '#000000', tolerance: 20, n: 0 }],
+    [{ color: '#000000', tolerance: 20, parts: 'P1' }],
   ])('geçersiz detect %j reddedilir', d => {
     expect(() => parseProject(withDetect(d))).toThrow(ProjectFileError);
   });
