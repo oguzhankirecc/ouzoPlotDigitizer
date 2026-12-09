@@ -1,6 +1,6 @@
 # 05 — Geliştirme Yol Haritası
 
-> Durum: **Taslak, onay bekliyor**. Son güncelleme: 2026-12-08
+> Durum: **Taslak, onay bekliyor** · M0–M4 tamamlandı (2026-12-09). Son güncelleme: 2026-12-08
 > Dayandığı tasarım: [01](01-amac-ve-vizyon.md) · [02](02-ozellikler.md) ·
 > [03](03-teknik-mimari.md) · [04](04-arayuz.md)
 
@@ -89,9 +89,9 @@ gösterir.
 **Kabul:** Bilinen grafikte imleç koordinatı ±1 piksel doğrulukla doğru değeri
 gösterir.
 
-## M4 — Elle sayısallaştırma araçları
+## M4 — Elle sayısallaştırma araçları ✔
 
-> İki planda uygulanır: **M4a** (seri paneli, araçlar, seçim, N) ve **M4b** (eklemler, bağlam kartının geri kalanı, Playwright). Bkz. `plans/2026-12-08-m4a-cizim-ve-secim.md`.
+> İki planda uygulanır: **M4a** (seri paneli, araçlar, seçim, N) ve **M4b** (eklemler, bağlam kartının geri kalanı, Playwright). Bkz. `plans/2026-12-08-m4a-cizim-ve-secim.md` ve `plans/2026-12-09-m4b-eklemler-ve-baglam-karti.md`.
 
 **Amaç:** Uygulamanın kalbi.
 

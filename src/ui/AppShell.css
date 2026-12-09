@@ -67,7 +67,8 @@ button.primary { background: var(--ink); color: #fff; border-color: var(--ink); 
 .n-row input { min-width: 0; text-align: center; font: inherit; border: 1px solid var(--line); border-radius: 4px; }
 .series-row button.lock[aria-pressed="false"] { opacity: .3; }
 .part-card .check-row { display: flex; gap: 6px; align-items: center; margin-top: 8px; }
-.joint-row { margin-top: 8px; }
+.joint-row { margin-top: 8px; display: flex; flex-wrap: wrap; justify-content: space-between; gap: 2px 8px; }
+.joint-row .joint-controls { flex-basis: 100%; }
 .joint-controls { display: flex; flex-wrap: wrap; gap: 4px; margin-top: 2px; }
 .joint-controls button { padding: 2px 8px; }
 .joint-controls button[aria-pressed="true"] { background: var(--ink); color: #fff; border-color: var(--ink); }

@@ -1,6 +1,6 @@
 # M4b — Eklemler ve Bağlam Kartının Geri Kalanı Uygulama Planı
 
-> **For agentic workers:** REQUIRED SUB-SKILL: Use superpowers:subagent-driven-development (recommended) or superpowers:executing-plans to implement this plan task-by-task. Steps use checkbox (`- [ ]`) syntax for tracking.
+> **For agentic workers:** REQUIRED SUB-SKILL: Use superpowers:subagent-driven-development (recommended) or superpowers:executing-plans to implement this plan task-by-task. Steps use checkbox (`- [x]`) syntax for tracking.
 
 **Goal:** Kullanıcı parçaları uç uca sürükle-bırakla eklemler, eklemi ayırır / tipini değiştirir; noktaları bağımsız yapar; seri sıralamasını ve parça yönünü değiştirir; seçili noktanın x/y'sini yazarak girer; eğriye çift tıkla kontrol noktası ekler. Ana akış Playwright ile doğrulanır.
 
@@ -76,14 +76,14 @@ e2e/main-flow.mjs      Playwright ana akış (yeni)
 - Produces: `findJoinTarget(p: Project, ref: PointRef, tol: number): { target: EndRef; moving: EndRef } | null` — `tol` görsel pikseli; `ref` bir doğru ucu veya eğri **uç** kontrolü olmalı (ara kontrol → `null`), bağımsız değil, eklemsiz; aday: aynı serideki başka doğru/eğri parçasının eklemsiz, bağımsız olmayan ucu, `tol` içinde; `canJoin(..., 'corner')` geçmeli.
 - Consumes: `splineToPolyline` (`samplesPerSegment` varsayılan 32), `endTangents`, `canJoin`, `jointAt`, `vertexPosition`.
 
-- [ ] **Step 1: Failing testler**
+- [x] **Step 1: Failing testler**
   - `nearestOnSpline`: kontroller (0,0) (10,0) (20,0) düz; (14, 3) → `index` 1, `point.x≈14`, `distance≈3`; (4,−2) → `index` 0; doğru parçası ve noktalar parçası için `null`.
   - `insertControl`: `afterIndex=0` ile `[a,b,c]` → `[a,x,b,c]`; uç kontroller ve eklemler aynen kalır; `afterIndex=-1` ve `afterIndex=controls.length-1` → `RangeError`; `pt` bir komşuya eşit → aynı referans; kilitli seri → aynı referans; sonuç `parseProject(serializeProject(...))`'den geçer (**Review Focus 5**: `{x: NaN, y: 0}` aynı referans).
   - `findJoinTarget`: iki doğru, uçlar 5 px uzakta, `tol=8` → hedef; `tol=4` → `null`; sürüklenen uç aynı parçanın öbür ucuna yakın → `null`; hedef uç zaten eklemli → `null`; hedef parça bağımsız → `null`; sürüklenen ref eğrinin ara kontrolü → `null`; nokta parçası ucu yok → `null` (**Review Focus 1**).
-- [ ] **Step 2:** `npx vitest run src/core` → FAIL.
-- [ ] **Step 3: Uygula** — `nearestOnSpline`: polyline segmentlerine nokta-doğru parçası mesafesi; polyline indeksi `i` için `index = min(floor(i / 32), controls.length − 2)`. `insertControl` `updateSeries` kalıbını kullanır. `findJoinTarget` yalnız uç çiftleri üzerinde döner.
-- [ ] **Step 4:** testler yeşil; `npx tsc -b` temiz.
-- [ ] **Step 5: Commit** — `feat(core): eğriye kontrol noktası ekleme ve eklem hedefi bulma`
+- [x] **Step 2:** `npx vitest run src/core` → FAIL.
+- [x] **Step 3: Uygula** — `nearestOnSpline`: polyline segmentlerine nokta-doğru parçası mesafesi; polyline indeksi `i` için `index = min(floor(i / 32), controls.length − 2)`. `insertControl` `updateSeries` kalıbını kullanır. `findJoinTarget` yalnız uç çiftleri üzerinde döner.
+- [x] **Step 4:** testler yeşil; `npx tsc -b` temiz.
+- [x] **Step 5: Commit** — `feat(core): eğriye kontrol noktası ekleme ve eklem hedefi bulma`
 
 ---
 
@@ -99,14 +99,14 @@ e2e/main-flow.mjs      Playwright ana akış (yeni)
   - `setJointKindAt(key: PartKey, end: EndName, kind: JointKind): void` — `JointError` (doğru+doğru teğet, kilitli) asla dışarı fırlamaz: değişmez ve `error` olarak `'error.jointNotAllowed'` set edilir.
   - `insertControlAt(key: PartKey, p: Vec2): void` — `nearestOnSpline` ile aralığı bulur, `insertControl` uygular, yeni kontrolü `selection.vertices`'a koyar (parça seçimi temizlenir).
 
-- [ ] **Step 1: Failing testler** (`createAppStore` + sahte `decode`, M4a store testleriyle aynı kalıp)
+- [x] **Step 1: Failing testler** (`createAppStore` + sahte `decode`, M4a store testleriyle aynı kalıp)
   - İki doğru, A.end ve B.start 5 px arayla; B.start seçilip `beginMove/previewMove` ile A.end konumuna yakın getirilir, `endMove(8/scale)` → `series.joints` uzunluğu 1, `kind: 'corner'`, iki uç aynı konumda; `undo()` tek adımda hem eklemi hem konumu geri alır, `history.past` uzunluğu bir artmıştır (**Review Focus 2**).
   - Sürüklenen uç kendi parçasının diğer ucuna bırakılır → eklem yok, hata yok, tek geçmiş girdisi (**Focus 1**). Zaten eklemli uca bırakma → eklem sayısı aynı.
   - İki parça seçiliyken (çoklu taşıma) bırakma → eklem kurulmaz.
   - `splitJointAt`: eklem kalkar; ikinci çağrı değişmez. `setJointKindAt` doğru+eğri → `tangent`; doğru+doğru → proje değişmez, `error === 'error.jointNotAllowed'`.
   - `insertControlAt`: 3 kontrollü eğrinin 1. aralığına (gövdeye yakın nokta) → 4 kontrol, yeni kontrol seçili; eşit noktaya ikinci çağrı → değişmez (**Focus 5**).
-- [ ] **Step 2:** kırmızı. **Step 3:** uygula; taşıma mantığı `endMove`'da kalır, eklem adımı yalnız `joinTol !== undefined` iken çalışır. **Step 4:** `npx vitest run src/state` yeşil, `tsc -b` temiz.
-- [ ] **Step 5: Commit** — `feat(state): sürükle-bırak eklem, eklem ayırma/tip ve kontrol noktası ekleme`
+- [x] **Step 2:** kırmızı. **Step 3:** uygula; taşıma mantığı `endMove`'da kalır, eklem adımı yalnız `joinTol !== undefined` iken çalışır. **Step 4:** `npx vitest run src/state` yeşil, `tsc -b` temiz.
+- [x] **Step 5: Commit** — `feat(state): sürükle-bırak eklem, eklem ayırma/tip ve kontrol noktası ekleme`
 
 ---
 
@@ -122,13 +122,13 @@ e2e/main-flow.mjs      Playwright ana akış (yeni)
   - `reverseParts(keys: PartKey[]): void` — tek geçmiş girdisi; kilitli seriyi atlar.
   - `setVertexData(ref: PointRef, field: 'x' | 'y', text: string): void` — `text`'i `parseNumber` ile çözer; sayı değilse/sonsuzsa veya kalibrasyonlu `toPixel` sonlu değilse değişmez. Kalibrasyon varsa mevcut noktanın veri koordinatında yalnız `field` değişir, `toPixel` ile geri çevrilip `setPointPosition`; yoksa görsel pikseli doğrudan.
 
-- [ ] **Step 1: Failing testler**
+- [x] **Step 1: Failing testler**
   - `setPartDetached(key, true)` → `detached` dolu (`partSamples` kadar); `false` + `confirmDiscard=()=>false` → proje aynı referans; `()=>true` → `detached === null`; tek `undo` bağımsız hâli geri getirir (**Focus 3**). Nokta parçasında hiçbir şey olmaz.
   - `setSeriesOrder`: `'path'` yazılır; kilitli seride de yazılır mı? **Hayır** — `setOrder` `updateSeries` kullanır, kilitliyse değişmez (test bunu sabitler).
   - `reverseParts`: doğru ucu yer değiştirir, eklem uç adları döner; iki parça tek `undo` ile geri gelir.
   - `setVertexData`: kalibresiz `('x','12.5')` → piksel x=12.5; kalibreli (x: 0→100 px… veri 0→10) veri x'i `'5'` → doğru piksel; log eksende `'0'` → değişmez; `'abc'`, `''`, `'1e999'` → değişmez ve `parseProject(serializeProject(p))` hatasız (**Focus 4**). Eklemli uçta partner de gider.
-- [ ] **Step 2–4:** kırmızı → uygula → yeşil; `tsc -b`, `oxlint` temiz.
-- [ ] **Step 5: Commit** — `feat(state): bağımsız nokta, sıralama, yön çevirme ve x/y girişi`
+- [x] **Step 2–4:** kırmızı → uygula → yeşil; `tsc -b`, `oxlint` temiz.
+- [x] **Step 5: Commit** — `feat(state): bağımsız nokta, sıralama, yön çevirme ve x/y girişi`
 
 ---
 
@@ -140,12 +140,12 @@ e2e/main-flow.mjs      Playwright ana akış (yeni)
 - Produces: `drawJoints(ctx: CanvasRenderingContext2D, p: Project, v: Viewport, dpr: number): void` — her görünür serinin her eklemi için eklem konumunda (a ucunun konumu) halka (sivri r=6; teğet çift halka r=6 ve r=9; kilitliyse `globalAlpha=.5`); `drawScene` bunu `drawSeries`'ten sonra çağırır.
 - Consumes: Task 2 `endMove(joinTol)`, `insertControlAt`; `hitTest`.
 
-- [ ] **Step 1: Failing testler**
+- [x] **Step 1: Failing testler**
   - `drawJoints` sahte `ctx` ile: sivri eklem 1 yay (arc) çizer r=6; teğet 2 yay (r=6 ve r=9); gizli seride çizim yok; eklemsiz projede çağrı yok.
   - `CanvasTools`: Seç aracında bir doğru ucunu başka doğru ucunun 5 px yakınına sürükleyip bırak → `series.joints.length === 1`; uzak bırak → 0 (M4a'nın sürükleme testi kalıbıyla, `getBoundingClientRect` sahtesi).
   - Eğri gövdesine `dblClick` → kontrol sayısı +1 ve yeni kontrol seçili; tutamaç üstüne `dblClick` → değişmez; doğru gövdesine `dblClick` → değişmez; kontrolün tam üstüne tık → değişmez (**Focus 5**).
-- [ ] **Step 2–3:** kırmızı → uygula. `CanvasView.endGesture` taşımada `s.endMove(VERTEX_HIT / s.viewport.scale)`; `onDoubleClick` Seç aracında `hitTest` → `kind==='part'` ve parça eğri ise `insertControlAt`. İki tık da normal seçim işler; çift tık seçimi bozmaz.
-- [ ] **Step 4:** yeşil. **Step 5: Commit** — `feat(canvas): eklem göstergesi, bırakırken eklem ve çift tıkla kontrol noktası`
+- [x] **Step 2–3:** kırmızı → uygula. `CanvasView.endGesture` taşımada `s.endMove(VERTEX_HIT / s.viewport.scale)`; `onDoubleClick` Seç aracında `hitTest` → `kind==='part'` ve parça eğri ise `insertControlAt`. İki tık da normal seçim işler; çift tık seçimi bozmaz.
+- [x] **Step 4:** yeşil. **Step 5: Commit** — `feat(canvas): eklem göstergesi, bırakırken eklem ve çift tıkla kontrol noktası`
 
 ---
 
@@ -172,14 +172,14 @@ i18n anahtarları (TR / EN):
 | `confirm.discardDetached` | Elle yapılan düzeltmeler silinecek. Devam edilsin mi? | Manual edits will be discarded. Continue? |
 | `error.jointNotAllowed` | Bu eklem tipi burada kurulamaz. | This joint type is not allowed here. |
 
-- [ ] **Step 1: Failing testler**
+- [x] **Step 1: Failing testler**
   - `PartCard`: eklemli doğru+eğri seçiliyken "Bitiş eklemi" satırı `Sivri` seçili; `Teğet`'e tık → `joints[0].kind === 'tangent'`; "Ayır" → `joints` boş; doğru+doğru eklemde `Teğet` seçeneği `disabled`; bağımsız parçaya değen eklemde seçiciler `disabled` ve "Kilitli" metni görünür; eklemsiz uç "Eklem yok".
   - Bağımsız onay kutusu: işaretle → `detached` dolu, N kutusu `disabled`; işareti kaldır + `window.confirm` sahte `false` → hâlâ bağımsız (**Focus 3**); `true` → `detached === null`.
   - Sıralama `select` → `order: 'path'`; "Yönü ters çevir" → uçlar yer değiştirir; nokta parçasında da çalışır.
   - `VertexCard`: tek tepe noktası seçiliyken x/y kutuları; kalibresizde piksel, kalibrelide veri değeri; `'7.25'` + Enter → konum güncellenir; `'abc'` / `''` / `'1e999'` + blur → kutu eski değere döner (**Focus 4**); parça da seçiliyse veya iki nokta seçiliyse kart yok; kısayol tuşu (`Delete`) kutuya yazarken noktayı silmez.
   - EN metinleri.
-- [ ] **Step 2–4:** kırmızı → uygula → yeşil; `tsc -b`, `oxlint`, `build` temiz. `VertexCard` `.part-card` ile aynı konumu paylaşır; ikisi aynı anda görünmez.
-- [ ] **Step 5: Commit** — `feat(ui): eklem satırları, bağımsız toggle, sıralama, yön çevirme ve x/y kartı`
+- [x] **Step 2–4:** kırmızı → uygula → yeşil; `tsc -b`, `oxlint`, `build` temiz. `PartCard` ve `VertexCard` sağ üstte `.side-cards` sütununda alt alta durur (tek noktalı seçimde ikisi de görünür).
+- [x] **Step 5: Commit** — `feat(ui): eklem satırları, bağımsız toggle, sıralama, yön çevirme ve x/y kartı`
 
 ---
 
@@ -187,11 +187,11 @@ i18n anahtarları (TR / EN):
 
 **Files:** Create `e2e/main-flow.mjs`; Modify `docs/05-yol-haritasi.md`, `docs/plans/2026-12-08-m4a-cizim-ve-secim.md` (Task 7'yi "M4b Task 6'da yapıldı" diye işaretle)
 
-- [ ] **Step 1:** `e2e/main-flow.mjs`: `playwright`'ı `createRequire` ile yükler (yoksa anlaşılır hata verip çıkar), `vite` dev sunucusunu başlatır, sentetik 1000×800 grafiği (M3'teki) `file-input`'a yükler. Akış: dört kalibrasyon noktası + değerler → durum çubuğunda veri koordinatı; Doğru aracıyla bir doğru; Eğri aracıyla 5 kontrol + Enter; iki parçanın N'sini 20 yap; eğri ucunu doğru ucuna sürükle → eklem; PartCard'da Teğet; ok tuşuyla bir kontrol kaydır; eğriye çift tıkla kontrol ekle; kutu seçimiyle iki nokta; Ctrl+Z zinciri. Her adımda `page.evaluate` ile değil **arayüzden** doğrular (kart metni, durum çubuğu); ekran görüntüsü `e2e/out/` (gitignore'a eklenir).
-- [ ] **Step 2:** M4a Task 7'nin 3. adımını (ikinci seri kilitle → kutu seçimi seçmez; gizle → çizilmez; EN'e geç) aynı betikte koş.
-- [ ] **Step 3:** `node e2e/main-flow.mjs` → "OK" ve çıkış kodu 0; ekran görüntülerini aç, şekillerin görsele oturduğunu ve eklem halkalarını gözle doğrula.
-- [ ] **Step 4:** `npm test`, `npx tsc -b`, `npm run lint`, `npm run build` hepsi temiz.
-- [ ] **Step 5:** Yol haritasında M4 "tamam"; M4a plan kutucukları işaretli. **Commit** — `test(e2e): M4 ana akış ve yol haritası güncellemesi`
+- [x] **Step 1:** `e2e/main-flow.mjs`: `playwright`'ı `createRequire` ile yükler (yoksa anlaşılır hata verip çıkar), `vite` dev sunucusunu başlatır, sentetik 1000×800 grafiği (M3'teki) `file-input`'a yükler. Akış: dört kalibrasyon noktası + değerler → durum çubuğunda veri koordinatı; Doğru aracıyla bir doğru; Eğri aracıyla 5 kontrol + Enter; iki parçanın N'sini 20 yap; eğri ucunu doğru ucuna sürükle → eklem; PartCard'da Teğet; ok tuşuyla bir kontrol kaydır; eğriye çift tıkla kontrol ekle; kutu seçimiyle iki nokta; Ctrl+Z zinciri. Her adımda `page.evaluate` ile değil **arayüzden** doğrular (kart metni, durum çubuğu); ekran görüntüsü `e2e/out/` (gitignore'a eklenir).
+- [x] **Step 2:** M4a Task 7'nin 3. adımını (ikinci seri kilitle → kutu seçimi seçmez; gizle → çizilmez; EN'e geç) aynı betikte koş.
+- [x] **Step 3:** `node e2e/main-flow.mjs` → "OK" ve çıkış kodu 0; ekran görüntülerini aç, şekillerin görsele oturduğunu ve eklem halkalarını gözle doğrula.
+- [x] **Step 4:** `npm test`, `npx tsc -b`, `npm run lint`, `npm run build` hepsi temiz.
+- [x] **Step 5:** Yol haritasında M4 "tamam"; M4a plan kutucukları işaretli. **Commit** — `test(e2e): M4 ana akış ve yol haritası güncellemesi`
 
 ## Bu planın kapsamı dışında
 
