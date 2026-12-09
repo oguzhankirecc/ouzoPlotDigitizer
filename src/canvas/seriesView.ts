@@ -1,7 +1,7 @@
 import { partEnd } from '../core/joints';
 import { partSamples } from '../core/model';
 import { splineToPolyline } from '../core/spline';
-import type { PointRef, Project, Vec2 } from '../core/types';
+import type { PointRef, Project, Rect, Vec2 } from '../core/types';
 import { sameRef, vertexPosition, vertexRefs } from '../core/vertices';
 import type { Drawing, Selection } from '../state/store';
 import { partPolyline } from './hitTest';
@@ -91,6 +91,17 @@ export function drawBox(ctx: CanvasRenderingContext2D, a: Vec2, b: Vec2, dpr: nu
   ctx.lineWidth = 1;
   ctx.setLineDash([4, 3]);
   ctx.strokeRect(x, y, w, h);
+  ctx.setLineDash([]);
+}
+
+/** The auto extraction search area (image px) as a dashed orange rectangle. */
+export function drawArea(ctx: CanvasRenderingContext2D, area: Rect, v: Viewport, dpr: number): void {
+  ctx.setTransform(dpr, 0, 0, dpr, 0, 0);
+  const x = area.x * v.scale + v.offsetX, y = area.y * v.scale + v.offsetY;
+  ctx.strokeStyle = '#f08c00';
+  ctx.lineWidth = 1.5;
+  ctx.setLineDash([6, 4]);
+  ctx.strokeRect(x, y, area.width * v.scale, area.height * v.scale);
   ctx.setLineDash([]);
 }
 

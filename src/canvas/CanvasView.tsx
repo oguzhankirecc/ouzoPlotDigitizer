@@ -41,7 +41,8 @@ export function CanvasView() {
   const detectKey = detect ? `${detect.color}/${detect.tolerance}` : null;
   /** Highlight of pixels matching the active series' line colour, while the eyedropper is on. */
   const [mask, setMask] = useState<{ key: string; pixels: unknown; canvas: CanvasImageSource | null } | null>(null);
-  const showMask = tool === 'eyedropper' && pixels !== null && detectKey !== null;
+  const showMask = (tool === 'eyedropper' || tool === 'auto') && pixels !== null && detectKey !== null;
+  const area = tool === 'auto' ? detect?.area ?? null : null;
   const overlay = showMask && mask?.key === detectKey && mask.pixels === pixels ? mask.canvas : null;
   /** Counts mask requests, so an answer that arrives after a newer request is dropped. */
   const maskRequest = useRef(0);
@@ -100,12 +101,12 @@ export function CanvasView() {
       if (ctx) {
         drawScene(ctx, {
           width: viewSize.width, height: viewSize.height, dpr, viewport, image: decoded, overlay, calibration,
-          project, selection, drawing, drawingColor, cursorScreen, box,
+          project, selection, drawing, drawingColor, cursorScreen, box, area,
         });
       }
     });
     return () => cancelAnimationFrame(frame);
-  }, [viewport, decoded, viewSize, calDraft, selectedCal, project, selection, drawing, cursor, activeSeriesId, box, overlay]);
+  }, [viewport, decoded, viewSize, calDraft, selectedCal, project, selection, drawing, cursor, activeSeriesId, box, overlay, area]);
 
   // Wheel zoom needs a non-passive listener to stop page scrolling.
   useEffect(() => {
@@ -184,6 +185,12 @@ export function CanvasView() {
     const img = screenToImage(s.viewport, screen);
     const tol = DRAG_THRESHOLD / s.viewport.scale;
     if (s.tool === 'eyedropper') { s.pickColor(img); return; }
+    if (s.tool === 'auto') {
+      // Click picks the colour; a drag draws the search area.
+      gesture.current = { type: 'area', start: screen };
+      e.currentTarget.setPointerCapture?.(e.pointerId);
+      return;
+    }
     if (s.tool === 'point' || s.tool === 'spline') { s.drawClick(snap(s, img, s.activeSeriesId), tol); return; }
     if (s.tool === 'freehand') {
       s.beginStroke(img);
@@ -215,7 +222,7 @@ export function CanvasView() {
     const g = gesture.current;
     if (!g) return;
     if (g.type === 'freehand') { s.extendStroke(screenToImage(s.viewport, p), STROKE_STEP / s.viewport.scale); return; }
-    if (g.type === 'box') { setBox({ a: g.start, b: p }); return; }
+    if (g.type === 'box' || g.type === 'area') { setBox({ a: g.start, b: p }); return; }
     if (g.type !== 'move') return;
     if (!g.moved) {
       if (Math.hypot(p.x - g.start.x, p.y - g.start.y) <= DRAG_THRESHOLD) return;
@@ -255,6 +262,12 @@ export function CanvasView() {
       return;
     }
     if (cancelled || !p) return;
+    if (g.type === 'area') {
+      const a = screenToImage(s.viewport, g.start), b = screenToImage(s.viewport, p);
+      if (Math.hypot(p.x - g.start.x, p.y - g.start.y) <= DRAG_THRESHOLD) s.pickColor(a);
+      else s.setArea(a, b);
+      return;
+    }
     if (g.type === 'line') {
       if (Math.hypot(p.x - g.start.x, p.y - g.start.y) > DRAG_THRESHOLD && s.drawing) {
         s.drawClick(snap(s, screenToImage(s.viewport, p), s.activeSeriesId), DRAG_THRESHOLD / s.viewport.scale);
@@ -311,6 +324,7 @@ type Gesture =
   | { type: 'freehand' }
   | { type: 'line'; start: Vec2 }
   | { type: 'box'; start: Vec2; add: boolean }
+  | { type: 'area'; start: Vec2 }
   | { type: 'move'; start: Vec2; startImg: Vec2; anchor: Vec2 | null; seriesId: string; moved: boolean };
 
 function selectionOf(hit: NonNullable<Hit>): Selection {
