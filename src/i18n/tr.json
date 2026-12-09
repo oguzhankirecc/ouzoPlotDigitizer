@@ -16,7 +16,9 @@
     "point": "Nokta (P)",
     "line": "Doğru (L)",
     "spline": "Eğri (S)",
-    "freehand": "Serbest (F)"
+    "freehand": "Serbest (F)",
+    "eyedropper": "Damlalık (I)",
+    "snap": "Snap (G)"
   },
   "panel": {
     "series": "Seriler",
@@ -58,7 +60,8 @@
     "badProject": "Proje dosyası geçersiz.",
     "newerProject": "Proje daha yeni bir sürümle kaydedilmiş.",
     "noProjectImage": "Projede görsel yok.",
-    "clipboardFailed": "Panoya kopyalanamadı."
+    "clipboardFailed": "Panoya kopyalanamadı.",
+    "noPixels": "Görselin pikselleri okunamadı; renk araçları kullanılamaz."
   },
   "cal": {
     "title": "Kalibrasyon",
@@ -140,5 +143,12 @@
     "smoothing": "Yumuşatma",
     "controls": "{{count}} kontrol noktası",
     "hint": "Basılı tutup çiz. Kaydırıcı son çizimi yeniden uydurur."
+  },
+  "color": {
+    "title": "Çizgi rengi",
+    "pick": "Görselde çizginin rengine tıkla",
+    "tolerance": "Tolerans",
+    "matches": "{{count}} piksel eşleşiyor",
+    "swatch": "Seçilen renk"
   }
 }

@@ -16,7 +16,9 @@
     "point": "Point (P)",
     "line": "Line (L)",
     "spline": "Curve (S)",
-    "freehand": "Freehand (F)"
+    "freehand": "Freehand (F)",
+    "eyedropper": "Eyedropper (I)",
+    "snap": "Snap (G)"
   },
   "panel": {
     "series": "Series",
@@ -58,7 +60,8 @@
     "badProject": "The project file is invalid.",
     "newerProject": "The project was saved by a newer version.",
     "noProjectImage": "The project has no image.",
-    "clipboardFailed": "Could not copy to the clipboard."
+    "clipboardFailed": "Could not copy to the clipboard.",
+    "noPixels": "The image pixels could not be read; colour tools are unavailable."
   },
   "cal": {
     "title": "Calibration",
@@ -140,5 +143,12 @@
     "smoothing": "Smoothing",
     "controls": "{{count}} control points",
     "hint": "Draw with the button held down. The slider refits the last stroke."
+  },
+  "color": {
+    "title": "Line colour",
+    "pick": "Click the line's colour in the image",
+    "tolerance": "Tolerance",
+    "matches": "{{count}} matching pixels",
+    "swatch": "Picked colour"
   }
 }

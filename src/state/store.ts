@@ -79,6 +79,8 @@ export interface AppState {
   pickColor(p: Vec2): void;
   /** Tolerance (0–100) of the active series' line colour; a slider drag is one undo step. */
   setTolerance(t: number): void;
+  /** How many pixels the last mask answer matched; null before the first one. */
+  maskCount: number | null;
   /** Pixels matching the active series' line colour, or null when there is none. */
   requestMask(): Promise<{ mask: Uint8Array; count: number; width: number; height: number } | null>;
   /** Freehand smoothing 0–100: higher means fewer control points. */
@@ -186,12 +188,12 @@ export function createAppStore(deps: StoreDeps): StoreApi<AppState> {
   const seriesName = deps.seriesName ?? (n => `Seri ${n}`);
   const engine = deps.colorEngine ?? createLocalColorEngine();
   /** Pixels and background of a freshly decoded image; also hands them to the colour engine. */
-  const pixelState = (d: DecodedImage): { pixels: RgbaImage | null; background: Rgb | null } => {
+  const pixelState = (d: DecodedImage): { pixels: RgbaImage | null; background: Rgb | null; maskCount: null } => {
     let pixels: RgbaImage | null = null;
     try { pixels = deps.readPixels?.(d) ?? null; } catch { pixels = null; }
-    if (!pixels) return { pixels: null, background: null };
+    if (!pixels) return { pixels: null, background: null, maskCount: null };
     engine.setImage(pixels);
-    return { pixels, background: backgroundColor(pixels) };
+    return { pixels, background: backgroundColor(pixels), maskCount: null };
   };
   return createStore<AppState>()((set, get) => {
     /** Undo base and moved vertices of a drag in progress. */
@@ -260,6 +262,7 @@ export function createAppStore(deps: StoreDeps): StoreApi<AppState> {
       pixels: null,
       background: null,
       snapEnabled: false,
+      maskCount: null,
 
       toggleSnap() { set({ snapEnabled: !get().snapEnabled }); },
       snapAt(pt, radius, seriesId) {
@@ -304,7 +307,9 @@ export function createAppStore(deps: StoreDeps): StoreApi<AppState> {
         const color = detect && parseHex(detect.color);
         if (!pixels || !detect || !color) return null;
         const r = await engine.mask(color, detect.tolerance);
-        return r && { ...r, width: pixels.width, height: pixels.height };
+        if (!r) return null;
+        if (get().pixels === pixels) set({ maskCount: r.count });
+        return { ...r, width: pixels.width, height: pixels.height };
       },
 
       setExportSettings(patch) {
