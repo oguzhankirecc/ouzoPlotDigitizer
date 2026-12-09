@@ -20,7 +20,7 @@ export interface Scene {
   image: DecodedImage | null;
   /** Image-sized layer (matching-colour highlight) drawn right over the image. */
   overlay?: CanvasImageSource | null;
-  /** Calibration markers; drawn only while the calibrate tool is active. */
+  /** Calibration markers (the calibrate tool's draft, or the saved calibration in the select tool). */
   calibration?: { draft: CalDraft; selected: CalSlot | null } | null;
   project?: Project;
   selection?: Selection;

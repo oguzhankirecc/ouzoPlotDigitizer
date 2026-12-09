@@ -36,3 +36,14 @@ test('imleç sol alt köşedeyse büyüteç sağ alta kaçar', async () => {
   expect(at({ x: 60, y: 300 })).toBe('left');
   expect(at({ x: 400, y: 560 })).toBe('left');
 });
+
+test('ok tuşuyla kaydırılan nokta imleç tuval dışındayken de büyüteçte görünür', async () => {
+  const { store } = await renderLoupeWithStore();
+  act(() => store.getState().setCursor(null));
+  act(() => { store.getState().setTool('point'); store.getState().drawClick({ x: 200, y: 200 }, 3); });
+  expect(screen.queryByTestId('loupe')).toBeNull();
+  act(() => store.getState().nudgeSelection(1, 0));
+  expect(screen.getByTestId('loupe')).toBeInTheDocument();
+  act(() => store.getState().setCursor(null));
+  expect(screen.queryByTestId('loupe')).toBeNull();
+});

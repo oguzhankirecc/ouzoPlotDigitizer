@@ -3,9 +3,12 @@ import { useApp } from '../state/store';
 import { LOUPE_MARGIN, LOUPE_SIZE, loupeCorner, loupeScale, loupeSource } from './loupeMath';
 import { imageToScreen } from './viewport';
 
-/** Magnified view around the cursor, shown while the cursor is over the image. */
+/** Magnified view around the cursor (or the point just nudged), shown while that is over the image. */
 export function Loupe() {
-  const cursor = useApp(s => s.cursor);
+  const pointer = useApp(s => s.cursor);
+  const focus = useApp(s => s.focus);
+  /** An arrow-key nudge shows the nudged point; moving the mouse brings back the cursor. */
+  const cursor = focus ?? pointer;
   const decoded = useApp(s => s.decoded);
   const viewport = useApp(s => s.viewport);
   const viewHeight = useApp(s => s.viewSize.height);
