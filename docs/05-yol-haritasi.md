@@ -1,6 +1,6 @@
 # 05 — Geliştirme Yol Haritası
 
-> Durum: **Taslak, onay bekliyor** · M0–M6 tamamlandı, **v0.1 hazır** (2026-12-09). Son güncelleme: 2026-12-08
+> Durum: **Taslak, onay bekliyor** · M0–M7 tamamlandı, **v0.1 hazır** (2026-12-09). Son güncelleme: 2026-12-09
 > Dayandığı tasarım: [01](01-amac-ve-vizyon.md) · [02](02-ozellikler.md) ·
 > [03](03-teknik-mimari.md) · [04](04-arayuz.md)
 
@@ -137,6 +137,9 @@ panoya kopyala → Excel'e yapıştır. **v0.1 yerel olarak kullanılabilir.**
 - Kalibrasyon noktaları da snap kullanabilir.
 
 **Kabul:** Snap açıkken bilinen çizgide noktalar çizgi merkezine ≤0,5 px.
+
+**Durum: tamam** (2026-12-09) — plan: [M7](plans/2026-12-09-m7-renk-ve-snap.md); `e2e/color-flow.mjs`
+ile tarayıcıda 8 snap'lenmiş noktanın tümü çizgi merkezine ≤0,5 px.
 
 ## M8 — Otomatik çıkarma
 

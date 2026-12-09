@@ -88,7 +88,7 @@ e2e/color-flow.mjs       (yeni)
 - Produces: `snapToLine(img, p: Vec2, opts: { target: Rgb | null; tolerance: number; radius: number; background: Rgb }): Vec2 | null` — `target === null` ise yarıçap içindeki pikseller arasında `background`'a en uzak olan hedef olur (o da `tolerance` içinde arka plana yakınsa `null`).
 - Test yardımcısı (test dosyasında): yumuşatılmış çizgi üreten `renderLine(w, h, a, b, thickness, color)` — her piksel için merkezinden doğru parçasına uzaklık `d`, kaplama `clamp(thickness/2 + 0.5 − d, 0, 1)`, renk beyazla bu oranda karışık.
 
-- [ ] **Step 1: Failing testler**
+- [x] **Step 1: Failing testler**
   - `parseHex('#E8590C')` → `[232,89,12]`; `'#abc'`, `'red'`, `'#12345g'` → `null`; `toHex([232,89,12]) === '#e8590c'`.
   - `colorDistance([0,0,0],[255,255,255]) === 100`, aynı renk 0.
   - `pixelAt`: içeride doğru renk, `(-0.1, 0)` ve `(w, 0)` → `null`.
@@ -97,10 +97,10 @@ e2e/color-flow.mjs       (yeni)
   - **Kabul (≤ 0,5 px):** 200×200 görselde kalınlık `{1, 2, 3, 5}` × açı `{0°, 30°, 45°, 90°}` doğrular; merkez hattın iki yanından 1–6 px uzakta 10'ar tık; `snapToLine` sonucu merkez hattına dik uzaklık **≤ 0,5**; hem `target` verilerek hem `null` (arka plan kuralı) (**Focus 2**).
   - Yarıçap içinde eşleşme yok → `null` (**Focus 1**); çizgi ucuna 2 px yakın tık → sonuç sonlu ve çizgiye ≤ 0,5 px; iki farklı çizginin kesişimi → sonuç sonlu ve çizgilerden birine ≤ 1 px; tek pikselli eşleşme → o pikselin merkezi.
   - 4000×3000 görselde `matchMask` < 1500 ms (Worker'da çalışacak; burada yalnız sınır testi).
-- [ ] **Step 2:** `npx vitest run src/core/color.test.ts` → FAIL.
-- [ ] **Step 3: Uygula** — yukarıdaki kararlar; snap penceresi `ceil(radius + r + 1)` piksellik kare ile sınırlıdır (tüm görseli taramaz).
-- [ ] **Step 4:** yeşil; `npx tsc -b` temiz.
-- [ ] **Step 5: Commit** — `feat(core): renk uzaklığı, eşleşme maskesi ve çizgi merkezine snap`
+- [x] **Step 2:** `npx vitest run src/core/color.test.ts` → FAIL.
+- [x] **Step 3: Uygula** — yukarıdaki kararlar; snap penceresi `ceil(radius + r + 1)` piksellik kare ile sınırlıdır (tüm görseli taramaz).
+- [x] **Step 4:** yeşil; `npx tsc -b` temiz.
+- [x] **Step 5: Commit** — `feat(core): renk uzaklığı, eşleşme maskesi ve çizgi merkezine snap`
 
 ---
 
@@ -112,11 +112,11 @@ e2e/color-flow.mjs       (yeni)
 - Produces: `Series.detect?: { color: string; tolerance: number }`; `DEFAULT_TOLERANCE = 25` (`src/core/color.ts`).
 - Produces: `setSeriesDetect(p: Project, seriesId: string, detect: { color: string; tolerance: number }): Project` — renk `parseHex` geçmeli ve tolerans 0–100 tamsayı olmalı, yoksa `RangeError`; aynıysa aynı referans; kilitli seride aynı referans.
 
-- [ ] **Step 1: Failing testler**
+- [x] **Step 1: Failing testler**
   - `setSeriesDetect` yazar; aynı değer → aynı referans; `'#xyz'`, tolerans `101`, `2.5` → `RangeError`; kilitli → aynı referans.
   - `parseProject`: `detect`'siz eski dosya geçer; `detect` ile kaydedilen proje döngüden aynen geçer; `detect: { color: 'red', tolerance: 20 }` ve `{ color: '#000000', tolerance: 200 }` → `ProjectFileError` (**Focus 5**).
-- [ ] **Step 2–4:** kırmızı → uygula → yeşil.
-- [ ] **Step 5: Commit** — `feat(core): seri damlalık rengi ve toleransı`
+- [x] **Step 2–4:** kırmızı → uygula → yeşil.
+- [x] **Step 5: Commit** — `feat(core): seri damlalık rengi ve toleransı`
 
 ---
 
@@ -129,12 +129,12 @@ e2e/color-flow.mjs       (yeni)
 - Produces (`colorEngine.ts`): `interface ColorEngine { setImage(img: RgbaImage): void; mask(color: Rgb, tolerance: number): Promise<{ mask: Uint8Array; count: number } | null>; dispose(): void }`; `createLocalColorEngine(): ColorEngine` (aynı handler'ı aynı iş parçacığında çağırır); `createWorkerColorEngine(make?: () => WorkerLike): ColorEngine` — `WorkerLike = { postMessage(m: unknown, transfer?: Transferable[]): void; onmessage: ((e: { data: ColorResponse }) => void) | null; terminate(): void }`; varsayılan `make` `new Worker(new URL('./color.worker.ts', import.meta.url), { type: 'module' })`. `setImage` verinin **kopyasını** aktarır (çağıranın dizisi bozulmaz).
 - `color.worker.ts`: `self.onmessage` → `createColorHandler()` → yanıtı maskenin tamponunu aktararak gönderir.
 
-- [ ] **Step 1: Failing testler**
+- [x] **Step 1: Failing testler**
   - Handler: görsel yokken maske → `{ mask: null, count: 0 }`; `image` sonrası maske doğru sayıyı verir; `image` isteğine yanıt `null`.
   - Yerel motor: `setImage` + `mask` doğru `count`.
   - Worker motoru, sahte `WorkerLike` ile (mesajları kuyruğa alır, testte elle yanıtlanır): ilk istek gönderilir; ilk yanıt gelmeden 3 istek daha → yalnız **sonuncusu** sonra gönderilir, aradaki 2'si `null` ile çözülür (**Focus 4**); `setImage` sonrası çağıranın `data` dizisi değişmemiş (kopya); `dispose` `terminate` çağırır ve bekleyen sözler `null` ile çözülür.
-- [ ] **Step 2–4:** kırmızı → uygula → yeşil; `tsc -b`, `build` (Worker paketlenir) temiz.
-- [ ] **Step 5: Commit** — `feat(worker): renk maskesi Worker'ı ve motor istemcisi`
+- [x] **Step 2–4:** kırmızı → uygula → yeşil; `tsc -b`, `build` (Worker paketlenir) temiz.
+- [x] **Step 5: Commit** — `feat(worker): renk maskesi Worker'ı ve motor istemcisi`
 
 ---
 
@@ -154,15 +154,15 @@ e2e/color-flow.mjs       (yeni)
   - `setTolerance(t: number): void` — etkin seride `detect` varsa; tamsayıya yuvarla, 0–100'e sınırla; art arda çağrılar tek geçmiş girdisi (renk sürükleme kalıbı).
   - `requestMask(): Promise<{ mask: Uint8Array; count: number; width: number; height: number } | null>` — etkin serinin `detect`'i ve piksel yoksa `null`; aksi halde motordan.
 
-- [ ] **Step 1: Failing testler** (sahte `readPixels`: 200×200 beyaz görsel, y=100 merkezli 3 px kalın kırmızı yatay çizgi)
+- [x] **Step 1: Failing testler** (sahte `readPixels`: 200×200 beyaz görsel, y=100 merkezli 3 px kalın kırmızı yatay çizgi)
   - Yüklemede `pixels` ve `background` (beyaz) kurulur; `readPixels` atarsa `pixels === null`, uygulama hata vermez.
   - `snapAt`: kapalıyken aynen; açıkken `(50, 96)` → `y` 100,5 ± 0,5 (piksel merkezleri 99,5…101,5 → hat 100,5), `x` 50; uzak nokta `(50, 30)` → aynen (**Focus 1**); `pixels === null` → aynen (**Focus 5**).
   - `pickColor((50,100))` → seri oluşur, `detect = { color: '#ff0000', tolerance: 25 }`, tek geçmiş girdisi; görsel dışı `(-5, 10)` ve `(200, 10)` → değişiklik yok; kilitli seri → `error.seriesLocked`; piksel yok → `error.noPixels` (**Focus 3**).
   - `setTolerance` 30, 40, 50 art arda → `detect.tolerance === 50`, geçmiş bir arttı, tek `undo` 25'e döner (**Focus 4**); `detect` yoksa etkisiz.
   - `requestMask` kırmızı hedef → `count` = çizgi piksel sayısı (`3 × 200`).
   - `snapAt` seri rengini kullanır: mavi `detect`'li seride kırmızı çizgiye snap yok; `seriesId=null` → arka plan kuralıyla kırmızıya snap.
-- [ ] **Step 2–4:** kırmızı → uygula → yeşil; `tsc -b`, `oxlint` temiz.
-- [ ] **Step 5: Commit** — `feat(state): piksel okuma, damlalık, tolerans ve snap`
+- [x] **Step 2–4:** kırmızı → uygula → yeşil; `tsc -b`, `oxlint` temiz.
+- [x] **Step 5: Commit** — `feat(state): piksel okuma, damlalık, tolerans ve snap`
 
 ---
 
@@ -176,14 +176,14 @@ e2e/color-flow.mjs       (yeni)
 - Produces: `Scene.overlay?: CanvasImageSource | null` — görselle aynı dönüşümle, görselden hemen sonra çizilir.
 - Consumes: Task 4 `snapAt`, `pickColor`, `requestMask`, `snapEnabled`.
 
-- [ ] **Step 1: Failing testler**
+- [x] **Step 1: Failing testler**
   - `maskToRgba([0,1], [0,190,255,153])` → `[0,0,0,0, 0,190,255,153]`.
   - `renderer`: `overlay` verilince görselden sonra ikinci `drawImage` çağrısı.
   - `CanvasSnap` (sahte `readPixels`'li mağaza, Task 4'teki kırmızı çizgi; `CanvasTools` kalıbı): snap açık, Nokta aracı, `(60, 95)`'e tık → nokta `y ≈ 100,5` (±0,5); snap kapalı → `y = 95`; Doğru aracı iki tık çizgi yakınında → iki uç çizgide; Eğri aracı kontrolleri snap'lenir; Seç aracında bir tepe noktasını çizginin yanına sürükleyip bırak → çizgide, tek geçmiş girdisi; kalibrasyon aracında yerleştirme ve sürükleyip bırakma snap'lenir; ok tuşu snap'lenmez.
   - Damlalık aracında tık → `detect.color === '#ff0000'`; Damlalık iken `requestMask` çağrılır ve vurgu katmanı çizime girer (sahte bağlamda `putImageData` çağrısı veya `overlay` sahnesi); araç değişince vurgu kalkar; yavaş gelen eski maske yeni sonucu ezmez (istek sayacı) (**Focus 4**).
-- [ ] **Step 2–3:** kırmızı → uygula. `CanvasView`: `snapR = SNAP_RADIUS / scale`; nokta/doğru/eğri tıkları `s.snapAt(img, snapR, s.activeSeriesId)`; tepe noktası bırakılırken tutulan nokta snap'lenip fark `previewMove` ile uygulanır, sonra `endMove`; kalibrasyon `placeCalPoint`/`moveCalPoint`(bırakışta) `snapAt(…, null)`. Vurgu: `tool === 'eyedropper'`, etkin seri `detect`'i veya `pixels` değişince `requestMask`; sayaçla eski yanıt atılır. `main.tsx`: `createAppStore({ decode, readPixels, colorEngine: createWorkerColorEngine(), … })`.
-- [ ] **Step 4:** yeşil; `tsc -b`, `oxlint`, `build` temiz.
-- [ ] **Step 5: Commit** — `feat(canvas): snap, damlalık tıkı ve eşleşme vurgusu`
+- [x] **Step 2–3:** kırmızı → uygula. `CanvasView`: `snapR = SNAP_RADIUS / scale`; nokta/doğru/eğri tıkları `s.snapAt(img, snapR, s.activeSeriesId)`; tepe noktası bırakılırken tutulan nokta snap'lenip fark `previewMove` ile uygulanır, sonra `endMove`; kalibrasyon `placeCalPoint`/`moveCalPoint`(bırakışta) `snapAt(…, null)`. Vurgu: `tool === 'eyedropper'`, etkin seri `detect`'i veya `pixels` değişince `requestMask`; sayaçla eski yanıt atılır. `main.tsx`: `createAppStore({ decode, readPixels, colorEngine: createWorkerColorEngine(), … })`.
+- [x] **Step 4:** yeşil; `tsc -b`, `oxlint`, `build` temiz.
+- [x] **Step 5: Commit** — `feat(canvas): snap, damlalık tıkı ve eşleşme vurgusu`
 
 ---
 
@@ -204,13 +204,13 @@ i18n anahtarları (TR / EN):
 | `color.swatch` | Seçilen renk | Picked colour |
 | `error.noPixels` | Görselin pikselleri okunamadı; renk araçları kullanılamaz. | The image pixels could not be read; colour tools are unavailable. |
 
-- [ ] **Step 1: Failing testler**
+- [x] **Step 1: Failing testler**
   - Araç çubuğunda "Damlalık (I)" (`aria-pressed` araçla) ve "Snap (G)" (`aria-pressed` = `snapEnabled`, tık değiştirir; görsel yokken pasif).
   - `I` → `eyedropper`; `G` → snap aç/kapa; metin alanında ve modal açıkken etkisiz.
   - `ColorCard`: yalnız Damlalık'ta; renk yokken `color.pick`; renk varken renk kutusu (`aria-label="Seçilen renk"`) ve `#ff0000` metni; "Tolerans" kaydırıcısı 0–100, değer `detect.tolerance`; değiştirmek `setTolerance`; vurgu sayısı geldiğinde "600 piksel eşleşiyor".
   - EN metinleri; `keys.test.ts` hâlâ yeşil.
-- [ ] **Step 2–4:** kırmızı → uygula → yeşil; `tsc -b`, `oxlint`, `build` temiz.
-- [ ] **Step 5: Commit** — `feat(ui): damlalık ve snap düğmeleri, renk kartı`
+- [x] **Step 2–4:** kırmızı → uygula → yeşil; `tsc -b`, `oxlint`, `build` temiz.
+- [x] **Step 5: Commit** — `feat(ui): damlalık ve snap düğmeleri, renk kartı`
 
 ---
 
@@ -218,11 +218,11 @@ i18n anahtarları (TR / EN):
 
 **Files:** Create `e2e/color-flow.mjs`; Modify `e2e/harness.mjs` (renkli çizgili grafik seçeneği), `docs/05-yol-haritasi.md`
 
-- [ ] **Step 1:** `harness.uploadChart(page, { line })`: eksenlere ek olarak `#d6336c` renkte, 3 px kalın, bilinen merkez hatlı bir doğru (`(200,600)–(800,250)`) ve bir sinüs eğrisi çizer (kenar yumuşatma tarayıcının kendi çizimi).
-- [ ] **Step 2:** `color-flow.mjs`: kalibre et → Damlalık (I) ile doğrunun üstüne tıkla → kartta renk ve "N piksel eşleşiyor" (N > 0) ve tuvalde camgöbeği vurgu pikselleri (`getImageData`) → toleransı 0'a çek (sayı azalır) ve 30'a geri al → Snap (G) aç → Nokta aracıyla doğrunun 3–6 px yanına 8 tık → otomatik kayıttan (IndexedDB) noktaları oku, her birinin doğrunun merkez hattına dik uzaklığı **≤ 0,5 px** (**kabul**) → snap kapalıyken bir tık → nokta tıklandığı yerde → boş alana snap açıkken tık → kaymaz → kalibrasyon aracında X1'i eksen çizgisinin 4 px üstüne sürükleyip bırak → eksen çizgisine oturur (kayıtta `calibration.x.p1.y` eksen merkezine ≤ 0,5 px) → EN'e geç, kart metinleri İngilizce.
-- [ ] **Step 3:** `node e2e/color-flow.mjs` OK; diğer üç betik hâlâ OK; ekran görüntüleri gözle doğrulanır (vurgu, snap'lenmiş noktalar).
-- [ ] **Step 4:** `npm test`, `npx tsc -b`, `npm run lint`, `npm run build` temiz (`dist` içinde Worker parçası var).
-- [ ] **Step 5:** Yol haritasında M7 "tamam". **Commit** — `test(e2e): renk ve snap akışı; M7 tamam`
+- [x] **Step 1:** `harness.uploadChart(page, { line })`: eksenlere ek olarak `#d6336c` renkte, 3 px kalın, bilinen merkez hatlı bir doğru (`(200,600)–(800,250)`) ve bir sinüs eğrisi çizer (kenar yumuşatma tarayıcının kendi çizimi).
+- [x] **Step 2:** `color-flow.mjs`: kalibre et → Damlalık (I) ile doğrunun üstüne tıkla → kartta renk ve "N piksel eşleşiyor" (N > 0) ve tuvalde camgöbeği vurgu pikselleri (`getImageData`) → toleransı 0'a çek (sayı azalır) ve 30'a geri al → Snap (G) aç → Nokta aracıyla doğrunun 3–6 px yanına 8 tık → otomatik kayıttan (IndexedDB) noktaları oku, her birinin doğrunun merkez hattına dik uzaklığı **≤ 0,5 px** (**kabul**) → snap kapalıyken bir tık → nokta tıklandığı yerde → boş alana snap açıkken tık → kaymaz → kalibrasyon aracında X1'i eksen çizgisinin 4 px üstüne sürükleyip bırak → eksen çizgisine oturur (kayıtta `calibration.x.p1.y` eksen merkezine ≤ 0,5 px) → EN'e geç, kart metinleri İngilizce.
+- [x] **Step 3:** `node e2e/color-flow.mjs` OK; diğer üç betik hâlâ OK; ekran görüntüleri gözle doğrulanır (vurgu, snap'lenmiş noktalar).
+- [x] **Step 4:** `npm test`, `npx tsc -b`, `npm run lint`, `npm run build` temiz (`dist` içinde Worker parçası var).
+- [x] **Step 5:** Yol haritasında M7 "tamam". **Commit** — `test(e2e): renk ve snap akışı; M7 tamam`
 
 ## Bu planın kapsamı dışında
 

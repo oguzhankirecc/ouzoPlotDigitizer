@@ -63,22 +63,33 @@ export async function openPage(context) {
   return { page, errors };
 }
 
-/** Loads a synthetic 1000×800 chart (axes from (100,700) to (900,700) and (100,100)). */
-export async function uploadChart(page) {
-  await page.evaluate(async () => {
+/**
+ * Loads a synthetic 1000×800 chart (axes from (100,700) to (900,700) and (100,100)). With
+ * `{ line: true }` it also holds a 3 px #d6336c line from (200,600) to (800,250) and a grey sine curve.
+ */
+export async function uploadChart(page, { line = false } = {}) {
+  await page.evaluate(async line => {
     const c = document.createElement('canvas');
     c.width = 1000; c.height = 800;
     const g = c.getContext('2d');
     g.fillStyle = '#fff'; g.fillRect(0, 0, 1000, 800);
     g.strokeStyle = '#000'; g.lineWidth = 2;
     g.beginPath(); g.moveTo(100, 100); g.lineTo(100, 700); g.lineTo(900, 700); g.stroke();
+    if (line) {
+      g.strokeStyle = '#d6336c'; g.lineWidth = 3;
+      g.beginPath(); g.moveTo(200, 600); g.lineTo(800, 250); g.stroke();
+      g.strokeStyle = '#2b8a3e'; g.lineWidth = 2;
+      g.beginPath();
+      for (let x = 150; x <= 850; x += 2) g.lineTo(x, 450 + Math.sin((x - 150) / 60) * 120);
+      g.stroke();
+    }
     const blob = await new Promise(r => c.toBlob(r, 'image/png'));
     const dt = new DataTransfer();
     dt.items.add(new File([blob], 'grafik.png', { type: 'image/png' }));
     const input = document.querySelector('[data-testid=file-input]');
     input.files = dt.files;
     input.dispatchEvent(new Event('change', { bubbles: true }));
-  });
+  }, line);
   await page.getByTestId('main-canvas').waitFor();
   await page.waitForFunction(() => document.querySelector('[data-testid=zoom-readout]'));
 }
