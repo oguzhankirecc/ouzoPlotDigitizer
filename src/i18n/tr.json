@@ -200,7 +200,7 @@
       "snap": "G",
       "snapText": "Snap aç/kapa",
       "undo": "Ctrl+Z / Ctrl+Y",
-      "undoText": "Geri al / yinele",
+      "undoText": "Geri al (nokta nokta) / yinele",
       "delete": "Delete",
       "deleteText": "Seçileni sil",
       "arrows": "← ↑ → ↓ (Shift: 10)",
@@ -225,5 +225,79 @@
     "ready": "Yeni sürüm hazır. Çalışman kayıtlı; yenileyince güncellenir.",
     "reload": "Yenile",
     "later": "Sonra"
+  },
+  "tour": {
+    "start": "Eğitim turunu başlat",
+    "next": "İleri",
+    "back": "Geri",
+    "finish": "Bitir",
+    "close": "Turu kapat",
+    "progress": "{{n}} / {{total}}",
+    "steps": {
+      "welcome": {
+        "title": "Hoş geldin",
+        "text": "Bu kısa tur tüm araçları ve kısayolları sırayla gösterir. Denemen için bir görsel açık; her adımda aracı tuvalde deneyebilirsin. Devam etmek için İleri'ye bas."
+      },
+      "open": {
+        "title": "Görsel aç",
+        "text": "Grafiğin görselini buradan seç, pencereye sürükle-bırak yap ya da Ctrl+V ile yapıştır."
+      },
+      "calibrate": {
+        "title": "Kalibrasyon (C)",
+        "text": "Eksenlerde değeri bilinen iki x ve iki y noktasına tıkla, değerlerini sağdaki karta yaz. Bir noktayı sürükleyebilir ya da tıklayıp ok tuşlarıyla kaydırabilirsin; köşedeki büyüteç tam yerini gösterir."
+      },
+      "select": {
+        "title": "Seç ve düzenle (V)",
+        "text": "Bir noktaya ya da eğriye tıklayıp seç, sürükleyerek taşı. Ok tuşları 1 piksel (Shift ile 10) kaydırır, Delete siler. Bir kalibrasyon işaretine tıklarsan onu düzenlersin. Boş yerde sürükleyerek kutu içindeki noktaları seç."
+      },
+      "point": {
+        "title": "Nokta (P)",
+        "text": "Her tık bir veri noktası koyar. Var olan bir noktaya tıklarsan yenisi konmaz, o nokta seçilir; sürükleyerek ya da ok tuşlarıyla düzeltebilirsin."
+      },
+      "line": {
+        "title": "Doğru (L)",
+        "text": "İki tık ya da bas-sürükle-bırak bir doğru parçası çizer. Dışa aktarırken doğru üzerinde N eşit aralıklı nokta alınır."
+      },
+      "spline": {
+        "title": "Eğri (S)",
+        "text": "Eğri boyunca tıklayarak kontrol noktaları koy; Enter, çift tık ya da son noktaya yeniden tıklayarak bitir."
+      },
+      "freehand": {
+        "title": "Serbest çizim (F)",
+        "text": "Basılı tutup eğrinin üzerinden geç; çizgi yumuşatılarak eğriye dönüşür. Yumuşatma ayarı sağdaki kartta."
+      },
+      "eyedropper": {
+        "title": "Damlalık (I)",
+        "text": "Grafikteki çizgiye tıklayınca rengi etkin serinin çizgi rengi olur. Eşleşen pikseller vurgulanır; toleransı karttan ayarla."
+      },
+      "auto": {
+        "title": "Otomatik (A)",
+        "text": "Çizginin rengine tıkla, istersen sürükleyerek bir arama alanı çiz, sonra karttaki Çıkar'a bas. Sonuç her zaman elle düzenlenebilir."
+      },
+      "snap": {
+        "title": "Snap (G)",
+        "text": "Açıkken koyduğun ya da taşıdığın nokta yakındaki çizginin ortasına oturur."
+      },
+      "series": {
+        "title": "Seriler",
+        "text": "Her eğri bir seridir: adını ve rengini değiştir, gizle ya da kilitle. Çizdiğin parçalar etkin seriye eklenir."
+      },
+      "undo": {
+        "title": "Geri al / yinele",
+        "text": "Ctrl+Z nokta nokta geri alır: yarım çizimde son tıkı, bitmiş eğride son kontrol noktasını. Ctrl+Y ya da Ctrl+Shift+Z yineler."
+      },
+      "view": {
+        "title": "Görünüm",
+        "text": "Tekerlekle imlecin çevresine yakınlaş; Space basılıyken ya da orta tuşla sürükleyerek kaydır. Sığdır ve %100 düğmeleri buradadır."
+      },
+      "file": {
+        "title": "Kaydet ve dışa aktar",
+        "text": "Dışa aktar ile veriyi panoya kopyala ya da CSV indir. Kaydet, projeyi görseliyle birlikte dosyaya alır. Çalışman tarayıcıda da otomatik saklanır."
+      },
+      "done": {
+        "title": "Hepsi bu",
+        "text": "Kısayol listesi için ? tuşuna ya da Yardım'a bas. Turu oradan istediğin zaman yeniden başlatabilirsin."
+      }
+    }
   }
 }

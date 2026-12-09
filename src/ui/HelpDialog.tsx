@@ -1,7 +1,8 @@
 import { useEffect, useRef } from 'react';
 import { createPortal } from 'react-dom';
 import { useTranslation } from 'react-i18next';
-import { useApp } from '../state/store';
+import { useApp, useAppStore } from '../state/store';
+import { startTour } from './example';
 
 const GUIDE = {
   tr: 'https://github.com/oguzhankirecc/ouzoPlotDigitizer/blob/main/docs/kullanim-kilavuzu.md',
@@ -16,6 +17,7 @@ export function HelpDialog() {
   const { t, i18n } = useTranslation();
   const open = useApp(s => s.helpOpen);
   const setHelpOpen = useApp(s => s.setHelpOpen);
+  const store = useAppStore();
   const ref = useRef<HTMLDivElement>(null);
 
   useEffect(() => {
@@ -49,6 +51,7 @@ export function HelpDialog() {
           <a href={SOURCE} target="_blank" rel="noreferrer">{t('help.source')}</a>
           <span className="muted">{t('help.version', { version: __APP_VERSION__ })}</span>
           <span className="spacer" />
+          <button type="button" onClick={() => void startTour(store)}>{t('tour.start')}</button>
           <button type="button" className="primary" onClick={close}>{t('help.close')}</button>
         </div>
       </div>

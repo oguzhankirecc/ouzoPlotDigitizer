@@ -56,7 +56,7 @@ await run(async ({ browser }) => {
   await page.keyboard.press('?');
   const dlg = page.getByRole('dialog', { name: 'Yardım' });
   await dlg.waitFor();
-  ok('yardım: sürüm 1.0.0', (await dlg.textContent()).includes('Sürüm 1.0.0'));
+  ok('yardım: sürüm 1.1.0', (await dlg.textContent()).includes('Sürüm 1.1.0'));
   await page.screenshot({ path: join(root, 'e2e', 'out', '17-yardim.png') });
   await axe('yardım penceresi');
   await page.keyboard.press('Escape');

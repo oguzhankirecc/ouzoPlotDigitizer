@@ -62,6 +62,9 @@ export interface AppState {
   /** The help dialog is open. */
   helpOpen: boolean;
   setHelpOpen(open: boolean): void;
+  /** Index of the tutorial step on screen; null when the tutorial is closed. */
+  tourStep: number | null;
+  setTourStep(step: number | null): void;
   tool: Tool;
   /** The calibration being edited; non-null exactly while the calibrate tool is active. */
   calDraft: CalDraft | null;
@@ -297,6 +300,8 @@ export function createAppStore(deps: StoreDeps): StoreApi<AppState> {
       maskCount: null,
       helpOpen: false,
       setHelpOpen(open) { set({ helpOpen: open }); },
+      tourStep: null,
+      setTourStep(step) { set({ tourStep: step }); },
       extractResult: null,
 
       toggleSnap() { set({ snapEnabled: !get().snapEnabled }); },

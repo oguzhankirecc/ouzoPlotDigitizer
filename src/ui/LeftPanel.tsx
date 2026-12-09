@@ -90,7 +90,7 @@ export function LeftPanel() {
   const active = series.find(s => s.id === activeId);
 
   return (
-    <aside className="leftpanel">
+    <aside className="leftpanel" data-tour="series">
       <h2 className="panel-label">{t('panel.series')}</h2>
       {series.length === 0 && <p className="muted">{t('panel.noSeries')}</p>}
       <ul className="series-list">

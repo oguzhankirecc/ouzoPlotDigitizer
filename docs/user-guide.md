@@ -27,6 +27,9 @@ in the browser; nothing to install, and your image is never uploaded anywhere.
   curve and a point series.
 - **Help** in the top bar (or `?`) shows the short steps and the shortcuts; **English / Türkçe**
   switches the language.
+- **Start the tutorial** (on the empty screen and in Help) walks through every tool; without an
+  image it opens the example project first. You can try the tools during the tour and leave it
+  any time with **Close tutorial**.
 - Your work is **saved in the browser automatically**: close the page and carry on later. For a
   lasting copy, **Save** the project to a file.
 - When a new version has been downloaded, a "A new version is ready" banner appears; **Reload**
@@ -39,7 +42,8 @@ image**. Any format the browser can show works (PNG, JPEG, WebP, GIF, SVG…).
 
 View: the **wheel** zooms at the cursor; **Space + drag** or the **middle button** pans; **Fit**,
 **100%**, **+ / −** are on the toolbar. Zoomed in far, pixels stay sharp and a pixel grid
-appears. While you drag a point, a **loupe** shows the spot magnified.
+appears. While you drag a point, a **loupe** shows the spot magnified; it also follows a point
+you nudge with the arrow keys (moving the mouse brings it back to the cursor).
 
 ## 3. Calibration
 
@@ -52,7 +56,9 @@ Once an image is open the **Calibrate (C)** tool is active.
 3. For a **logarithmic** axis choose "Logarithmic" (values must be positive).
 4. **Done**. The status bar shows "Calibrated ✓" and the cursor's data coordinates.
 
-You can drag the points later, or select one and nudge it with the arrow keys. When the
+You can drag the points later, or select one and nudge it with the arrow keys. The markers
+also show in the **Select (V)** tool: clicking one switches to Calibration with that point
+selected, and pressing and dragging moves it straight away. When the
 calibration changes, all data is recomputed (points are stored in pixels).
 
 ## 4. Series
@@ -65,10 +71,13 @@ active series. **+ New series** adds one. Drawing goes into the active series; w
 
 | Tool | Use |
 |---|---|
-| **Point (P)** | Each click adds a point. |
+| **Point (P)** | Each click adds a point and selects only that point (the arrow keys move it). Clicking an existing point selects it instead of adding one; drag it to move it. |
 | **Line (L)** | Two clicks (or press-drag-release) draw a line segment. |
-| **Curve (S)** | Clicks place control points; click the last one again or press **Enter** to finish, **Esc** cancels. |
+| **Curve (S)** | Clicks place control points; click the last one again or press **Enter** to finish, **Esc** cancels. While drawing, **Ctrl+Z** takes back the last click. |
 | **Freehand (F)** | Hold and draw; on release it becomes a curve. The **Smoothing** slider sets how many control points it keeps and refits the last stroke. |
+
+In the Line and Curve tools, pressing an existing point before a shape is started also selects
+and drags it; while a shape is being drawn, every click belongs to it.
 
 Lines and curves give **N** data points, evenly spaced by arc length. Change N in the part card
 or with `+` / `−`.
@@ -87,7 +96,9 @@ With **Select (V)**:
   (smooth). Split it or change its kind in the card.
 - **Detach points** lets you edit a part's sample points one by one.
 - A single point's x/y can also be typed in the card.
-- **Ctrl+Z / Ctrl+Y** undo / redo everything.
+- **Ctrl+Z / Ctrl+Y** undo / redo everything, **point by point**: the last click of a shape being
+  drawn, the last control point of a finished curve, the last point of the Point tool. A line, a
+  freehand stroke and an auto extraction are one step each.
 
 ## 7. Colour, snap and auto extraction
 
@@ -130,7 +141,7 @@ settings and export settings.
 |---|---|
 | V C P L S F I A | Select, Calibrate, Point, Line, Curve, Freehand, Eyedropper, Auto |
 | G | Snap on/off |
-| Ctrl+Z / Ctrl+Y (Ctrl+Shift+Z) | Undo / redo |
+| Ctrl+Z / Ctrl+Y (Ctrl+Shift+Z) | Undo (point by point) / redo |
 | Delete, Backspace | Delete the selection |
 | ← ↑ → ↓ (Shift: 10) | Nudge the selection by 1 screen pixel |
 | + / − | N of the selected part |

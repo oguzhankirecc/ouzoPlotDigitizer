@@ -200,7 +200,7 @@
       "snap": "G",
       "snapText": "Snap on/off",
       "undo": "Ctrl+Z / Ctrl+Y",
-      "undoText": "Undo / redo",
+      "undoText": "Undo (point by point) / redo",
       "delete": "Delete",
       "deleteText": "Delete the selection",
       "arrows": "← ↑ → ↓ (Shift: 10)",
@@ -225,5 +225,79 @@
     "ready": "A new version is ready. Your work is saved; reload to update.",
     "reload": "Reload",
     "later": "Later"
+  },
+  "tour": {
+    "start": "Start the tutorial",
+    "next": "Next",
+    "back": "Back",
+    "finish": "Finish",
+    "close": "Close tutorial",
+    "progress": "{{n}} / {{total}}",
+    "steps": {
+      "welcome": {
+        "title": "Welcome",
+        "text": "This short tour walks through every tool and shortcut. An image is open so you can try each tool on the canvas as you go. Press Next to continue."
+      },
+      "open": {
+        "title": "Open an image",
+        "text": "Pick the chart image here, drag and drop it onto the window, or paste it with Ctrl+V."
+      },
+      "calibrate": {
+        "title": "Calibration (C)",
+        "text": "Click two x and two y points with known values on the axes and type their values in the card on the right. Drag a point, or click it and nudge it with the arrow keys; the loupe in the corner shows exactly where it is."
+      },
+      "select": {
+        "title": "Select and edit (V)",
+        "text": "Click a point or curve to select it and drag to move it. Arrow keys move it 1 pixel (10 with Shift); Delete removes it. Clicking a calibration marker edits it. Drag on empty space to box-select points."
+      },
+      "point": {
+        "title": "Point (P)",
+        "text": "Each click adds a data point. Clicking an existing point selects it instead of adding a new one, so you can drag it or nudge it with the arrow keys."
+      },
+      "line": {
+        "title": "Line (L)",
+        "text": "Two clicks, or press-drag-release, draw a line segment. Export takes N evenly spaced points along it."
+      },
+      "spline": {
+        "title": "Curve (S)",
+        "text": "Click along the curve to place control points; finish with Enter, a double-click or another click on the last point."
+      },
+      "freehand": {
+        "title": "Freehand (F)",
+        "text": "Hold the button and trace the curve; the stroke is smoothed into a curve. Smoothing is set in the card on the right."
+      },
+      "eyedropper": {
+        "title": "Eyedropper (I)",
+        "text": "Click a line in the chart to make its colour the active series' line colour. Matching pixels are highlighted; set the tolerance in the card."
+      },
+      "auto": {
+        "title": "Auto (A)",
+        "text": "Click the line's colour, optionally drag a search area, then press Extract in the card. The result can always be edited by hand."
+      },
+      "snap": {
+        "title": "Snap (G)",
+        "text": "When on, a point you place or move lands on the centre of the nearby line."
+      },
+      "series": {
+        "title": "Series",
+        "text": "Each curve is a series: rename it, change its colour, hide it or lock it. What you draw goes into the active series."
+      },
+      "undo": {
+        "title": "Undo / redo",
+        "text": "Ctrl+Z undoes point by point: the last click of a shape being drawn, or the last control point of a finished curve. Ctrl+Y or Ctrl+Shift+Z redoes."
+      },
+      "view": {
+        "title": "View",
+        "text": "Scroll to zoom around the cursor; drag with Space held or with the middle button to pan. Fit and 100% are here."
+      },
+      "file": {
+        "title": "Save and export",
+        "text": "Export copies the data to the clipboard or downloads a CSV. Save writes the project, image included, to a file. Your work is also kept in the browser automatically."
+      },
+      "done": {
+        "title": "That's it",
+        "text": "Press ? or Help for the shortcut list. You can restart the tour from there any time."
+      }
+    }
   }
 }
