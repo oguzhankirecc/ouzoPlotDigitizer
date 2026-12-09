@@ -18,6 +18,8 @@ export interface Scene {
   dpr: number;
   viewport: Viewport;
   image: DecodedImage | null;
+  /** Image-sized layer (matching-colour highlight) drawn right over the image. */
+  overlay?: CanvasImageSource | null;
   /** Calibration markers; drawn only while the calibrate tool is active. */
   calibration?: { draft: CalDraft; selected: CalSlot | null } | null;
   project?: Project;
@@ -40,6 +42,7 @@ export function drawScene(ctx: CanvasRenderingContext2D, scene: Scene): void {
   ctx.imageSmoothingEnabled = v.scale < SHARP_PIXELS_FROM;
   ctx.setTransform(dpr * v.scale, 0, 0, dpr * v.scale, dpr * v.offsetX, dpr * v.offsetY);
   ctx.drawImage(image.source, 0, 0);
+  if (scene.overlay) ctx.drawImage(scene.overlay, 0, 0);
 
   if (v.scale >= PIXEL_GRID_FROM) drawPixelGrid(ctx, scene, image);
   if (scene.project) {
