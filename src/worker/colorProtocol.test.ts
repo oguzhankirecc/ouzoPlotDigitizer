@@ -18,6 +18,7 @@ test('görsel sonrası maske eşleşenleri sayar', () => {
   const h = createColorHandler();
   h({ type: 'image', image: img() });
   const r = h({ type: 'mask', id: 7, color: [255, 0, 0], tolerance: 10 })!;
+  if (r.type !== 'mask') throw new Error('mask expected');
   expect(r.id).toBe(7);
   expect(r.count).toBe(2);
   expect(r.mask![0]).toBe(1);

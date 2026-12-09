@@ -10,5 +10,5 @@ const handle = createColorHandler();
 
 scope.onmessage = e => {
   const res = handle(e.data);
-  if (res) scope.postMessage(res, res.mask ? [res.mask.buffer] : []);
+  if (res) scope.postMessage(res, res.type === 'mask' && res.mask ? [res.mask.buffer] : []);
 };

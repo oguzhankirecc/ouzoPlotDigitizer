@@ -75,3 +75,34 @@ test('dispose: worker sonlanır, bekleyenler null', async () => {
   expect(await p1).toBeNull();
   expect(await p2).toBeNull();
 });
+
+const opts = { color: [0, 0, 0] as [number, number, number], tolerance: 5, area: null, mode: 'markers' as const, n: 20 };
+
+test('yerel motor çıkarma sonucunu döndürür; görsel yoksa null', async () => {
+  const e = createLocalColorEngine();
+  expect(await e.extract(opts)).toBeNull();
+  e.setImage(img());
+  expect(await e.extract(opts)).toEqual({ kind: 'points', parts: [] });
+});
+
+const extracts = (w: ReturnType<typeof fakeWorker>) => w.sent.filter((m): m is { type: 'extract'; id: number; options: { n: number } } => (m as { type: string }).type === 'extract');
+
+test('çıkarma: tek uçuş, bekleyen en yeni; maske kuyruğunu iptal etmez', async () => {
+  const w = fakeWorker();
+  const e = createWorkerColorEngine(() => w);
+  const m = e.mask([0, 0, 0], 1);
+  const x1 = e.extract({ ...opts, n: 1 });
+  const x2 = e.extract({ ...opts, n: 2 });
+  const x3 = e.extract({ ...opts, n: 3 });
+  expect(masks(w)).toHaveLength(1);
+  expect(extracts(w)).toHaveLength(1);
+  const result = { kind: 'points' as const, parts: [[{ x: 1, y: 2 }]] };
+  w.reply({ type: 'extract', id: extracts(w)[0].id, result });
+  expect(await x1).toEqual(result);
+  expect(await x2).toBeNull();
+  expect(extracts(w)[1].options.n).toBe(3);
+  w.reply({ type: 'extract', id: extracts(w)[1].id, result: null });
+  expect(await x3).toBeNull();
+  w.reply({ type: 'mask', id: masks(w)[0].id, mask: new Uint8Array([1]), count: 1 });
+  expect((await m)?.count).toBe(1);
+});

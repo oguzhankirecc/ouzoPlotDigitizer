@@ -112,6 +112,7 @@ test('yavaş gelen eski maske yeni sonucu ezmez', async () => {
   const engine: ColorEngine = {
     setImage() {},
     mask: color => new Promise(resolve => { pending.push({ color, resolve }); }),
+    extract: async () => null,
     dispose() {},
   };
   const t = await setup('eyedropper', { snap: false, colorEngine: engine });
