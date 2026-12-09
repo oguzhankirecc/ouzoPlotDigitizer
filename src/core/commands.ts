@@ -251,6 +251,18 @@ export function appendPoint(p: Project, seriesId: string, partId: string, pt: Ve
   });
 }
 
+/** Replaces all controls of a spline (at least two, all finite); N and joints stay. */
+export function replaceControls(p: Project, seriesId: string, partId: string, controls: Vec2[]): Project {
+  return updateSeries(p, seriesId, s => {
+    const part = findPart(s, partId);
+    if (part.type !== 'spline') throw new RangeError(`part ${partId} is not a spline`);
+    if (controls.length < 2 || controls.some(c => !Number.isFinite(c.x) || !Number.isFinite(c.y))) {
+      throw new RangeError('a spline needs at least two finite controls');
+    }
+    return replacePart(s, { ...part, controls: controls.map(c => ({ ...c })) });
+  });
+}
+
 /** Inserts a control into a spline after control `afterIndex`; a duplicate or non-finite point changes nothing. */
 export function insertControl(p: Project, seriesId: string, partId: string, afterIndex: number, pt: Vec2): Project {
   return updateSeries(p, seriesId, s => {

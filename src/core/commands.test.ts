@@ -1,6 +1,6 @@
 import {
   addPart, addSeries, appendPoint, deletePart, deleteSeries, deleteVertices, setSeriesLocked, setSeriesProps, joinEnds, movePoints, reversePart, sameCalibration, setCalibration,
-  insertControl, setDetached, setJointKind, setN, setOrder, setPointPosition, splitJoint,
+  insertControl, replaceControls, setDetached, setJointKind, setN, setOrder, setPointPosition, splitJoint,
 } from './commands';
 import { CalibrationError } from './calibration';
 import { JointError } from './joints';
@@ -231,5 +231,25 @@ describe('insertControl', () => {
     expect(insertControl(setSeriesLocked(base, 'A', true), 'A', 'S', 0, pt).series[0].parts).toHaveLength(2);
     const locked = setSeriesLocked(base, 'A', true);
     expect(insertControl(locked, 'A', 'S', 0, pt)).toBe(locked);
+  });
+});
+
+describe('replaceControls', () => {
+  const five = [0, 1, 2, 3, 4].map(i => ({ x: i * 5, y: i }));
+  test('kontrolleri değiştirir; n ve eklemler kalır', () => {
+    const p = replaceControls(base, 'A', 'S', five);
+    const s = findPart(A(p), 'S') as SplinePart;
+    expect(s.controls).toEqual(five);
+    expect(s.n).toBe((findPart(A(base), 'S') as SplinePart).n);
+    expect(A(p).joints).toEqual(A(base).joints);
+  });
+  test('geçersiz girdi RangeError', () => {
+    expect(() => replaceControls(base, 'A', 'S', five.slice(0, 1))).toThrow(RangeError);
+    expect(() => replaceControls(base, 'A', 'L', five)).toThrow(RangeError);
+    expect(() => replaceControls(base, 'A', 'S', [...five, { x: NaN, y: 0 }])).toThrow(RangeError);
+  });
+  test('kilitli seri → aynı referans', () => {
+    const locked = setSeriesLocked(base, 'A', true);
+    expect(replaceControls(locked, 'A', 'S', five)).toBe(locked);
   });
 });
