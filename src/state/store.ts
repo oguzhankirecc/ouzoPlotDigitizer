@@ -8,10 +8,14 @@ import {
 } from '../core/calibrationDraft';
 import {
   addPart, addSeries as addSeriesCmd, appendPoint, deletePart, deleteSeries as deleteSeriesCmd, deleteVertices,
-  insertControl, joinEnds, movePoints, replaceControls, reversePart, setDetached, setJointKind, setOrder, setPointPosition, splitJoint, sameCalibration, setCalibration, setN, setSeriesLocked as setSeriesLockedCmd,
+  insertControl, joinEnds, movePoints, replaceControls, reversePart, setDetached, setSeriesDetect, setJointKind, setOrder, setPointPosition, splitJoint, sameCalibration, setCalibration, setN, setSeriesLocked as setSeriesLockedCmd,
   setSeriesProps as setSeriesPropsCmd,
 } from '../core/commands';
 import { createTransform } from '../core/calibration';
+import {
+  backgroundColor, DEFAULT_TOLERANCE, parseHex, pixelAt, snapToLine, toHex, type Rgb, type RgbaImage,
+} from '../core/color';
+import { createLocalColorEngine, type ColorEngine } from '../worker/colorEngine';
 import { controlCountFor, DEFAULT_SMOOTHING, fitControls, strokeLength } from '../core/freehand';
 import { nearestOnSpline } from '../core/curveQuery';
 import { findJoinTarget } from '../core/joinTarget';
@@ -26,7 +30,7 @@ import {
 } from './selection';
 
 export type { PartKey, Selection } from './selection';
-export type Tool = 'select' | 'calibrate' | 'point' | 'line' | 'spline' | 'freehand';
+export type Tool = 'select' | 'calibrate' | 'point' | 'line' | 'spline' | 'freehand' | 'eyedropper';
 export type Drawing =
   | { tool: 'point'; partId: string }
   | { tool: 'line' | 'spline' | 'freehand'; points: Vec2[] }
@@ -59,6 +63,24 @@ export interface AppState {
   activeSeriesId: string | null;
   selection: Selection;
   drawing: Drawing;
+  /** The image's pixels for colour tools; null when they could not be read. */
+  pixels: RgbaImage | null;
+  /** Most common colour of the image, for snapping without a picked colour. */
+  background: Rgb | null;
+  snapEnabled: boolean;
+  toggleSnap(): void;
+  /**
+   * Where a dropped point lands: on the centre line of the nearest matching line within `radius`
+   * image px, in the colour of series `seriesId` (or, without one, the colour standing out most from
+   * the background). Unchanged when snapping is off, there are no pixels or nothing matches.
+   */
+  snapAt(p: Vec2, radius: number, seriesId: string | null): Vec2;
+  /** Eyedropper: the pixel colour at `p` becomes the active series' line colour. */
+  pickColor(p: Vec2): void;
+  /** Tolerance (0–100) of the active series' line colour; a slider drag is one undo step. */
+  setTolerance(t: number): void;
+  /** Pixels matching the active series' line colour, or null when there is none. */
+  requestMask(): Promise<{ mask: Uint8Array; count: number; width: number; height: number } | null>;
   /** Freehand smoothing 0–100: higher means fewer control points. */
   smoothing: number;
   /** Export settings; not part of the undo history. */
@@ -155,10 +177,22 @@ export interface StoreDeps {
   decode: (dataUrl: string) => Promise<DecodedImage>;
   /** Name for the n-th automatically created series (1-based). */
   seriesName?: (n: number) => string;
+  /** Reads the decoded image's pixels; may throw or return null (colour tools are then off). */
+  readPixels?: (d: DecodedImage) => RgbaImage | null;
+  colorEngine?: ColorEngine;
 }
 
 export function createAppStore(deps: StoreDeps): StoreApi<AppState> {
   const seriesName = deps.seriesName ?? (n => `Seri ${n}`);
+  const engine = deps.colorEngine ?? createLocalColorEngine();
+  /** Pixels and background of a freshly decoded image; also hands them to the colour engine. */
+  const pixelState = (d: DecodedImage): { pixels: RgbaImage | null; background: Rgb | null } => {
+    let pixels: RgbaImage | null = null;
+    try { pixels = deps.readPixels?.(d) ?? null; } catch { pixels = null; }
+    if (!pixels) return { pixels: null, background: null };
+    engine.setImage(pixels);
+    return { pixels, background: backgroundColor(pixels) };
+  };
   return createStore<AppState>()((set, get) => {
     /** Undo base and moved vertices of a drag in progress. */
     let move: { base: History; refs: PointRef[] } | null = null;
@@ -167,6 +201,8 @@ export function createAppStore(deps: StoreDeps): StoreApi<AppState> {
     /** The series and project the last colour edit produced, so a picker drag stays one undo step. */
     let lastColor: { id: string; present: Project } | null = null;
     /** The last freehand stroke, its part, and the project it produced, so the smoothing slider can refit it. */
+    /** The series and project the last tolerance edit produced, so a slider drag stays one undo step. */
+    let lastTolerance: { id: string; present: Project } | null = null;
     let lastStroke: { points: Vec2[]; key: PartKey; present: Project } | null = null;
 
     const commit = (fn: (p: Project) => Project) => {
@@ -221,6 +257,55 @@ export function createAppStore(deps: StoreDeps): StoreApi<AppState> {
       drawing: null,
       exportSettings: DEFAULT_EXPORT,
       smoothing: DEFAULT_SMOOTHING,
+      pixels: null,
+      background: null,
+      snapEnabled: false,
+
+      toggleSnap() { set({ snapEnabled: !get().snapEnabled }); },
+      snapAt(pt, radius, seriesId) {
+        const { snapEnabled, pixels, background } = get();
+        if (!snapEnabled || !pixels || !background) return pt;
+        const detect = seriesId ? get().history.present.series.find(q => q.id === seriesId)?.detect : undefined;
+        const target = detect ? parseHex(detect.color) : null;
+        const q = snapToLine(pixels, pt, { target, tolerance: detect?.tolerance ?? DEFAULT_TOLERANCE, radius, background });
+        return q ?? pt;
+      },
+      pickColor(pt) {
+        const pixels = get().pixels;
+        if (!pixels) { set({ error: 'error.noPixels' }); return; }
+        const c = pixelAt(pixels, pt.x, pt.y);
+        if (!c) return;
+        const t = drawTarget();
+        if (!t) return;
+        const detect = { color: toHex(c), tolerance: t.s.detect?.tolerance ?? DEFAULT_TOLERANCE };
+        commit(p => setSeriesDetect(t.prep(p), t.s.id, detect));
+        lastTolerance = null;
+        set({ activeSeriesId: t.s.id });
+      },
+      setTolerance(level) {
+        if (!Number.isFinite(level)) return;
+        const id = get().activeSeriesId;
+        const s = get().history.present.series.find(q => q.id === id);
+        if (!id || !s?.detect) return;
+        const detect = { ...s.detect, tolerance: Math.min(100, Math.max(0, Math.round(level))) };
+        const history = get().history;
+        if (lastTolerance?.id === id && lastTolerance.present === history.present) {
+          const present = setSeriesDetect(history.present, id, detect);
+          set({ history: { ...history, present, future: [] } });
+          lastTolerance = { id, present };
+          return;
+        }
+        commit(p => setSeriesDetect(p, id, detect));
+        lastTolerance = get().history === history ? null : { id, present: get().history.present };
+      },
+      async requestMask() {
+        const { pixels, activeSeriesId } = get();
+        const detect = get().history.present.series.find(q => q.id === activeSeriesId)?.detect;
+        const color = detect && parseHex(detect.color);
+        if (!pixels || !detect || !color) return null;
+        const r = await engine.mask(color, detect.tolerance);
+        return r && { ...r, width: pixels.width, height: pixels.height };
+      },
 
       setExportSettings(patch) {
         const cur = get().exportSettings;
@@ -241,6 +326,7 @@ export function createAppStore(deps: StoreDeps): StoreApi<AppState> {
         }
         const { width, height } = get().viewSize;
         set({
+          ...pixelState(decoded),
           history: createHistory(project),
           exportSettings: project.export,
           decoded,
@@ -265,6 +351,7 @@ export function createAppStore(deps: StoreDeps): StoreApi<AppState> {
         }
         const { width, height } = get().viewSize;
         set({
+          ...pixelState(decoded),
           history: createHistory({ ...createProject(), image }),
           decoded,
           viewport: fitToView(decoded.width, decoded.height, width, height),
