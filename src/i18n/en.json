@@ -64,7 +64,8 @@
     "clipboardFailed": "Could not copy to the clipboard.",
     "noPixels": "The image pixels could not be read; colour tools are unavailable.",
     "noColor": "Click the line's colour in the image first.",
-    "autosaveFailed": "Autosave failed; use Save to keep the project in a file."
+    "autosaveFailed": "Autosave failed; use Save to keep the project in a file.",
+    "exampleFailed": "The example project could not be loaded."
   },
   "cal": {
     "title": "Calibration",
@@ -177,5 +178,46 @@
   },
   "canvas": {
     "label": "Chart canvas · Tool: {{tool}}"
+  },
+  "help": {
+    "open": "Help",
+    "title": "Help",
+    "steps": "Data in four steps",
+    "step1": "Open the image: drag and drop, Ctrl+V or Open image.",
+    "step2": "Calibrate (C): click two x and two y points on the axes and type their values.",
+    "step3": "Draw (Point, Line, Curve, Freehand) or use Auto (A): click the line's colour, then Extract.",
+    "step4": "Export: copy to the clipboard or download CSV; keep the project with Save.",
+    "shortcuts": "Shortcuts",
+    "keys": "Key",
+    "action": "Action",
+    "guide": "User guide",
+    "version": "Version {{version}}",
+    "close": "Close",
+    "offline": "Works without internet; your work is kept in the browser automatically.",
+    "k": {
+      "tools": "V C P L S F I A",
+      "toolsText": "Tools: Select, Calibrate, Point, Line, Curve, Freehand, Eyedropper, Auto",
+      "snap": "G",
+      "snapText": "Snap on/off",
+      "undo": "Ctrl+Z / Ctrl+Y",
+      "undoText": "Undo / redo",
+      "delete": "Delete",
+      "deleteText": "Delete the selection",
+      "arrows": "← ↑ → ↓ (Shift: 10)",
+      "arrowsText": "Nudge the selection by 1 screen pixel",
+      "n": "+ / −",
+      "nText": "N of the selected part",
+      "enter": "Enter / Esc",
+      "enterText": "Finish / cancel drawing",
+      "pan": "Space + drag, middle button",
+      "panText": "Pan",
+      "wheel": "Wheel",
+      "wheelText": "Zoom",
+      "help": "?",
+      "helpText": "This window"
+    }
+  },
+  "example": {
+    "open": "Open the example project"
   }
 }

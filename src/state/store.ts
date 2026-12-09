@@ -57,6 +57,9 @@ export interface AppState {
   cursor: Vec2 | null;
   /** i18n key of the message to show, if any. */
   error: string | null;
+  /** The help dialog is open. */
+  helpOpen: boolean;
+  setHelpOpen(open: boolean): void;
   tool: Tool;
   /** The calibration being edited; non-null exactly while the calibrate tool is active. */
   calDraft: CalDraft | null;
@@ -281,6 +284,8 @@ export function createAppStore(deps: StoreDeps): StoreApi<AppState> {
       background: null,
       snapEnabled: false,
       maskCount: null,
+      helpOpen: false,
+      setHelpOpen(open) { set({ helpOpen: open }); },
       extractResult: null,
 
       toggleSnap() { set({ snapEnabled: !get().snapEnabled }); },

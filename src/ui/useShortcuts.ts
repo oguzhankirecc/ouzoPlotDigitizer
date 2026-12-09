@@ -61,6 +61,7 @@ export function useShortcuts(): void {
         e.preventDefault();
         return;
       }
+      if (e.key === '?') { s.setHelpOpen(true); e.preventDefault(); return; }
       if (!s.decoded || e.shiftKey) return;
       if (k === 'g') { s.toggleSnap(); return; }
       const tool = TOOL_KEYS[k];

@@ -64,7 +64,8 @@
     "clipboardFailed": "Panoya kopyalanamadı.",
     "noPixels": "Görselin pikselleri okunamadı; renk araçları kullanılamaz.",
     "noColor": "Önce görselde çizginin rengine tıkla.",
-    "autosaveFailed": "Otomatik kayıt yapılamadı; projeyi Kaydet ile dosyaya al."
+    "autosaveFailed": "Otomatik kayıt yapılamadı; projeyi Kaydet ile dosyaya al.",
+    "exampleFailed": "Örnek proje yüklenemedi."
   },
   "cal": {
     "title": "Kalibrasyon",
@@ -177,5 +178,46 @@
   },
   "canvas": {
     "label": "Grafik tuvali · Araç: {{tool}}"
+  },
+  "help": {
+    "open": "Yardım",
+    "title": "Yardım",
+    "steps": "Dört adımda veri",
+    "step1": "Görseli aç: sürükle-bırak, Ctrl+V veya Görsel aç.",
+    "step2": "Kalibre et (C): eksenlerde iki x ve iki y noktasına tıkla, değerlerini yaz.",
+    "step3": "Çiz (Nokta, Doğru, Eğri, Serbest) ya da Otomatik (A) ile çizginin rengine tıklayıp Çıkar.",
+    "step4": "Dışa aktar: panoya kopyala veya CSV indir; projeyi Kaydet ile sakla.",
+    "shortcuts": "Kısayollar",
+    "keys": "Tuş",
+    "action": "İşlem",
+    "guide": "Kullanım kılavuzu",
+    "version": "Sürüm {{version}}",
+    "close": "Kapat",
+    "offline": "İnternet olmadan da çalışır; çalışman tarayıcıda otomatik saklanır.",
+    "k": {
+      "tools": "V C P L S F I A",
+      "toolsText": "Araçlar: Seç, Kalibrasyon, Nokta, Doğru, Eğri, Serbest, Damlalık, Otomatik",
+      "snap": "G",
+      "snapText": "Snap aç/kapa",
+      "undo": "Ctrl+Z / Ctrl+Y",
+      "undoText": "Geri al / yinele",
+      "delete": "Delete",
+      "deleteText": "Seçileni sil",
+      "arrows": "← ↑ → ↓ (Shift: 10)",
+      "arrowsText": "Seçileni 1 ekran pikseli kaydır",
+      "n": "+ / −",
+      "nText": "Seçili parçanın N'i",
+      "enter": "Enter / Esc",
+      "enterText": "Çizimi bitir / iptal",
+      "pan": "Space + sürükle, orta tuş",
+      "panText": "Kaydır",
+      "wheel": "Tekerlek",
+      "wheelText": "Yakınlaştır",
+      "help": "?",
+      "helpText": "Bu pencere"
+    }
+  },
+  "example": {
+    "open": "Örnek projeyi aç"
   }
 }

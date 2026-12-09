@@ -95,3 +95,10 @@ button.link { border: none; background: none; padding: 0 0 0 8px; color: #1971c2
 .crash h1 { font-size: 20px; }
 :focus-visible { outline: 2px solid #1971c2; outline-offset: 2px; }
 canvas:focus-visible { outline-offset: -3px; }
+.modal.help { width: 560px; max-height: calc(100vh - 40px); overflow-y: auto; font-size: 13px; }
+.modal h3 { font-size: 13px; margin: 12px 0 4px; }
+.modal ol { margin: 0; padding-left: 20px; }
+.keys { width: 100%; border-collapse: collapse; }
+.keys th, .keys td { text-align: left; padding: 3px 6px; border-bottom: 1px solid var(--line); vertical-align: top; }
+.keys kbd { font: 12px ui-monospace, Menlo, monospace; white-space: nowrap; }
+.modal a { color: #1971c2; }
