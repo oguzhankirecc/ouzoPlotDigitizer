@@ -210,9 +210,14 @@ test('çizim araç düğmeleri', async () => {
   const { store } = renderApp(<AppShell />, 'tr');
   fireEvent.paste(document.body, { clipboardData: fakeDataTransfer({ files: [png()] }) });
   await waitFor(() => expect(store.getState().decoded).not.toBeNull());
-  for (const [name, tool] of [['Nokta (P)', 'point'], ['Doğru (L)', 'line'], ['Eğri (S)', 'spline']] as const) {
+  for (const [name, tool] of [['Nokta (P)', 'point'], ['Doğru (L)', 'line'], ['Eğri (S)', 'spline'], ['Serbest (F)', 'freehand']] as const) {
     fireEvent.click(screen.getByRole('button', { name }));
     expect(store.getState().tool).toBe(tool);
     expect(screen.getByRole('button', { name })).toHaveAttribute('aria-pressed', 'true');
   }
+});
+
+test('İngilizce serbest çizim düğmesi', async () => {
+  renderApp(<AppShell />, 'en');
+  expect(screen.getByRole('button', { name: 'Freehand (F)' })).toBeInTheDocument();
 });

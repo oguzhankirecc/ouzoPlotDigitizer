@@ -14,7 +14,7 @@ export function Toolbar(props: { onOpen: () => void }) {
       <button type="button" disabled={!hasImage} aria-pressed={tool === 'select'} onClick={() => setTool('select')}>{t('toolbar.select')}</button>
       <button type="button" disabled={!hasImage} aria-pressed={tool === 'calibrate'} onClick={() => setTool('calibrate')}>{t('toolbar.calibrate')}</button>
       <span className="toolbar-sep" />
-      {(['point', 'line', 'spline'] as const).map(x => (
+      {(['point', 'line', 'spline', 'freehand'] as const).map(x => (
         <button key={x} type="button" disabled={!hasImage} aria-pressed={tool === x} onClick={() => setTool(x)}>{t(`toolbar.${x}`)}</button>
       ))}
       <span className="toolbar-sep" />

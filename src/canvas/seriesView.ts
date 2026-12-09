@@ -76,6 +76,7 @@ export function drawDrawing(
   ctx.strokeStyle = color;
   ctx.lineWidth = 2;
   ctx.setLineDash([]);
+  if (d.tool === 'freehand') { strokePolyline(ctx, pts); return; }
   if (d.tool === 'line') strokePolyline(ctx, all.slice(0, 2));
   else strokePolyline(ctx, all.length >= 2 ? splineToPolyline(all) : all);
   for (const q of pts) handle(ctx, q, color, false);

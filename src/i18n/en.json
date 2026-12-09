@@ -15,7 +15,8 @@
     "calibrate": "Calibrate (C)",
     "point": "Point (P)",
     "line": "Line (L)",
-    "spline": "Curve (S)"
+    "spline": "Curve (S)",
+    "freehand": "Freehand (F)"
   },
   "panel": {
     "series": "Series",

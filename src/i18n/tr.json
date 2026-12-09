@@ -15,7 +15,8 @@
     "calibrate": "Kalibrasyon (C)",
     "point": "Nokta (P)",
     "line": "Doğru (L)",
-    "spline": "Eğri (S)"
+    "spline": "Eğri (S)",
+    "freehand": "Serbest (F)"
   },
   "panel": {
     "series": "Seriler",

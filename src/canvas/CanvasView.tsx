@@ -12,6 +12,9 @@ import { imageToScreen, screenToImage, wheelFactor } from './viewport';
 
 const MIDDLE = 1;
 const DRAG_THRESHOLD = 3;
+/** Freehand: a point is kept when it is this many screen px from the last one; a stroke shorter than STROKE_MIN_LENGTH makes nothing. */
+const STROKE_STEP = 2;
+const STROKE_MIN_LENGTH = 5;
 
 export function CanvasView() {
   const store = useAppStore();
@@ -157,6 +160,12 @@ export function CanvasView() {
     const img = screenToImage(s.viewport, screen);
     const tol = DRAG_THRESHOLD / s.viewport.scale;
     if (s.tool === 'point' || s.tool === 'spline') { s.drawClick(img, tol); return; }
+    if (s.tool === 'freehand') {
+      s.beginStroke(img);
+      gesture.current = { type: 'freehand' };
+      e.currentTarget.setPointerCapture?.(e.pointerId);
+      return;
+    }
     if (s.tool === 'line') {
       const first = !s.drawing;
       s.drawClick(img, tol);
@@ -179,6 +188,7 @@ export function CanvasView() {
     const s = store.getState();
     const g = gesture.current;
     if (!g) return;
+    if (g.type === 'freehand') { s.extendStroke(screenToImage(s.viewport, p), STROKE_STEP / s.viewport.scale); return; }
     if (g.type === 'box') { setBox({ a: g.start, b: p }); return; }
     if (g.type !== 'move') return;
     if (!g.moved) {
@@ -198,6 +208,13 @@ export function CanvasView() {
     setBox(null);
     setDragging(false);
     if (!g) return;
+    if (g.type === 'freehand') {
+      if (cancelled || !p) { s.cancelDrawing(); return; }
+      const scale = s.viewport.scale;
+      s.extendStroke(screenToImage(s.viewport, p), STROKE_STEP / scale);
+      s.endStroke(STROKE_MIN_LENGTH / scale);
+      return;
+    }
     if (g.type === 'move') {
       if (!g.moved) return;
       if (cancelled) { s.cancelMove(); return; }
@@ -261,6 +278,7 @@ export function CanvasView() {
 }
 
 type Gesture =
+  | { type: 'freehand' }
   | { type: 'line'; start: Vec2 }
   | { type: 'box'; start: Vec2; add: boolean }
   | { type: 'move'; start: Vec2; startImg: Vec2; anchor: Vec2 | null; moved: boolean };

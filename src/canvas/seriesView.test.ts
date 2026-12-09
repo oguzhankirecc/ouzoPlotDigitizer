@@ -95,3 +95,17 @@ describe('drawJoints', () => {
     expect(ctx.props.globalAlpha).toBe(1);   // çizimden sonra eski değere döner
   });
 });
+
+describe('serbest iz önizlemesi', () => {
+  test('iki noktadan fazlada tek polyline, tutamaç yok', () => {
+    const ctx = createFakeContext();
+    drawDrawing(ctx, { tool: 'freehand', points: [{ x: 0, y: 0 }, { x: 5, y: 5 }, { x: 9, y: 4 }] }, null, '#000', v, 1);
+    expect(ctx.calls.filter(c => c[0] === 'lineTo')).toHaveLength(2);
+    expect(ctx.calls.filter(c => c[0] === 'strokeRect')).toHaveLength(0);
+  });
+  test('tek nokta hiçbir şey çizmez', () => {
+    const ctx = createFakeContext();
+    drawDrawing(ctx, { tool: 'freehand', points: [{ x: 0, y: 0 }] }, null, '#000', v, 1);
+    expect(ctx.calls.filter(c => c[0] === 'lineTo' || c[0] === 'stroke')).toHaveLength(0);
+  });
+});

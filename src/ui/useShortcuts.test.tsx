@@ -191,3 +191,19 @@ describe('çizim ve seçim kısayolları', () => {
     input.remove();
   });
 });
+
+test('F serbest çizim aracını açar; metin alanındayken açmaz; Esc çizimi iptal eder', async () => {
+  const { store } = await setup();
+  key('f');
+  expect(store.getState().tool).toBe('freehand');
+  act(() => { store.getState().beginStroke({ x: 10, y: 10 }); });
+  expect(store.getState().drawing).not.toBeNull();
+  key('Escape');
+  expect(store.getState().drawing).toBeNull();
+  act(() => store.getState().setTool('select'));
+  const input = document.createElement('input');
+  document.body.appendChild(input);
+  key('f', {}, input);
+  expect(store.getState().tool).toBe('select');
+  input.remove();
+});

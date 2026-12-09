@@ -215,3 +215,62 @@ describe('eklem ve kontrol ekleme', () => {
     expect(t.store.getState().history).toBe(h);
   });
 });
+
+describe('serbest çizim', () => {
+  const wave = (t: Awaited<ReturnType<typeof setup>>, dy = 0) => {
+    t.down({ x: 100, y: 400 + dy });
+    for (let i = 1; i <= 20; i++) t.move({ x: 100 + i * 30, y: 400 + dy + Math.sin(i / 3) * 100 });
+    t.up({ x: 700, y: 400 + dy });
+  };
+
+  test('basılı sürükleyip bırakmak eğri parçası oluşturur', async () => {
+    const t = await setup('freehand');
+    wave(t);
+    expect(t.parts()).toHaveLength(1);
+    expect(t.parts()[0]).toMatchObject({ type: 'spline', n: 20 });
+    expect(t.store.getState().drawing).toBeNull();
+  });
+
+  test('çizim sürerken iz önizlenir', async () => {
+    const t = await setup('freehand');
+    t.down({ x: 100, y: 400 });
+    t.move({ x: 200, y: 450 });
+    t.move({ x: 300, y: 400 });
+    const d = t.store.getState().drawing;
+    expect(d?.tool).toBe('freehand');
+    expect((d as { points: unknown[] }).points.length).toBeGreaterThan(1);
+    t.up({ x: 300, y: 400 });
+  });
+
+  test('yalnız tık parça oluşturmaz', async () => {
+    const t = await setup('freehand');
+    t.click({ x: 100, y: 400 });
+    expect(t.parts()).toHaveLength(0);
+    expect(t.store.getState().drawing).toBeNull();
+  });
+
+  test('pointercancel çizimi iptal eder', async () => {
+    const t = await setup('freehand');
+    t.down({ x: 100, y: 400 });
+    t.move({ x: 300, y: 500 });
+    fireEvent.pointerCancel(t.canvas, { pointerId: 1 });
+    expect(t.parts()).toHaveLength(0);
+    expect(t.store.getState().drawing).toBeNull();
+  });
+
+  test('ikinci çizim ikinci parçayı ekler ve onu seçer', async () => {
+    const t = await setup('freehand');
+    wave(t);
+    wave(t, 200);
+    expect(t.parts()).toHaveLength(2);
+    expect(t.store.getState().selection.parts[0].partId).toBe(t.parts()[1].id);
+  });
+
+  test('Space basılıyken sol tuş çizmez', async () => {
+    const t = await setup('freehand');
+    fireEvent.keyDown(window, { code: 'Space' });
+    wave(t);
+    fireEvent.keyUp(window, { code: 'Space' });
+    expect(t.parts()).toHaveLength(0);
+  });
+});
