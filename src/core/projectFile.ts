@@ -1,3 +1,4 @@
+import { parseHex } from './color';
 import { MAX_DIGITS } from './export';
 import type { Calibration, Project, Series } from './types';
 
@@ -57,6 +58,11 @@ function checkSeries(s: unknown, i: number) {
   if (!isObj(s) || typeof s.id !== 'string' || typeof s.name !== 'string' || typeof s.color !== 'string'
     || typeof s.visible !== 'boolean' || typeof s.locked !== 'boolean' || (s.order !== 'x' && s.order !== 'path')
     || !Array.isArray(s.parts) || !Array.isArray(s.joints)) fail(where);
+  if (s.detect !== undefined) {
+    const d = s.detect;
+    if (!isObj(d) || typeof d.color !== 'string' || !parseHex(d.color)
+      || !Number.isInteger(d.tolerance) || (d.tolerance as number) < 0 || (d.tolerance as number) > 100) fail(`${where}.detect`);
+  }
   s.parts.forEach((p, j) => checkPart(p, `${where}.parts[${j}]`));
   const types = new Map<string, unknown>();
   for (const p of s.parts as Obj[]) {

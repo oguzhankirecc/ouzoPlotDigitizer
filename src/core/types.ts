@@ -19,7 +19,10 @@ export type SortOrder = 'x' | 'path';
 export interface Series {
   id: string; name: string; color: string; visible: boolean; locked: boolean;
   order: SortOrder; parts: Part[]; joints: Joint[];
+  /** Line colour picked with the eyedropper and its match tolerance (0–100). */
+  detect?: SeriesDetect;
 }
+export interface SeriesDetect { color: string; tolerance: number }
 
 export interface ExportSettings { decimal: '.' | ','; digits: number; layout: 'wide' | 'long' }
 export interface ProjectImage { name: string; dataUrl: string }

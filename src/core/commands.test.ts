@@ -1,6 +1,6 @@
 import {
   addPart, addSeries, appendPoint, deletePart, deleteSeries, deleteVertices, setSeriesLocked, setSeriesProps, joinEnds, movePoints, reversePart, sameCalibration, setCalibration,
-  insertControl, replaceControls, setDetached, setJointKind, setN, setOrder, setPointPosition, splitJoint,
+  insertControl, replaceControls, setDetached, setSeriesDetect, setJointKind, setN, setOrder, setPointPosition, splitJoint,
 } from './commands';
 import { CalibrationError } from './calibration';
 import { JointError } from './joints';
@@ -251,5 +251,23 @@ describe('replaceControls', () => {
   test('kilitli seri → aynı referans', () => {
     const locked = setSeriesLocked(base, 'A', true);
     expect(replaceControls(locked, 'A', 'S', five)).toBe(locked);
+  });
+});
+
+describe('setSeriesDetect', () => {
+  const d = { color: '#d6336c', tolerance: 30 };
+  test('yazar; aynı değer aynı referans', () => {
+    const p = setSeriesDetect(base, 'A', d);
+    expect(A(p).detect).toEqual(d);
+    expect(setSeriesDetect(p, 'A', { ...d })).toBe(p);
+  });
+  test('geçersiz değer RangeError', () => {
+    expect(() => setSeriesDetect(base, 'A', { color: '#xyz', tolerance: 30 })).toThrow(RangeError);
+    expect(() => setSeriesDetect(base, 'A', { color: '#000000', tolerance: 101 })).toThrow(RangeError);
+    expect(() => setSeriesDetect(base, 'A', { color: '#000000', tolerance: 2.5 })).toThrow(RangeError);
+  });
+  test('kilitli seri → aynı referans', () => {
+    const locked = setSeriesLocked(base, 'A', true);
+    expect(setSeriesDetect(locked, 'A', d)).toBe(locked);
   });
 });

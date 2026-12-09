@@ -1,9 +1,10 @@
 import { createTransform } from './calibration';
+import { parseHex } from './color';
 import { canJoin, isJointKindAllowed, JointError, partnerOf } from './joints';
 import { findPart, partSamples } from './model';
 import { vertexArray, type VertexKind } from './vertices';
 import type {
-  AxisCalibration, Calibration, EndName, EndRef, JointKind, Part, PointRef, Project, Series, SortOrder, Vec2,
+  AxisCalibration, Calibration, EndName, EndRef, JointKind, Part, PointRef, Project, Series, SeriesDetect, SortOrder, Vec2,
 } from './types';
 
 // All commands are pure: they return a new Project, or the same reference when
@@ -236,6 +237,17 @@ export function setSeriesLocked(p: Project, seriesId: string, locked: boolean): 
   if (!s) throw new Error(`series ${seriesId} not found`);
   if (s.locked === locked) return p;
   return { ...p, series: p.series.map(q => (q.id === seriesId ? { ...q, locked } : q)) };
+}
+
+/** Sets the series' eyedropper colour (#rrggbb) and tolerance (integer 0–100). */
+export function setSeriesDetect(p: Project, seriesId: string, detect: SeriesDetect): Project {
+  if (!parseHex(detect.color) || !Number.isInteger(detect.tolerance) || detect.tolerance < 0 || detect.tolerance > 100) {
+    throw new RangeError(`invalid detect settings ${JSON.stringify(detect)}`);
+  }
+  return updateSeries(p, seriesId, s =>
+    s.detect && s.detect.color.toLowerCase() === detect.color.toLowerCase() && s.detect.tolerance === detect.tolerance
+      ? s
+      : { ...s, detect: { color: detect.color.toLowerCase(), tolerance: detect.tolerance } });
 }
 
 export function deleteSeries(p: Project, seriesId: string): Project {
