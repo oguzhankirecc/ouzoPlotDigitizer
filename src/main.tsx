@@ -8,6 +8,7 @@ import { createIdbStorage } from './storage/projectStorage';
 import { createAppStore, StoreProvider } from './state/store';
 import { createWorkerColorEngine } from './worker/colorEngine';
 import { ErrorBoundary } from './ui/ErrorBoundary';
+import { PwaUpdate } from './pwa';
 import App from './App.tsx';
 
 const i18n = initI18n();
@@ -29,6 +30,7 @@ createRoot(document.getElementById('root')!).render(
         <ErrorBoundary>
           <App />
         </ErrorBoundary>
+        <PwaUpdate />
       </StoreProvider>
     </I18nextProvider>
   </StrictMode>,

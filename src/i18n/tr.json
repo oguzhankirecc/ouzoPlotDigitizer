@@ -219,5 +219,10 @@
   },
   "example": {
     "open": "Örnek projeyi aç"
+  },
+  "update": {
+    "ready": "Yeni sürüm hazır. Çalışman kayıtlı; yenileyince güncellenir.",
+    "reload": "Yenile",
+    "later": "Sonra"
   }
 }

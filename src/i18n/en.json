@@ -219,5 +219,10 @@
   },
   "example": {
     "open": "Open the example project"
+  },
+  "update": {
+    "ready": "A new version is ready. Your work is saved; reload to update.",
+    "reload": "Reload",
+    "later": "Later"
   }
 }
