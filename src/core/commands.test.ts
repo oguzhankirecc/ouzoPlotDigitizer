@@ -1,6 +1,6 @@
 import {
   addPart, addSeries, appendPoint, deletePart, deleteSeries, deleteVertices, setSeriesLocked, setSeriesProps, joinEnds, movePoints, reversePart, sameCalibration, setCalibration,
-  setDetached, setJointKind, setN, setOrder, setPointPosition, splitJoint,
+  insertControl, replaceControls, replaceExtracted, setDetached, setSeriesDetect, setJointKind, setN, setOrder, setPointPosition, splitJoint,
 } from './commands';
 import { CalibrationError } from './calibration';
 import { JointError } from './joints';
@@ -207,4 +207,111 @@ test('deleteVertices: bağımsız nokta diziden çıkar', () => {
   const p0 = setDetached(base, 'A', 'L', true);
   const p = deleteVertices(p0, [ref('L', 'detached', 0)]);
   expect((findPart(A(p), 'L') as LinePart).detached).toHaveLength(9);
+});
+
+describe('insertControl', () => {
+  const pt = { x: 15, y: 4 };
+  test('belirtilen aralığa ekler, uç kontroller ve eklemler kalır', () => {
+    const p = insertControl(base, 'A', 'S', 0, pt);
+    const s = findPart(A(p), 'S') as SplinePart;
+    expect(s.controls).toHaveLength(4);
+    expect(s.controls[1]).toEqual(pt);
+    expect(s.controls[0]).toEqual({ x: 10, y: 0 });
+    expect(A(p).joints).toEqual(A(base).joints);
+    expect(parseProject(serializeProject(p)).series[0].parts).toHaveLength(2);
+  });
+  test('aralık dışı indeks RangeError', () => {
+    expect(() => insertControl(base, 'A', 'S', -1, pt)).toThrow(RangeError);
+    expect(() => insertControl(base, 'A', 'S', 2, pt)).toThrow(RangeError);
+    expect(() => insertControl(base, 'A', 'L', 0, pt)).toThrow(RangeError);
+  });
+  test('komşuya eşit, sonlu olmayan veya kilitli seri → aynı referans', () => {
+    expect(insertControl(base, 'A', 'S', 0, { x: 20, y: 10 })).toBe(base);
+    expect(insertControl(base, 'A', 'S', 0, { x: NaN, y: 0 })).toBe(base);
+    expect(insertControl(setSeriesLocked(base, 'A', true), 'A', 'S', 0, pt).series[0].parts).toHaveLength(2);
+    const locked = setSeriesLocked(base, 'A', true);
+    expect(insertControl(locked, 'A', 'S', 0, pt)).toBe(locked);
+  });
+});
+
+describe('replaceControls', () => {
+  const five = [0, 1, 2, 3, 4].map(i => ({ x: i * 5, y: i }));
+  test('kontrolleri değiştirir; n ve eklemler kalır', () => {
+    const p = replaceControls(base, 'A', 'S', five);
+    const s = findPart(A(p), 'S') as SplinePart;
+    expect(s.controls).toEqual(five);
+    expect(s.n).toBe((findPart(A(base), 'S') as SplinePart).n);
+    expect(A(p).joints).toEqual(A(base).joints);
+  });
+  test('geçersiz girdi RangeError', () => {
+    expect(() => replaceControls(base, 'A', 'S', five.slice(0, 1))).toThrow(RangeError);
+    expect(() => replaceControls(base, 'A', 'L', five)).toThrow(RangeError);
+    expect(() => replaceControls(base, 'A', 'S', [...five, { x: NaN, y: 0 }])).toThrow(RangeError);
+  });
+  test('kilitli seri → aynı referans', () => {
+    const locked = setSeriesLocked(base, 'A', true);
+    expect(replaceControls(locked, 'A', 'S', five)).toBe(locked);
+  });
+});
+
+describe('setSeriesDetect', () => {
+  const d = { color: '#d6336c', tolerance: 30 };
+  test('yazar; aynı değer aynı referans', () => {
+    const p = setSeriesDetect(base, 'A', d);
+    expect(A(p).detect).toEqual(d);
+    expect(setSeriesDetect(p, 'A', { ...d })).toBe(p);
+  });
+  test('geçersiz değer RangeError', () => {
+    expect(() => setSeriesDetect(base, 'A', { color: '#xyz', tolerance: 30 })).toThrow(RangeError);
+    expect(() => setSeriesDetect(base, 'A', { color: '#000000', tolerance: 101 })).toThrow(RangeError);
+    expect(() => setSeriesDetect(base, 'A', { color: '#000000', tolerance: 2.5 })).toThrow(RangeError);
+  });
+  test('kilitli seri → aynı referans', () => {
+    const locked = setSeriesLocked(base, 'A', true);
+    expect(setSeriesDetect(locked, 'A', d)).toBe(locked);
+  });
+});
+
+describe('setSeriesDetect yama ve çıkarma ayarları', () => {
+  const d = { color: '#d6336c', tolerance: 30 };
+  test('renk değişince alan, mod ve N korunur', () => {
+    let p = setSeriesDetect(base, 'A', { ...d, area: { x: 1, y: 2, width: 30, height: 40 }, mode: 'raw', n: 15 });
+    p = setSeriesDetect(p, 'A', { color: '#00FF00' });
+    expect(A(p).detect).toEqual({ color: '#00ff00', tolerance: 30, area: { x: 1, y: 2, width: 30, height: 40 }, mode: 'raw', n: 15 });
+    expect(setSeriesDetect(p, 'A', { mode: 'raw' })).toBe(p);
+    expect(A(setSeriesDetect(p, 'A', { area: null })).detect?.area).toBeNull();
+  });
+  test('renk/tolerans olmadan ilk yama ve geçersiz alanlar RangeError', () => {
+    expect(() => setSeriesDetect(base, 'A', { mode: 'curve' })).toThrow(RangeError);
+    const p = setSeriesDetect(base, 'A', d);
+    for (const bad of [
+      { area: { x: 0, y: 0, width: 0, height: 5 } }, { area: { x: NaN, y: 0, width: 5, height: 5 } },
+      { mode: 'blob' as never }, { n: 1 }, { n: 1001 }, { n: 2.5 },
+    ]) expect(() => setSeriesDetect(p, 'A', bad)).toThrow(RangeError);
+  });
+});
+
+describe('replaceExtracted', () => {
+  const withDetect = setSeriesDetect(base, 'A', { color: '#d6336c', tolerance: 30 });
+  const auto = (id: string) => ({ ...pointsOf([{ x: 1, y: 1 }]), id });
+  test('ilk çıkarma ekler; ikincisi öncekinin yerine geçer, elle çizilenler kalır', () => {
+    const p1 = replaceExtracted(withDetect, 'A', [auto('X1'), auto('X2')]);
+    expect(A(p1).parts.map(q => q.id)).toEqual(['L', 'S', 'X1', 'X2']);
+    expect(A(p1).detect?.parts).toEqual(['X1', 'X2']);
+    const p2 = replaceExtracted(p1, 'A', [auto('Y1')]);
+    expect(A(p2).parts.map(q => q.id)).toEqual(['L', 'S', 'Y1']);
+    expect(A(p2).detect?.parts).toEqual(['Y1']);
+  });
+  test('silinen eski parçaların eklemleri de gider', () => {
+    const p = { ...withDetect, series: [{ ...A(withDetect), detect: { ...A(withDetect).detect!, parts: ['S'] } }] };
+    const q = replaceExtracted(p, 'A', []);
+    expect(A(q).parts.map(x => x.id)).toEqual(['L']);
+    expect(A(q).joints).toEqual([]);
+  });
+  test('detect yoksa RangeError; kilitli → aynı referans; boş → boş aynı referans', () => {
+    expect(() => replaceExtracted(base, 'A', [])).toThrow(RangeError);
+    const locked = setSeriesLocked(withDetect, 'A', true);
+    expect(replaceExtracted(locked, 'A', [auto('Z')])).toBe(locked);
+    expect(replaceExtracted(withDetect, 'A', [])).toBe(withDetect);
+  });
 });

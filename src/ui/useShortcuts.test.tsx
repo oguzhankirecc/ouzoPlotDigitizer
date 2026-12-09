@@ -191,3 +191,43 @@ describe('çizim ve seçim kısayolları', () => {
     input.remove();
   });
 });
+
+test('F serbest çizim aracını açar; metin alanındayken açmaz; Esc çizimi iptal eder', async () => {
+  const { store } = await setup();
+  key('f');
+  expect(store.getState().tool).toBe('freehand');
+  act(() => { store.getState().beginStroke({ x: 10, y: 10 }); });
+  expect(store.getState().drawing).not.toBeNull();
+  key('Escape');
+  expect(store.getState().drawing).toBeNull();
+  act(() => store.getState().setTool('select'));
+  const input = document.createElement('input');
+  document.body.appendChild(input);
+  key('f', {}, input);
+  expect(store.getState().tool).toBe('select');
+  input.remove();
+});
+
+test('I damlalığı açar, G snap aç/kapa; metin alanında ve modal açıkken etkisiz', async () => {
+  const { store } = await setup();
+  key('i');
+  expect(store.getState().tool).toBe('eyedropper');
+  key('g');
+  expect(store.getState().snapEnabled).toBe(true);
+  key('g');
+  expect(store.getState().snapEnabled).toBe(false);
+  act(() => store.getState().setTool('select'));
+  const input = document.createElement('input');
+  document.body.appendChild(input);
+  key('i', {}, input);
+  key('g', {}, input);
+  input.remove();
+  const modal = document.createElement('div');
+  modal.setAttribute('data-modal', '');
+  document.body.appendChild(modal);
+  key('i');
+  key('g');
+  modal.remove();
+  expect(store.getState().tool).toBe('select');
+  expect(store.getState().snapEnabled).toBe(false);
+});

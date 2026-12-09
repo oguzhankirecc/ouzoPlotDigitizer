@@ -1,4 +1,5 @@
 import type { ProjectImage } from '../core/types';
+import type { RgbaImage } from '../core/color';
 
 export class ImageInputError extends Error {
   constructor(message: string) {
@@ -44,4 +45,23 @@ export async function decodeImage(dataUrl: string): Promise<DecodedImage> {
   }
   if (!img.naturalWidth || !img.naturalHeight) throw new ImageInputError('the image is empty');
   return { width: img.naturalWidth, height: img.naturalHeight, source: img };
+}
+
+/** The image's RGBA pixels over white (so transparency reads as paper), or null when they cannot be read. */
+export function readPixels(d: DecodedImage): RgbaImage | null {
+  try {
+    const canvas = document.createElement('canvas');
+    canvas.width = d.width;
+    canvas.height = d.height;
+    const ctx = canvas.getContext('2d', { willReadFrequently: true });
+    if (!ctx) return null;
+    ctx.fillStyle = '#fff';
+    ctx.fillRect(0, 0, d.width, d.height);
+    ctx.drawImage(d.source, 0, 0);
+    const data = ctx.getImageData(0, 0, d.width, d.height)?.data;
+    if (!data || data.length !== d.width * d.height * 4) return null;
+    return { width: d.width, height: d.height, data };
+  } catch {
+    return null;
+  }
 }

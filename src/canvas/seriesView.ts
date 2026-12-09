@@ -1,6 +1,7 @@
+import { partEnd } from '../core/joints';
 import { partSamples } from '../core/model';
 import { splineToPolyline } from '../core/spline';
-import type { PointRef, Project, Vec2 } from '../core/types';
+import type { PointRef, Project, Rect, Vec2 } from '../core/types';
 import { sameRef, vertexPosition, vertexRefs } from '../core/vertices';
 import type { Drawing, Selection } from '../state/store';
 import { partPolyline } from './hitTest';
@@ -18,10 +19,23 @@ function strokePolyline(ctx: CanvasRenderingContext2D, pts: Vec2[]): void {
   ctx.stroke();
 }
 
-function dot(ctx: CanvasRenderingContext2D, q: Vec2, r: number): void {
+/** Marks beyond the visible area by more than this (CSS px) are skipped. */
+const CULL_MARGIN = 10;
+
+/** Dots of radius r at image points `pts`, as one path; those off screen are skipped. */
+function dots(ctx: CanvasRenderingContext2D, pts: Vec2[], r: number, v: Viewport, view: { width: number; height: number } | undefined): void {
+  const x0 = -CULL_MARGIN, y0 = -CULL_MARGIN;
+  const x1 = (view?.width ?? Infinity) + CULL_MARGIN, y1 = (view?.height ?? Infinity) + CULL_MARGIN;
   ctx.beginPath();
-  ctx.arc(q.x, q.y, r, 0, Math.PI * 2);
-  ctx.fill();
+  let any = false;
+  for (const q of pts) {
+    const x = q.x * v.scale + v.offsetX, y = q.y * v.scale + v.offsetY;
+    if (x < x0 || x > x1 || y < y0 || y > y1) continue;
+    ctx.moveTo(x + r, y);
+    ctx.arc(x, y, r, 0, Math.PI * 2);
+    any = true;
+  }
+  if (any) ctx.fill();
 }
 
 function handle(ctx: CanvasRenderingContext2D, q: Vec2, color: string, selected: boolean): void {
@@ -34,7 +48,9 @@ function handle(ctx: CanvasRenderingContext2D, q: Vec2, color: string, selected:
 }
 
 /** Visible series: shapes, sample points, and handles of selected parts, in screen space. */
-export function drawSeries(ctx: CanvasRenderingContext2D, p: Project, v: Viewport, dpr: number, sel: Selection): void {
+export function drawSeries(
+  ctx: CanvasRenderingContext2D, p: Project, v: Viewport, dpr: number, sel: Selection, view?: { width: number; height: number },
+): void {
   ctx.setTransform(dpr, 0, 0, dpr, 0, 0);
   const toS = (q: Vec2) => imageToScreen(v, q);
   for (const s of p.series) {
@@ -47,11 +63,8 @@ export function drawSeries(ctx: CanvasRenderingContext2D, p: Project, v: Viewpor
       ctx.fillStyle = s.color;
       ctx.lineWidth = partSelected ? 3.5 : 2;
       strokePolyline(ctx, partPolyline(s, part).map(toS));
-      if (part.type === 'points') {
-        for (const q of part.points) dot(ctx, toS(q), POINT_R);
-      } else {
-        for (const q of partSamples(s, part.id)) dot(ctx, toS(q), SAMPLE_R);
-      }
+      if (part.type === 'points') dots(ctx, part.points, POINT_R, v, view);
+      else dots(ctx, partSamples(s, part.id), SAMPLE_R, v, view);
       if (!partSelected && selVertices.length === 0) continue;
       for (const ref of vertexRefs(s.id, part)) {
         if (part.type === 'points' || ref.kind === 'detached') {
@@ -75,6 +88,7 @@ export function drawDrawing(
   ctx.strokeStyle = color;
   ctx.lineWidth = 2;
   ctx.setLineDash([]);
+  if (d.tool === 'freehand') { strokePolyline(ctx, pts); return; }
   if (d.tool === 'line') strokePolyline(ctx, all.slice(0, 2));
   else strokePolyline(ctx, all.length >= 2 ? splineToPolyline(all) : all);
   for (const q of pts) handle(ctx, q, color, false);
@@ -90,4 +104,42 @@ export function drawBox(ctx: CanvasRenderingContext2D, a: Vec2, b: Vec2, dpr: nu
   ctx.setLineDash([4, 3]);
   ctx.strokeRect(x, y, w, h);
   ctx.setLineDash([]);
+}
+
+/** The auto extraction search area (image px) as a dashed orange rectangle. */
+export function drawArea(ctx: CanvasRenderingContext2D, area: Rect, v: Viewport, dpr: number): void {
+  ctx.setTransform(dpr, 0, 0, dpr, 0, 0);
+  const x = area.x * v.scale + v.offsetX, y = area.y * v.scale + v.offsetY;
+  ctx.strokeStyle = '#f08c00';
+  ctx.lineWidth = 1.5;
+  ctx.setLineDash([6, 4]);
+  ctx.strokeRect(x, y, area.width * v.scale, area.height * v.scale);
+  ctx.setLineDash([]);
+}
+
+const JOINT_R = 6;
+const TANGENT_R = 9;
+
+/** Rings at joints: one for a corner, two for a tangent; faded when a detached part locks the joint. */
+export function drawJoints(ctx: CanvasRenderingContext2D, p: Project, v: Viewport, dpr: number): void {
+  ctx.setTransform(dpr, 0, 0, dpr, 0, 0);
+  for (const s of p.series) {
+    if (!s.visible) continue;
+    for (const j of s.joints) {
+      const a = s.parts.find(q => q.id === j.a[0]);
+      const b = s.parts.find(q => q.id === j.b[0]);
+      if (!a || !b || a.type === 'points') continue;
+      const q = imageToScreen(v, partEnd(a, j.a[1]));
+      const locked = a.detached !== null || (b.type !== 'points' && b.detached !== null);
+      ctx.globalAlpha = locked ? 0.5 : 1;
+      ctx.strokeStyle = s.color;
+      ctx.lineWidth = 1.5;
+      for (const r of j.kind === 'tangent' ? [JOINT_R, TANGENT_R] : [JOINT_R]) {
+        ctx.beginPath();
+        ctx.arc(q.x, q.y, r, 0, Math.PI * 2);
+        ctx.stroke();
+      }
+    }
+  }
+  ctx.globalAlpha = 1;
 }

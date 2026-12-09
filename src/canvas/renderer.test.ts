@@ -41,3 +41,18 @@ test('görsel yoksa yalnız arka plan', () => {
   expect(ctx.calls.some(c => c[0] === 'drawImage')).toBe(false);
   expect(ctx.calls).toContainEqual(['fillRect', 0, 0, 10, 10]);
 });
+
+test('overlay görselden hemen sonra aynı dönüşümle çizilir', () => {
+  const ctx = createFakeContext();
+  const overlay = {} as CanvasImageSource;
+  drawScene(ctx, { width: 10, height: 10, dpr: 1, viewport: { scale: 1, offsetX: 0, offsetY: 0 }, image, overlay });
+  const draws = ctx.calls.filter(c => c[0] === 'drawImage');
+  expect(draws).toEqual([['drawImage', image.source, 0, 0], ['drawImage', overlay, 0, 0]]);
+});
+
+test('arama alanı kesikli dikdörtgen olarak ekran koordinatında çizilir', () => {
+  const ctx = createFakeContext();
+  drawScene(ctx, { width: 10, height: 10, dpr: 1, viewport: { scale: 2, offsetX: 5, offsetY: 7 }, image, area: { x: 10, y: 20, width: 30, height: 40 } });
+  expect(ctx.calls).toContainEqual(['strokeRect', 25, 47, 60, 80]);
+  expect(ctx.calls.some(c => c[0] === 'setLineDash' && (c[1] as number[]).length > 0)).toBe(true);
+});

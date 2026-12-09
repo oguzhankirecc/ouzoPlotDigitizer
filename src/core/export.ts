@@ -1,7 +1,7 @@
 import { createTransform } from './calibration';
 import { partnerOf } from './joints';
 import { findPart, partSamples } from './model';
-import type { EndName, Project, Series, Vec2 } from './types';
+import type { EndName, ExportSettings, Project, Series, Vec2 } from './types';
 
 export class ExportError extends Error {
   constructor(message: string) {
@@ -109,4 +109,19 @@ export function formatTable(p: Project, opts: TableOptions): string {
     }
   }
   return rows.map(r => r.join(delimiter)).join('\r\n');
+}
+
+/** The table as text for a target: tab-separated for the clipboard, CSV (`;` when the decimal is `,`) for a file. */
+export function exportText(p: Project, s: ExportSettings, target: 'clipboard' | 'csv'): string {
+  if (!p.calibration) throw new ExportError('the axes are not calibrated');
+  const delimiter = target === 'clipboard' ? '\t' : s.decimal === ',' ? ';' : ',';
+  return formatTable(p, { layout: s.layout, decimal: s.decimal, digits: s.digits, delimiter });
+}
+
+/** `<image name without folders and extension>.<ext>`, or `ouzoplot.<ext>` when nothing is left. */
+export function exportFileName(imageName: string | null, ext: 'csv' | 'ouzoplot.json'): string {
+  const base = (imageName ?? '').split(/[\\/]/).pop() ?? '';
+  const dot = base.lastIndexOf('.');
+  const stem = dot > 0 ? base.slice(0, dot) : dot === 0 ? '' : base;
+  return `${stem.trim() === '' ? 'ouzoplot' : stem}.${ext}`;
 }

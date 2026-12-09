@@ -1,0 +1,151 @@
+# ouzoPlotDigitizer — User Guide
+
+ouzoPlotDigitizer extracts numbers from a chart image (a paper, a report, a screenshot). It runs
+in the browser; nothing to install, and your image is never uploaded anywhere.
+
+> Türkçe: [kullanim-kilavuzu.md](kullanim-kilavuzu.md)
+
+## Contents
+
+1. [Getting started](#1-getting-started)
+2. [Opening an image](#2-opening-an-image)
+3. [Calibration](#3-calibration)
+4. [Series](#4-series)
+5. [Manual drawing tools](#5-manual-drawing-tools)
+6. [Editing](#6-editing)
+7. [Colour, snap and auto extraction](#7-colour-snap-and-auto-extraction)
+8. [Export](#8-export)
+9. [Saving projects](#9-saving-projects)
+10. [Shortcuts](#10-shortcuts)
+11. [Limitations and tips](#11-limitations-and-tips)
+
+## 1. Getting started
+
+- Open the app in your browser. After the first visit it **works offline**; the browser's
+  "Install app" option adds it to the desktop or home screen.
+- To try it, press **Open the example project** on the empty screen: a calibrated chart with a
+  curve and a point series.
+- **Help** in the top bar (or `?`) shows the short steps and the shortcuts; **English / Türkçe**
+  switches the language.
+- Your work is **saved in the browser automatically**: close the page and carry on later. For a
+  lasting copy, **Save** the project to a file.
+- When a new version has been downloaded, a "A new version is ready" banner appears; **Reload**
+  is safe.
+
+## 2. Opening an image
+
+Three ways: **drag and drop** the image onto the canvas, paste it with **Ctrl+V**, or **Open
+image**. Any format the browser can show works (PNG, JPEG, WebP, GIF, SVG…).
+
+View: the **wheel** zooms at the cursor; **Space + drag** or the **middle button** pans; **Fit**,
+**100%**, **+ / −** are on the toolbar. Zoomed in far, pixels stay sharp and a pixel grid
+appears. While you drag a point, a **loupe** shows the spot magnified.
+
+## 3. Calibration
+
+Once an image is open the **Calibrate (C)** tool is active.
+
+1. Click two points on the x axis (X1, X2) and two on the y axis (Y1, Y2). X1 and Y1 are often
+   the same origin; click the same spot twice.
+2. Type each point's **value** in the card on the right. Either a point or a comma works as the
+   decimal separator.
+3. For a **logarithmic** axis choose "Logarithmic" (values must be positive).
+4. **Done**. The status bar shows "Calibrated ✓" and the cursor's data coordinates.
+
+You can drag the points later, or select one and nudge it with the arrow keys. When the
+calibration changes, all data is recomputed (points are stored in pixels).
+
+## 4. Series
+
+The left panel lists the series (name, colour, visible, locked, delete) and the parts of the
+active series. **+ New series** adds one. Drawing goes into the active series; with no series,
+"Series 1" is created by the first drawing. Locked or hidden series cannot be drawn on.
+
+## 5. Manual drawing tools
+
+| Tool | Use |
+|---|---|
+| **Point (P)** | Each click adds a point. |
+| **Line (L)** | Two clicks (or press-drag-release) draw a line segment. |
+| **Curve (S)** | Clicks place control points; click the last one again or press **Enter** to finish, **Esc** cancels. |
+| **Freehand (F)** | Hold and draw; on release it becomes a curve. The **Smoothing** slider sets how many control points it keeps and refits the last stroke. |
+
+Lines and curves give **N** data points, evenly spaced by arc length. Change N in the part card
+or with `+` / `−`.
+
+## 6. Editing
+
+With **Select (V)**:
+
+- Click a part to select it; the **part card** opens on the right (N, detached points, joints,
+  order, reverse direction).
+- Drag a vertex (end, control point); **Shift+click** adds to the selection; dragging on empty
+  canvas makes a **box selection**.
+- Arrow keys nudge the selection by 1 screen pixel (**Shift**: 10).
+- **Delete** removes the selection. **Double-click** on a curve inserts a control point.
+- Dropping a part's end on another part's end makes a **joint**: **corner** or **tangent**
+  (smooth). Split it or change its kind in the card.
+- **Detach points** lets you edit a part's sample points one by one.
+- A single point's x/y can also be typed in the card.
+- **Ctrl+Z / Ctrl+Y** undo / redo everything.
+
+## 7. Colour, snap and auto extraction
+
+- **Eyedropper (I):** click a line in the image; its colour becomes the active series' line
+  colour. The **Tolerance** slider sets how similar a colour still counts; matching pixels are
+  highlighted in blue and counted in the card.
+- **Snap (G):** while on, dropped points (points, line ends, curve controls, a dragged vertex,
+  calibration points) land on the **centre** of the nearest line. The series' line colour is
+  used when set; otherwise the line standing out from the background.
+- **Auto (A):** **click** a line in the image (picks its colour), optionally **drag** a search
+  area (to leave out axes, grid, legend), choose the mode and press **Extract**:
+  - **Curve:** each detected line becomes an editable curve part.
+  - **Raw points:** N evenly spaced points on the line.
+  - **Markers:** the centre of each marker (circle, square…) becomes a point.
+
+  Extracting again replaces the previous automatic result; what you drew by hand stays. Dashed
+  lines come out as one part; where two lines of the same colour cross, each goes straight on.
+
+## 8. Export
+
+The **Export** window shows every series as a table:
+
+- **Decimal separator** (point/comma), **digits**, **layout** (wide: two columns per series;
+  long: series, x, y).
+- **Copy to clipboard** (paste into Excel/Sheets) or **download CSV**.
+- A series' order is set in the part card: **by x** (default) or **along the path** (for loops,
+  hysteresis).
+
+Export needs a calibration.
+
+## 9. Saving projects
+
+**Save** downloads the project (image included) as a `.ouzoplot.json` file; **Open project**
+loads it back. The file holds the calibration, series, parts, joints, colour/tolerance/area
+settings and export settings.
+
+## 10. Shortcuts
+
+| Key | Action |
+|---|---|
+| V C P L S F I A | Select, Calibrate, Point, Line, Curve, Freehand, Eyedropper, Auto |
+| G | Snap on/off |
+| Ctrl+Z / Ctrl+Y (Ctrl+Shift+Z) | Undo / redo |
+| Delete, Backspace | Delete the selection |
+| ← ↑ → ↓ (Shift: 10) | Nudge the selection by 1 screen pixel |
+| + / − | N of the selected part |
+| Enter / Esc | Finish / cancel drawing; Esc also clears the selection |
+| Space + drag, middle button | Pan |
+| Wheel | Zoom |
+| ? | Help |
+
+## 11. Limitations and tips
+
+- Auto extraction scans the image **column by column**: curves that turn back in x (closed
+  loops) do not come out as one part; extract them by hand or in pieces.
+- If grid or axis lines of the same colour get mixed in, narrow the search area or lower the
+  tolerance.
+- Overlapping markers are detected as one point.
+- If the browser cannot read the image's pixels (rare), the colour tools are off; the manual
+  tools still work.
+- If browser storage is full, an "Autosave failed" warning appears: **Save** the project to a file.

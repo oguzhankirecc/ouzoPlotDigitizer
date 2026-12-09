@@ -1,5 +1,5 @@
 import { fakeDataTransfer } from '../test/dataTransfer';
-import { firstImageFile, ImageInputError, readImageFile } from './imageInput';
+import { firstImageFile, ImageInputError, readImageFile, readPixels } from './imageInput';
 
 test('firstImageFile görseli seçer, metni atlar', () => {
   const dt = fakeDataTransfer({ files: [new File(['x'], 'a.txt', { type: 'text/plain' }), new File(['x'], 'b.png', { type: 'image/png' })] });
@@ -16,4 +16,8 @@ test('readImageFile data URL döner', async () => {
 
 test('görsel olmayan dosya → ImageInputError', async () => {
   await expect(readImageFile(new File(['x'], 'a.pdf', { type: 'application/pdf' }))).rejects.toThrow(ImageInputError);
+});
+
+test('readPixels: piksel okunamazsa null', () => {
+  expect(readPixels({ width: 2, height: 2, source: {} as CanvasImageSource })).toBeNull();
 });

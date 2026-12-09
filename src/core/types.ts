@@ -1,5 +1,9 @@
 /** Point or vector in image pixel space (y grows downward) or in data space. */
 export interface Vec2 { x: number; y: number }
+/** How auto extraction turns detected lines into parts. */
+export type ExtractMode = 'curve' | 'raw' | 'markers';
+/** Axis-aligned rectangle in image px. */
+export interface Rect { x: number; y: number; width: number; height: number }
 
 export type AxisScale = 'linear' | 'log';
 export interface AxisCalibration { p1: Vec2; v1: number; p2: Vec2; v2: number; scale: AxisScale }
@@ -19,6 +23,20 @@ export type SortOrder = 'x' | 'path';
 export interface Series {
   id: string; name: string; color: string; visible: boolean; locked: boolean;
   order: SortOrder; parts: Part[]; joints: Joint[];
+  /** Line colour picked with the eyedropper and its match tolerance (0–100). */
+  detect?: SeriesDetect;
+}
+export interface SeriesDetect {
+  color: string;
+  tolerance: number;
+  /** Auto extraction search area; absent or null = the whole image. */
+  area?: Rect | null;
+  /** Auto extraction mode; absent = 'curve'. */
+  mode?: ExtractMode;
+  /** Points per line in raw mode; absent = DEFAULT_EXTRACT_N. */
+  n?: number;
+  /** Ids of the parts the last extraction made; the next one replaces them. */
+  parts?: string[];
 }
 
 export interface ExportSettings { decimal: '.' | ','; digits: number; layout: 'wide' | 'long' }

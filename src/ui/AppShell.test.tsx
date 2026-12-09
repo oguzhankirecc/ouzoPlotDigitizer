@@ -210,9 +210,25 @@ test('çizim araç düğmeleri', async () => {
   const { store } = renderApp(<AppShell />, 'tr');
   fireEvent.paste(document.body, { clipboardData: fakeDataTransfer({ files: [png()] }) });
   await waitFor(() => expect(store.getState().decoded).not.toBeNull());
-  for (const [name, tool] of [['Nokta (P)', 'point'], ['Doğru (L)', 'line'], ['Eğri (S)', 'spline']] as const) {
+  for (const [name, tool] of [['Nokta (P)', 'point'], ['Doğru (L)', 'line'], ['Eğri (S)', 'spline'], ['Serbest (F)', 'freehand']] as const) {
     fireEvent.click(screen.getByRole('button', { name }));
     expect(store.getState().tool).toBe(tool);
     expect(screen.getByRole('button', { name })).toHaveAttribute('aria-pressed', 'true');
   }
+});
+
+test('İngilizce serbest çizim düğmesi', async () => {
+  renderApp(<AppShell />, 'en');
+  expect(screen.getByRole('button', { name: 'Freehand (F)' })).toBeInTheDocument();
+});
+
+test('tuvalin erişilebilir adı etkin aracı söyler; belge dili arayüz diliyle değişir', async () => {
+  const r = renderApp(<AppShell />, 'tr');
+  expect(screen.getByRole('img', { name: 'Grafik tuvali · Araç: Seç (V)' })).toBeInTheDocument();
+  act(() => r.store.getState().setTool('auto'));
+  expect(screen.getByRole('img', { name: 'Grafik tuvali · Araç: Otomatik (A)' })).toBeInTheDocument();
+  expect(document.documentElement.lang).toBe('tr');
+  fireEvent.click(screen.getByRole('button', { name: 'English' }));
+  expect(document.documentElement.lang).toBe('en');
+  expect(screen.getByRole('img', { name: 'Chart canvas · Tool: Auto (A)' })).toBeInTheDocument();
 });

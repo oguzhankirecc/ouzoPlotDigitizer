@@ -1,6 +1,6 @@
 # 05 — Geliştirme Yol Haritası
 
-> Durum: **Taslak, onay bekliyor**. Son güncelleme: 2026-12-08
+> Durum: **Taslak, onay bekliyor** · M0–M9 tamamlandı, **v1.0 hazır** (2026-12-09). Son güncelleme: 2026-12-09
 > Dayandığı tasarım: [01](01-amac-ve-vizyon.md) · [02](02-ozellikler.md) ·
 > [03](03-teknik-mimari.md) · [04](04-arayuz.md)
 
@@ -89,9 +89,9 @@ gösterir.
 **Kabul:** Bilinen grafikte imleç koordinatı ±1 piksel doğrulukla doğru değeri
 gösterir.
 
-## M4 — Elle sayısallaştırma araçları
+## M4 — Elle sayısallaştırma araçları ✔
 
-> İki planda uygulanır: **M4a** (seri paneli, araçlar, seçim, N) ve **M4b** (eklemler, bağlam kartının geri kalanı, Playwright). Bkz. `plans/2026-12-08-m4a-cizim-ve-secim.md`.
+> İki planda uygulanır: **M4a** (seri paneli, araçlar, seçim, N) ve **M4b** (eklemler, bağlam kartının geri kalanı, Playwright). Bkz. `plans/2026-12-08-m4a-cizim-ve-secim.md` ve `plans/2026-12-09-m4b-eklemler-ve-baglam-karti.md`.
 
 **Amaç:** Uygulamanın kalbi.
 
@@ -108,7 +108,9 @@ gösterir.
 **Kabul:** Doğru + eğriden oluşan bir seri, tek tek tıklamadan, N=20 ile
 oturtulabilir; Playwright ile ana akış testi.
 
-## M5 — Dışa aktarma, proje kaydı, tamamlanmış i18n → ★ v0.1
+## M5 — Dışa aktarma, proje kaydı, tamamlanmış i18n → ★ v0.1 ✔
+
+> Ayrıntılı plan: [plans/2026-12-09-m5-disa-aktarma-ve-proje-kaydi.md](plans/2026-12-09-m5-disa-aktarma-ve-proje-kaydi.md).
 
 - Dışa aktar penceresi: panoya kopyala (sekmeli), CSV indir; düzen, ondalık
   ayırıcı, basamak.
@@ -119,7 +121,9 @@ oturtulabilir; Playwright ile ana akış testi.
 **Kabul:** Uçtan uca: yapıştır → kalibre et → doğru + eğri → N değiştir →
 panoya kopyala → Excel'e yapıştır. **v0.1 yerel olarak kullanılabilir.**
 
-## M6 — Serbest çizim + yumuşatma
+## M6 — Serbest çizim + yumuşatma ✔
+
+> Ayrıntılı plan: [plans/2026-12-09-m6-serbest-cizim.md](plans/2026-12-09-m6-serbest-cizim.md).
 
 - Serbest çizim aracı (F); yumuşatma kaydırıcısı kontrol noktası sayısını
   belirler (Ramer–Douglas–Peucker benzeri sadeleştirme).
@@ -134,6 +138,9 @@ panoya kopyala → Excel'e yapıştır. **v0.1 yerel olarak kullanılabilir.**
 
 **Kabul:** Snap açıkken bilinen çizgide noktalar çizgi merkezine ≤0,5 px.
 
+**Durum: tamam** (2026-12-09) — plan: [M7](plans/2026-12-09-m7-renk-ve-snap.md); `e2e/color-flow.mjs`
+ile tarayıcıda 8 snap'lenmiş noktanın tümü çizgi merkezine ≤0,5 px.
+
 ## M8 — Otomatik çıkarma
 
 - Arama alanı dikdörtgeni.
@@ -145,6 +152,10 @@ panoya kopyala → Excel'e yapıştır. **v0.1 yerel olarak kullanılabilir.**
 **Kabul:** Üretilmiş test grafiklerinde (çizgi, kesik çizgi, scatter) gerçek
 veriye ortalama hata belirlenen eşiğin altında.
 
+**Durum: tamam** (2026-12-09) — plan: [M8](plans/2026-12-09-m8-otomatik-cikarma.md). Eşik: ortalama
+≤ 0,5 px. Birim testlerinde (düz, kesik, sinüs, scatter) ve tarayıcıda `e2e/auto-flow.mjs` ile
+(düz çizgi eğri/ham mod, kesik çizgi, 10 işaretçi) sağlandı.
+
 ## M9 — Cila ve yayın → ★ v1.0
 
 - PWA: çevrim dışı çalışma.
@@ -152,6 +163,13 @@ veriye ortalama hata belirlenen eşiğin altında.
 - Kullanım kılavuzu (TR + EN), örnek proje.
 - GitHub deposu + GitHub Actions ile GitHub Pages'e otomatik yayın
   (deponun herkese açık olup olmayacağı ve lisans kararı bu aşamada).
+
+**Durum: tamam** (2026-12-09) — plan: [M9](plans/2026-12-09-m9-cila-ve-yayin.md). PWA (çevrim dışı
+açılış `e2e/release-flow.mjs` ile doğrulandı), büyük projede kare ~4 ms (önce ~33 ms), axe-core'da
+ciddi ihlal yok, hata sınırı ve Worker yedeği, yardım penceresi, örnek proje, kılavuz
+([TR](kullanim-kilavuzu.md) · [EN](user-guide.md)), CI ve GitHub Pages iş akışları.
+**Açık karar (kullanıcı):** deponun görünürlüğü ve lisans; Pages için bir kez
+Settings → Pages → Source: GitHub Actions.
 
 ---
 

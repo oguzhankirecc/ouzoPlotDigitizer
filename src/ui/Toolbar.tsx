@@ -9,14 +9,20 @@ export function Toolbar(props: { onOpen: () => void }) {
   const zoomStep = useApp(s => s.zoomStep);
   const tool = useApp(s => s.tool);
   const setTool = useApp(s => s.setTool);
+  const snapEnabled = useApp(s => s.snapEnabled);
+  const toggleSnap = useApp(s => s.toggleSnap);
   return (
     <div className="toolbar" role="toolbar">
       <button type="button" disabled={!hasImage} aria-pressed={tool === 'select'} onClick={() => setTool('select')}>{t('toolbar.select')}</button>
       <button type="button" disabled={!hasImage} aria-pressed={tool === 'calibrate'} onClick={() => setTool('calibrate')}>{t('toolbar.calibrate')}</button>
       <span className="toolbar-sep" />
-      {(['point', 'line', 'spline'] as const).map(x => (
+      {(['point', 'line', 'spline', 'freehand'] as const).map(x => (
         <button key={x} type="button" disabled={!hasImage} aria-pressed={tool === x} onClick={() => setTool(x)}>{t(`toolbar.${x}`)}</button>
       ))}
+      <span className="toolbar-sep" />
+      <button type="button" disabled={!hasImage} aria-pressed={tool === 'eyedropper'} onClick={() => setTool('eyedropper')}>{t('toolbar.eyedropper')}</button>
+      <button type="button" disabled={!hasImage} aria-pressed={tool === 'auto'} onClick={() => setTool('auto')}>{t('toolbar.auto')}</button>
+      <button type="button" disabled={!hasImage} aria-pressed={snapEnabled} onClick={toggleSnap}>{t('toolbar.snap')}</button>
       <span className="toolbar-sep" />
       <button type="button" onClick={props.onOpen}>{t('toolbar.open')}</button>
       <span className="toolbar-sep" />

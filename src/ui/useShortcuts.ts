@@ -6,7 +6,7 @@ import { isControl, isTextField } from './textField';
 const ARROWS: Record<string, [number, number]> = {
   ArrowLeft: [-1, 0], ArrowRight: [1, 0], ArrowUp: [0, -1], ArrowDown: [0, 1],
 };
-const TOOL_KEYS: Record<string, Tool> = { v: 'select', c: 'calibrate', p: 'point', l: 'line', s: 'spline' };
+const TOOL_KEYS: Record<string, Tool> = { v: 'select', c: 'calibrate', p: 'point', l: 'line', s: 'spline', f: 'freehand', i: 'eyedropper', a: 'auto' };
 const NUDGE = 1;
 const NUDGE_SHIFT = 10;
 
@@ -15,7 +15,7 @@ export function useShortcuts(): void {
   const store = useAppStore();
   useEffect(() => {
     const onKey = (e: KeyboardEvent) => {
-      if (e.defaultPrevented || isTextField(e.target)) return;
+      if (e.defaultPrevented || isTextField(e.target) || document.querySelector('[data-modal]')) return;
       const s = store.getState();
       const mod = e.ctrlKey || e.metaKey;
       const k = e.key.toLowerCase();
@@ -61,7 +61,9 @@ export function useShortcuts(): void {
         e.preventDefault();
         return;
       }
+      if (e.key === '?') { s.setHelpOpen(true); e.preventDefault(); return; }
       if (!s.decoded || e.shiftKey) return;
+      if (k === 'g') { s.toggleSnap(); return; }
       const tool = TOOL_KEYS[k];
       if (tool) s.setTool(tool);
     };

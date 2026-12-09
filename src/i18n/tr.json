@@ -15,7 +15,11 @@
     "calibrate": "Kalibrasyon (C)",
     "point": "Nokta (P)",
     "line": "Doğru (L)",
-    "spline": "Eğri (S)"
+    "spline": "Eğri (S)",
+    "freehand": "Serbest (F)",
+    "eyedropper": "Damlalık (I)",
+    "snap": "Snap (G)",
+    "auto": "Otomatik (A)"
   },
   "panel": {
     "series": "Seriler",
@@ -44,14 +48,24 @@
   },
   "confirm": {
     "replaceWork": "Yeni görsel mevcut çalışmayı silecek. Devam edilsin mi?",
-    "deleteSeries": "\"{{name}}\" serisi ve tüm parçaları silinsin mi?"
+    "deleteSeries": "\"{{name}}\" serisi ve tüm parçaları silinsin mi?",
+    "discardDetached": "Elle yapılan düzeltmeler silinecek. Devam edilsin mi?"
   },
   "error": {
     "notImage": "Bu dosya bir görsel değil.",
     "decodeFailed": "Görsel açılamadı.",
     "dismiss": "Kapat",
     "seriesLocked": "Etkin seri kilitli.",
-    "seriesHidden": "Etkin seri gizli."
+    "seriesHidden": "Etkin seri gizli.",
+    "jointNotAllowed": "Bu eklem tipi burada kurulamaz.",
+    "badProject": "Proje dosyası geçersiz.",
+    "newerProject": "Proje daha yeni bir sürümle kaydedilmiş.",
+    "noProjectImage": "Projede görsel yok.",
+    "clipboardFailed": "Panoya kopyalanamadı.",
+    "noPixels": "Görselin pikselleri okunamadı; renk araçları kullanılamaz.",
+    "noColor": "Önce görselde çizginin rengine tıkla.",
+    "autosaveFailed": "Otomatik kayıt yapılamadı; projeyi Kaydet ile dosyaya al.",
+    "exampleFailed": "Örnek proje yüklenemedi."
   },
   "cal": {
     "title": "Kalibrasyon",
@@ -84,6 +98,131 @@
     "summaryCount": "{{type}} · {{count}}",
     "n": "Nokta sayısı (N)",
     "nLess": "N azalt",
-    "nMore": "N artır"
+    "nMore": "N artır",
+    "detached": "Noktaları bağımsız yap",
+    "reverse": "Yönü ters çevir",
+    "order": "Sıralama",
+    "orderX": "x'e göre",
+    "orderPath": "Eğri boyunca"
+  },
+  "joint": {
+    "start": "Başlangıç eklemi",
+    "end": "Bitiş eklemi",
+    "none": "Eklem yok",
+    "corner": "Sivri",
+    "tangent": "Teğet",
+    "split": "Ayır",
+    "locked": "Kilitli (bağımsız noktalar)"
+  },
+  "vertex": {
+    "title": "Nokta",
+    "x": "x değeri",
+    "y": "y değeri"
+  },
+  "file": {
+    "save": "Kaydet",
+    "open": "Proje aç",
+    "export": "Dışa aktar"
+  },
+  "export": {
+    "title": "Dışa aktar",
+    "layout": "Düzen",
+    "layoutWide": "Yan yana sütunlar",
+    "layoutLong": "Uzun tablo (seri, x, y)",
+    "decimal": "Ondalık ayırıcı",
+    "decimalDot": "Nokta (.)",
+    "decimalComma": "Virgül (,)",
+    "digits": "Basamak",
+    "preview": "Önizleme",
+    "rows": "{{count}} satır",
+    "copy": "Panoya kopyala",
+    "copied": "Kopyalandı ✓",
+    "csv": "CSV indir",
+    "close": "Kapat",
+    "needCalibration": "Dışa aktarmak için önce eksenleri kalibre et.",
+    "noData": "Dışa aktarılacak nokta yok."
+  },
+  "freehand": {
+    "title": "Serbest çizim",
+    "smoothing": "Yumuşatma",
+    "controls": "{{count}} kontrol noktası",
+    "hint": "Basılı tutup çiz. Kaydırıcı son çizimi yeniden uydurur."
+  },
+  "color": {
+    "title": "Çizgi rengi",
+    "pick": "Görselde çizginin rengine tıkla",
+    "tolerance": "Tolerans",
+    "matches": "{{count}} piksel eşleşiyor",
+    "swatch": "Seçilen renk"
+  },
+  "auto": {
+    "title": "Otomatik çıkarma",
+    "mode": "Mod",
+    "modeCurve": "Eğri",
+    "modeRaw": "Ham noktalar",
+    "modeMarkers": "İşaretçiler",
+    "n": "Nokta sayısı (N)",
+    "area": "Alan",
+    "areaAll": "Tüm görsel",
+    "areaSize": "{{w}}×{{h}} px",
+    "clearArea": "Alanı temizle",
+    "run": "Çıkar",
+    "added": "{{count}} parça eklendi",
+    "none": "Bu renkte çizgi bulunamadı",
+    "hint": "Tıkla: renk seç · Sürükle: arama alanı"
+  },
+  "crash": {
+    "title": "Beklenmeyen bir hata oldu",
+    "body": "Çalışman otomatik kaydedildi; sayfayı yenileyince kaldığın yerden devam edersin.",
+    "reload": "Yenile"
+  },
+  "canvas": {
+    "label": "Grafik tuvali · Araç: {{tool}}"
+  },
+  "help": {
+    "open": "Yardım",
+    "title": "Yardım",
+    "steps": "Dört adımda veri",
+    "step1": "Görseli aç: sürükle-bırak, Ctrl+V veya Görsel aç.",
+    "step2": "Kalibre et (C): eksenlerde iki x ve iki y noktasına tıkla, değerlerini yaz.",
+    "step3": "Çiz (Nokta, Doğru, Eğri, Serbest) ya da Otomatik (A) ile çizginin rengine tıklayıp Çıkar.",
+    "step4": "Dışa aktar: panoya kopyala veya CSV indir; projeyi Kaydet ile sakla.",
+    "shortcuts": "Kısayollar",
+    "keys": "Tuş",
+    "action": "İşlem",
+    "guide": "Kullanım kılavuzu",
+    "version": "Sürüm {{version}}",
+    "close": "Kapat",
+    "offline": "İnternet olmadan da çalışır; çalışman tarayıcıda otomatik saklanır.",
+    "k": {
+      "tools": "V C P L S F I A",
+      "toolsText": "Araçlar: Seç, Kalibrasyon, Nokta, Doğru, Eğri, Serbest, Damlalık, Otomatik",
+      "snap": "G",
+      "snapText": "Snap aç/kapa",
+      "undo": "Ctrl+Z / Ctrl+Y",
+      "undoText": "Geri al / yinele",
+      "delete": "Delete",
+      "deleteText": "Seçileni sil",
+      "arrows": "← ↑ → ↓ (Shift: 10)",
+      "arrowsText": "Seçileni 1 ekran pikseli kaydır",
+      "n": "+ / −",
+      "nText": "Seçili parçanın N'i",
+      "enter": "Enter / Esc",
+      "enterText": "Çizimi bitir / iptal",
+      "pan": "Space + sürükle, orta tuş",
+      "panText": "Kaydır",
+      "wheel": "Tekerlek",
+      "wheelText": "Yakınlaştır",
+      "help": "?",
+      "helpText": "Bu pencere"
+    }
+  },
+  "example": {
+    "open": "Örnek projeyi aç"
+  },
+  "update": {
+    "ready": "Yeni sürüm hazır. Çalışman kayıtlı; yenileyince güncellenir.",
+    "reload": "Yenile",
+    "later": "Sonra"
   }
 }

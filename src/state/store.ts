@@ -8,24 +8,45 @@ import {
 } from '../core/calibrationDraft';
 import {
   addPart, addSeries as addSeriesCmd, appendPoint, deletePart, deleteSeries as deleteSeriesCmd, deleteVertices,
-  movePoints, sameCalibration, setCalibration, setN, setSeriesLocked as setSeriesLockedCmd,
+  insertControl, joinEnds, movePoints, replaceControls, reversePart, setDetached, setSeriesDetect, replaceExtracted, setJointKind, setOrder, setPointPosition, splitJoint, sameCalibration, setCalibration, setN, setSeriesLocked as setSeriesLockedCmd,
   setSeriesProps as setSeriesPropsCmd,
 } from '../core/commands';
+import { createTransform } from '../core/calibration';
+import {
+  backgroundColor, DEFAULT_TOLERANCE, parseHex, pixelAt, snapToLine, toHex, type Rgb, type RgbaImage,
+} from '../core/color';
+import { createLocalColorEngine, type ColorEngine } from '../worker/colorEngine';
+import { DEFAULT_EXTRACT_N, EXTRACT_N_MAX, EXTRACT_N_MIN } from '../core/detect';
+import { controlCountFor, DEFAULT_SMOOTHING, fitControls, strokeLength } from '../core/freehand';
+import { nearestOnSpline } from '../core/curveQuery';
+import { findJoinTarget } from '../core/joinTarget';
+import { JointError, jointAt } from '../core/joints';
 import { apply, createHistory, redo, undo, type History } from '../core/history';
+import { vertexPosition } from '../core/vertices';
+import { MAX_DIGITS } from '../core/export';
 import { createProject, createSeries, lineOf, pointsOf, splineOf } from '../core/model';
-import type { AxisScale, PointRef, Project, ProjectImage, Series, Vec2 } from '../core/types';
+import type { AxisScale, EndName, ExportSettings, ExtractMode, JointKind, PointRef, Project, ProjectImage, Series, SortOrder, Vec2 } from '../core/types';
 import {
   combineSelection, EMPTY_SELECTION, pruneSelection, selectionParts, selectionRefs, type PartKey, type Selection,
 } from './selection';
 
 export type { PartKey, Selection } from './selection';
-export type Tool = 'select' | 'calibrate' | 'point' | 'line' | 'spline';
-export type Drawing = { tool: 'point'; partId: string } | { tool: 'line' | 'spline'; points: Vec2[] } | null;
+export type Tool = 'select' | 'calibrate' | 'point' | 'line' | 'spline' | 'freehand' | 'eyedropper' | 'auto';
+export type Drawing =
+  | { tool: 'point'; partId: string }
+  | { tool: 'line' | 'spline' | 'freehand'; points: Vec2[] }
+  | null;
 
 /** Colours given to new series, in order. */
 export const PALETTE = ['#e8590c', '#1971c2', '#2f9e44', '#9c36b5', '#c92a2a', '#0c8599', '#f08c00', '#5f3dc4'] as const;
 export const N_MIN = 2;
 export const N_MAX = 1000;
+export const DEFAULT_EXPORT: ExportSettings = { decimal: '.', digits: 6, layout: 'wide' };
+
+/** The project as saved: the undoable project plus the export settings, which live outside the history. */
+export function currentProject(s: Pick<AppState, 'history' | 'exportSettings'>): Project {
+  return { ...s.history.present, export: s.exportSettings };
+}
 
 export interface AppState {
   history: History;
@@ -36,6 +57,9 @@ export interface AppState {
   cursor: Vec2 | null;
   /** i18n key of the message to show, if any. */
   error: string | null;
+  /** The help dialog is open. */
+  helpOpen: boolean;
+  setHelpOpen(open: boolean): void;
   tool: Tool;
   /** The calibration being edited; non-null exactly while the calibrate tool is active. */
   calDraft: CalDraft | null;
@@ -43,6 +67,42 @@ export interface AppState {
   activeSeriesId: string | null;
   selection: Selection;
   drawing: Drawing;
+  /** The image's pixels for colour tools; null when they could not be read. */
+  pixels: RgbaImage | null;
+  /** Most common colour of the image, for snapping without a picked colour. */
+  background: Rgb | null;
+  snapEnabled: boolean;
+  toggleSnap(): void;
+  /**
+   * Where a dropped point lands: on the centre line of the nearest matching line within `radius`
+   * image px, in the colour of series `seriesId` (or, without one, the colour standing out most from
+   * the background). Unchanged when snapping is off, there are no pixels or nothing matches.
+   */
+  snapAt(p: Vec2, radius: number, seriesId: string | null): Vec2;
+  /** Eyedropper: the pixel colour at `p` becomes the active series' line colour. */
+  pickColor(p: Vec2): void;
+  /** Tolerance (0–100) of the active series' line colour; a slider drag is one undo step. */
+  setTolerance(t: number): void;
+  /** Auto extraction search area of the active series, from two corners (image px, clipped to the image). */
+  setArea(a: Vec2, b: Vec2): void;
+  clearArea(): void;
+  setExtractMode(mode: ExtractMode): void;
+  setExtractN(n: number): void;
+  /** Runs auto extraction for the active series; its parts replace the previous extraction's, as one undo step. */
+  extract(): Promise<void>;
+  /** Parts the last extraction made, and the project it left (the message shows while that is current). */
+  extractResult: { count: number; present: Project } | null;
+  /** How many pixels the last mask answer matched; null before the first one. */
+  maskCount: number | null;
+  /** Pixels matching the active series' line colour, or null when there is none. */
+  requestMask(): Promise<{ mask: Uint8Array; count: number; width: number; height: number } | null>;
+  /** Freehand smoothing 0–100: higher means fewer control points. */
+  smoothing: number;
+  /** Export settings; not part of the undo history. */
+  exportSettings: ExportSettings;
+  setExportSettings(patch: Partial<ExportSettings>): void;
+  /** Replaces the work with a saved project. Nothing changes when it has no image or the image cannot be decoded. */
+  loadProject(project: Project): Promise<void>;
   loadImage(image: ProjectImage): Promise<void>;
   setViewSize(width: number, height: number): void;
   zoomAt(screen: Vec2, factor: number): void;
@@ -78,21 +138,42 @@ export interface AppState {
   /** A click of a drawing tool at image point `p`; `tol` is the image-pixel distance that counts as the same spot. */
   drawClick(p: Vec2, tol: number): void;
   finishDrawing(): void;
+  /** Freehand: starts a stroke at `p` (image px). Only with the freehand tool. */
+  beginStroke(p: Vec2): void;
+  /** Adds `p` to the stroke unless it is within `minStep` image px of the last point. */
+  extendStroke(p: Vec2, minStep: number): void;
+  /** Turns the stroke into a spline of at most `controlCountFor(smoothing)` controls; a stroke shorter than `minLength` image px makes nothing. */
+  endStroke(minLength: number): void;
+  /** Sets the smoothing; the last stroke is refitted while nothing else has changed since it was drawn. */
+  setSmoothing(level: number): void;
   cancelDrawing(): void;
   select(sel: Selection, mode: 'replace' | 'toggle' | 'add'): void;
   clearSelection(): void;
   beginMove(): void;
   previewMove(delta: Vec2): void;
-  endMove(): void;
+  /** Ends the drag as one undo step; with `joinTol` (image px) a lone dragged end dropped near a free end also joins it. */
+  endMove(joinTol?: number): void;
   cancelMove(): void;
   /** Moves the selection by image pixels; consecutive nudges of the same selection make one undo step. */
   nudgeSelection(dx: number, dy: number): void;
   deleteSelection(): void;
+  splitJointAt(key: PartKey, end: EndName): void;
+  setJointKindAt(key: PartKey, end: EndName, kind: JointKind): void;
+  /** Adds a control to the spline at the curve point nearest `p` (image px) and selects it. */
+  insertControlAt(key: PartKey, p: Vec2): void;
+  /** Detaching is immediate; re-attaching discards manual edits, so `confirmDiscard` (when given) may veto it. */
+  setPartDetached(key: PartKey, on: boolean, confirmDiscard?: () => boolean): void;
+  setSeriesOrder(seriesId: string, order: SortOrder): void;
+  reverseParts(keys: PartKey[]): void;
+  /** Sets x or y of one vertex from text: data coordinates when calibrated, image pixels otherwise. Invalid text changes nothing. */
+  setVertexData(ref: PointRef, field: 'x' | 'y', text: string): void;
   setPartN(key: PartKey, n: number): void;
   stepN(dir: 1 | -1): void;
 }
 
 const ZOOM_STEP = 1.25;
+/** Search areas narrower than this (image px) are a slip of the mouse. */
+const MIN_AREA = 3;
 
 const sameText = (a: string, b: string) => {
   const x = parseNumber(a), y = parseNumber(b);
@@ -113,10 +194,22 @@ export interface StoreDeps {
   decode: (dataUrl: string) => Promise<DecodedImage>;
   /** Name for the n-th automatically created series (1-based). */
   seriesName?: (n: number) => string;
+  /** Reads the decoded image's pixels; may throw or return null (colour tools are then off). */
+  readPixels?: (d: DecodedImage) => RgbaImage | null;
+  colorEngine?: ColorEngine;
 }
 
 export function createAppStore(deps: StoreDeps): StoreApi<AppState> {
   const seriesName = deps.seriesName ?? (n => `Seri ${n}`);
+  const engine = deps.colorEngine ?? createLocalColorEngine();
+  /** Pixels and background of a freshly decoded image; also hands them to the colour engine. */
+  const pixelState = (d: DecodedImage): { pixels: RgbaImage | null; background: Rgb | null; maskCount: null } => {
+    let pixels: RgbaImage | null = null;
+    try { pixels = deps.readPixels?.(d) ?? null; } catch { pixels = null; }
+    if (!pixels) return { pixels: null, background: null, maskCount: null };
+    engine.setImage(pixels);
+    return { pixels, background: backgroundColor(pixels), maskCount: null };
+  };
   return createStore<AppState>()((set, get) => {
     /** Undo base and moved vertices of a drag in progress. */
     let move: { base: History; refs: PointRef[] } | null = null;
@@ -124,6 +217,16 @@ export function createAppStore(deps: StoreDeps): StoreApi<AppState> {
     let lastNudge: { selection: Selection; present: Project } | null = null;
     /** The series and project the last colour edit produced, so a picker drag stays one undo step. */
     let lastColor: { id: string; present: Project } | null = null;
+    /** The last freehand stroke, its part, and the project it produced, so the smoothing slider can refit it. */
+    /** The active series when it has colour settings; otherwise warns and gives null. */
+    const withDetect = (): Series | null => {
+      const s = get().history.present.series.find(q => q.id === get().activeSeriesId);
+      if (!s?.detect) { set({ error: 'error.noColor' }); return null; }
+      return s;
+    };
+    /** The series and project the last tolerance edit produced, so a slider drag stays one undo step. */
+    let lastTolerance: { id: string; present: Project } | null = null;
+    let lastStroke: { points: Vec2[]; key: PartKey; present: Project } | null = null;
 
     const commit = (fn: (p: Project) => Project) => {
       const history = apply(get().history, fn);
@@ -150,6 +253,7 @@ export function createAppStore(deps: StoreDeps): StoreApi<AppState> {
     };
     const restore = (history: History) => {
       if (history === get().history) return;
+      lastStroke = null;
       const active = get().activeSeriesId;
       set({
         history,
@@ -174,7 +278,144 @@ export function createAppStore(deps: StoreDeps): StoreApi<AppState> {
       activeSeriesId: null,
       selection: EMPTY_SELECTION,
       drawing: null,
+      exportSettings: DEFAULT_EXPORT,
+      smoothing: DEFAULT_SMOOTHING,
+      pixels: null,
+      background: null,
+      snapEnabled: false,
+      maskCount: null,
+      helpOpen: false,
+      setHelpOpen(open) { set({ helpOpen: open }); },
+      extractResult: null,
 
+      toggleSnap() { set({ snapEnabled: !get().snapEnabled }); },
+      snapAt(pt, radius, seriesId) {
+        const { snapEnabled, pixels, background } = get();
+        if (!snapEnabled || !pixels || !background) return pt;
+        const detect = seriesId ? get().history.present.series.find(q => q.id === seriesId)?.detect : undefined;
+        const target = detect ? parseHex(detect.color) : null;
+        const q = snapToLine(pixels, pt, { target, tolerance: detect?.tolerance ?? DEFAULT_TOLERANCE, radius, background });
+        return q ?? pt;
+      },
+      pickColor(pt) {
+        const pixels = get().pixels;
+        if (!pixels) { set({ error: 'error.noPixels' }); return; }
+        const c = pixelAt(pixels, pt.x, pt.y);
+        if (!c) return;
+        const t = drawTarget();
+        if (!t) return;
+        const detect = { color: toHex(c), tolerance: t.s.detect?.tolerance ?? DEFAULT_TOLERANCE };
+        commit(p => setSeriesDetect(t.prep(p), t.s.id, detect));
+        lastTolerance = null;
+        set({ activeSeriesId: t.s.id });
+      },
+      setTolerance(level) {
+        if (!Number.isFinite(level)) return;
+        const id = get().activeSeriesId;
+        const s = get().history.present.series.find(q => q.id === id);
+        if (!id || !s?.detect) return;
+        const detect = { ...s.detect, tolerance: Math.min(100, Math.max(0, Math.round(level))) };
+        const history = get().history;
+        if (lastTolerance?.id === id && lastTolerance.present === history.present) {
+          const present = setSeriesDetect(history.present, id, detect);
+          set({ history: { ...history, present, future: [] } });
+          lastTolerance = { id, present };
+          return;
+        }
+        commit(p => setSeriesDetect(p, id, detect));
+        lastTolerance = get().history === history ? null : { id, present: get().history.present };
+      },
+      setArea(a, b) {
+        const { decoded } = get();
+        const s = withDetect();
+        if (!decoded || !s) return;
+        const x0 = Math.max(0, Math.min(a.x, b.x)), x1 = Math.min(decoded.width, Math.max(a.x, b.x));
+        const y0 = Math.max(0, Math.min(a.y, b.y)), y1 = Math.min(decoded.height, Math.max(a.y, b.y));
+        if (x1 - x0 < MIN_AREA || y1 - y0 < MIN_AREA) return;
+        commit(p => setSeriesDetect(p, s.id, { area: { x: x0, y: y0, width: x1 - x0, height: y1 - y0 } }));
+      },
+      clearArea() {
+        const s = withDetect();
+        if (s?.detect?.area) commit(p => setSeriesDetect(p, s.id, { area: null }));
+      },
+      setExtractMode(mode) {
+        const s = withDetect();
+        if (s) commit(p => setSeriesDetect(p, s.id, { mode }));
+      },
+      setExtractN(n) {
+        const s = withDetect();
+        if (!s || !Number.isFinite(n)) return;
+        commit(p => setSeriesDetect(p, s.id, { n: Math.min(EXTRACT_N_MAX, Math.max(EXTRACT_N_MIN, Math.round(n))) }));
+      },
+      async extract() {
+        const pixels = get().pixels;
+        if (!pixels) { set({ error: 'error.noPixels' }); return; }
+        const s = withDetect();
+        if (!s?.detect) return;
+        if (s.locked) { set({ error: 'error.seriesLocked' }); return; }
+        if (!s.visible) { set({ error: 'error.seriesHidden' }); return; }
+        const d = s.detect;
+        const r = await engine.extract({
+          color: parseHex(d.color)!, tolerance: d.tolerance, area: d.area ?? null, mode: d.mode ?? 'curve', n: d.n ?? DEFAULT_EXTRACT_N,
+        });
+        // Drop the answer if the image or the settings changed while it was computed.
+        const now = get().history.present.series.find(q => q.id === s.id);
+        if (!r || get().pixels !== pixels || !now?.detect || now.detect !== d) return;
+        const parts = r.parts.map(pts => (r.kind === 'splines' ? splineOf(pts) : pointsOf(pts)));
+        // Finding nothing leaves the previous result alone.
+        if (parts.length === 0) { set({ extractResult: { count: 0, present: get().history.present } }); return; }
+        commit(p => replaceExtracted(p, s.id, parts));
+        set({
+          activeSeriesId: s.id,
+          selection: { parts: parts.map(q => ({ seriesId: s.id, partId: q.id })), vertices: [] },
+          extractResult: { count: parts.length, present: get().history.present },
+        });
+      },
+      async requestMask() {
+        const { pixels, activeSeriesId } = get();
+        const detect = get().history.present.series.find(q => q.id === activeSeriesId)?.detect;
+        const color = detect && parseHex(detect.color);
+        if (!pixels || !detect || !color) return null;
+        const r = await engine.mask(color, detect.tolerance);
+        if (!r) return null;
+        if (get().pixels === pixels) set({ maskCount: r.count });
+        return { ...r, width: pixels.width, height: pixels.height };
+      },
+
+      setExportSettings(patch) {
+        const cur = get().exportSettings;
+        const next = { ...cur, ...patch };
+        const d = patch.digits;
+        if (d !== undefined) next.digits = Number.isInteger(d) ? Math.min(MAX_DIGITS, Math.max(0, d)) : cur.digits;
+        if (next.decimal === cur.decimal && next.digits === cur.digits && next.layout === cur.layout) return;
+        set({ exportSettings: next });
+      },
+      async loadProject(project) {
+        if (!project.image) { set({ error: 'error.noProjectImage' }); return; }
+        let decoded: DecodedImage;
+        try {
+          decoded = await deps.decode(project.image.dataUrl);
+        } catch {
+          set({ error: 'error.decodeFailed' });
+          return;
+        }
+        const { width, height } = get().viewSize;
+        set({
+          ...pixelState(decoded),
+          history: createHistory(project),
+          exportSettings: project.export,
+          decoded,
+          viewport: fitToView(decoded.width, decoded.height, width, height),
+          cursor: null,
+          error: null,
+          tool: 'select',
+          calDraft: null,
+          selectedCal: null,
+          activeSeriesId: project.series[0]?.id ?? null,
+          selection: EMPTY_SELECTION,
+          drawing: null,
+        });
+      },
       async loadImage(image) {
         let decoded: DecodedImage;
         try {
@@ -185,6 +426,7 @@ export function createAppStore(deps: StoreDeps): StoreApi<AppState> {
         }
         const { width, height } = get().viewSize;
         set({
+          ...pixelState(decoded),
           history: createHistory({ ...createProject(), image }),
           decoded,
           viewport: fitToView(decoded.width, decoded.height, width, height),
@@ -218,6 +460,7 @@ export function createAppStore(deps: StoreDeps): StoreApi<AppState> {
 
       setTool(tool) {
         if (tool === get().tool) return;
+        lastStroke = null;
         set({
           tool,
           drawing: null,
@@ -343,6 +586,40 @@ export function createAppStore(deps: StoreDeps): StoreApi<AppState> {
         }
         set({ drawing: null });
       },
+      beginStroke(p) {
+        if (get().tool !== 'freehand' || get().drawing?.tool === 'freehand') return;
+        set({ drawing: { tool: 'freehand', points: [p] } });
+      },
+      extendStroke(p, minStep) {
+        const d = get().drawing;
+        if (d?.tool !== 'freehand') return;
+        if (dist(p, d.points[d.points.length - 1]) <= minStep) return;
+        set({ drawing: { tool: 'freehand', points: [...d.points, p] } });
+      },
+      endStroke(minLength) {
+        const d = get().drawing;
+        if (d?.tool !== 'freehand') return;
+        set({ drawing: null });
+        const controls = strokeLength(d.points) < minLength ? [] : fitControls(d.points, controlCountFor(get().smoothing));
+        if (controls.length < 2) return;
+        const t = drawTarget();
+        if (!t) return;
+        const part = splineOf(controls);
+        addAndSelect(t, part);
+        lastStroke = { points: d.points, key: { seriesId: t.s.id, partId: part.id }, present: get().history.present };
+      },
+      setSmoothing(level) {
+        if (!Number.isFinite(level)) return;
+        set({ smoothing: Math.min(100, Math.max(0, Math.round(level))) });
+        const h = get().history;
+        if (!lastStroke || lastStroke.present !== h.present) return;
+        const controls = fitControls(lastStroke.points, controlCountFor(get().smoothing));
+        if (controls.length < 2) return;
+        const present = replaceControls(h.present, lastStroke.key.seriesId, lastStroke.key.partId, controls);
+        if (present === h.present) return;
+        set({ history: { ...h, present, future: [] } });
+        lastStroke = { ...lastStroke, present };
+      },
       cancelDrawing() { if (get().drawing) set({ drawing: null }); },
 
       select(sel, mode) {
@@ -358,11 +635,19 @@ export function createAppStore(deps: StoreDeps): StoreApi<AppState> {
         const base = move.base;
         set({ history: { ...base, present: movePoints(base.present, move.refs, delta) } });
       },
-      endMove() {
+      endMove(joinTol) {
         if (!move) return;
-        const { base } = move;
-        const present = get().history.present;
+        const { base, refs } = move;
+        let present = get().history.present;
         move = null;
+        if (joinTol !== undefined && refs.length === 1) {
+          const hit = findJoinTarget(present, refs[0], joinTol);
+          if (hit) {
+            try { present = joinEnds(present, refs[0].seriesId, hit.target, hit.moving, 'corner'); } catch (e) {
+              if (!(e instanceof JointError)) throw e;
+            }
+          }
+        }
         set({ history: present === base.present ? base : apply(base, () => present) });
       },
       cancelMove() {
@@ -386,6 +671,56 @@ export function createAppStore(deps: StoreDeps): StoreApi<AppState> {
         if (sel.parts.length === 0 && sel.vertices.length === 0) return;
         commit(p => sel.parts.reduce((q, k) => deletePart(q, k.seriesId, k.partId), deleteVertices(p, sel.vertices)));
         set({ selection: EMPTY_SELECTION });
+      },
+      splitJointAt(key, end) {
+        const s = get().history.present.series.find(q => q.id === key.seriesId);
+        const joint = s && jointAt(s, [key.partId, end]);
+        if (!s || !joint) return;
+        commit(p => splitJoint(p, key.seriesId, s.joints.indexOf(joint)));
+      },
+      setJointKindAt(key, end, kind) {
+        const s = get().history.present.series.find(q => q.id === key.seriesId);
+        const joint = s && jointAt(s, [key.partId, end]);
+        if (!s || !joint || joint.kind === kind) return;
+        try {
+          commit(p => setJointKind(p, key.seriesId, s.joints.indexOf(joint), kind));
+        } catch (e) {
+          if (!(e instanceof JointError)) throw e;
+          set({ error: 'error.jointNotAllowed' });
+        }
+      },
+      insertControlAt(key, pt) {
+        const s = get().history.present.series.find(q => q.id === key.seriesId);
+        const hit = s && nearestOnSpline(s, key.partId, pt);
+        if (!s || !hit) return;
+        const before = get().history;
+        commit(p => insertControl(p, key.seriesId, key.partId, hit.index, hit.point));
+        if (get().history === before) return;
+        set({ selection: { parts: [], vertices: [{ seriesId: key.seriesId, partId: key.partId, kind: 'control', index: hit.index + 1 }] } });
+      },
+      setPartDetached(key, on, confirmDiscard) {
+        const part = get().history.present.series.find(q => q.id === key.seriesId)?.parts.find(q => q.id === key.partId);
+        if (!part || part.type === 'points' || (part.detached !== null) === on) return;
+        if (!on && confirmDiscard && !confirmDiscard()) return;
+        commit(p => setDetached(p, key.seriesId, key.partId, on));
+      },
+      setSeriesOrder(seriesId, order) { commit(p => setOrder(p, seriesId, order)); },
+      reverseParts(keys) { commit(p => keys.reduce((q, k) => reversePart(q, k.seriesId, k.partId), p)); },
+      setVertexData(ref, field, text) {
+        const p = get().history.present;
+        const cur = vertexPosition(p, ref);
+        const value = parseNumber(text);
+        if (!cur || value === null) return;
+        let pos: Vec2;
+        if (p.calibration) {
+          const t = createTransform(p.calibration);
+          const d = t.toData(cur);
+          pos = t.toPixel({ ...d, [field]: value });
+        } else {
+          pos = { ...cur, [field]: value };
+        }
+        if (!Number.isFinite(pos.x) || !Number.isFinite(pos.y)) return;
+        commit(q => setPointPosition(q, ref, pos));
       },
       setPartN(key, n) {
         if (!Number.isInteger(n)) return;

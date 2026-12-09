@@ -15,7 +15,11 @@
     "calibrate": "Calibrate (C)",
     "point": "Point (P)",
     "line": "Line (L)",
-    "spline": "Curve (S)"
+    "spline": "Curve (S)",
+    "freehand": "Freehand (F)",
+    "eyedropper": "Eyedropper (I)",
+    "snap": "Snap (G)",
+    "auto": "Auto (A)"
   },
   "panel": {
     "series": "Series",
@@ -44,14 +48,24 @@
   },
   "confirm": {
     "replaceWork": "A new image will discard the current work. Continue?",
-    "deleteSeries": "Delete series \"{{name}}\" and all its parts?"
+    "deleteSeries": "Delete series \"{{name}}\" and all its parts?",
+    "discardDetached": "Manual edits will be discarded. Continue?"
   },
   "error": {
     "notImage": "This file is not an image.",
     "decodeFailed": "The image could not be opened.",
     "dismiss": "Dismiss",
     "seriesLocked": "The active series is locked.",
-    "seriesHidden": "The active series is hidden."
+    "seriesHidden": "The active series is hidden.",
+    "jointNotAllowed": "This joint type is not allowed here.",
+    "badProject": "The project file is invalid.",
+    "newerProject": "The project was saved by a newer version.",
+    "noProjectImage": "The project has no image.",
+    "clipboardFailed": "Could not copy to the clipboard.",
+    "noPixels": "The image pixels could not be read; colour tools are unavailable.",
+    "noColor": "Click the line's colour in the image first.",
+    "autosaveFailed": "Autosave failed; use Save to keep the project in a file.",
+    "exampleFailed": "The example project could not be loaded."
   },
   "cal": {
     "title": "Calibration",
@@ -84,6 +98,131 @@
     "summaryCount": "{{type}} · {{count}}",
     "n": "Number of points (N)",
     "nLess": "Decrease N",
-    "nMore": "Increase N"
+    "nMore": "Increase N",
+    "detached": "Detach points",
+    "reverse": "Reverse direction",
+    "order": "Order",
+    "orderX": "By x",
+    "orderPath": "Along the path"
+  },
+  "joint": {
+    "start": "Start joint",
+    "end": "End joint",
+    "none": "No joint",
+    "corner": "Corner",
+    "tangent": "Tangent",
+    "split": "Split",
+    "locked": "Locked (detached points)"
+  },
+  "vertex": {
+    "title": "Point",
+    "x": "x value",
+    "y": "y value"
+  },
+  "file": {
+    "save": "Save",
+    "open": "Open project",
+    "export": "Export"
+  },
+  "export": {
+    "title": "Export",
+    "layout": "Layout",
+    "layoutWide": "Side-by-side columns",
+    "layoutLong": "Long table (series, x, y)",
+    "decimal": "Decimal separator",
+    "decimalDot": "Dot (.)",
+    "decimalComma": "Comma (,)",
+    "digits": "Digits",
+    "preview": "Preview",
+    "rows": "{{count}} rows",
+    "copy": "Copy to clipboard",
+    "copied": "Copied ✓",
+    "csv": "Download CSV",
+    "close": "Close",
+    "needCalibration": "Calibrate the axes before exporting.",
+    "noData": "There are no points to export."
+  },
+  "freehand": {
+    "title": "Freehand",
+    "smoothing": "Smoothing",
+    "controls": "{{count}} control points",
+    "hint": "Draw with the button held down. The slider refits the last stroke."
+  },
+  "color": {
+    "title": "Line colour",
+    "pick": "Click the line's colour in the image",
+    "tolerance": "Tolerance",
+    "matches": "{{count}} matching pixels",
+    "swatch": "Picked colour"
+  },
+  "auto": {
+    "title": "Auto extraction",
+    "mode": "Mode",
+    "modeCurve": "Curve",
+    "modeRaw": "Raw points",
+    "modeMarkers": "Markers",
+    "n": "Number of points (N)",
+    "area": "Area",
+    "areaAll": "Whole image",
+    "areaSize": "{{w}}×{{h}} px",
+    "clearArea": "Clear area",
+    "run": "Extract",
+    "added": "{{count}} parts added",
+    "none": "No line of this colour found",
+    "hint": "Click: pick colour · Drag: search area"
+  },
+  "crash": {
+    "title": "Something went wrong",
+    "body": "Your work was saved automatically; reload the page to carry on where you left off.",
+    "reload": "Reload"
+  },
+  "canvas": {
+    "label": "Chart canvas · Tool: {{tool}}"
+  },
+  "help": {
+    "open": "Help",
+    "title": "Help",
+    "steps": "Data in four steps",
+    "step1": "Open the image: drag and drop, Ctrl+V or Open image.",
+    "step2": "Calibrate (C): click two x and two y points on the axes and type their values.",
+    "step3": "Draw (Point, Line, Curve, Freehand) or use Auto (A): click the line's colour, then Extract.",
+    "step4": "Export: copy to the clipboard or download CSV; keep the project with Save.",
+    "shortcuts": "Shortcuts",
+    "keys": "Key",
+    "action": "Action",
+    "guide": "User guide",
+    "version": "Version {{version}}",
+    "close": "Close",
+    "offline": "Works without internet; your work is kept in the browser automatically.",
+    "k": {
+      "tools": "V C P L S F I A",
+      "toolsText": "Tools: Select, Calibrate, Point, Line, Curve, Freehand, Eyedropper, Auto",
+      "snap": "G",
+      "snapText": "Snap on/off",
+      "undo": "Ctrl+Z / Ctrl+Y",
+      "undoText": "Undo / redo",
+      "delete": "Delete",
+      "deleteText": "Delete the selection",
+      "arrows": "← ↑ → ↓ (Shift: 10)",
+      "arrowsText": "Nudge the selection by 1 screen pixel",
+      "n": "+ / −",
+      "nText": "N of the selected part",
+      "enter": "Enter / Esc",
+      "enterText": "Finish / cancel drawing",
+      "pan": "Space + drag, middle button",
+      "panText": "Pan",
+      "wheel": "Wheel",
+      "wheelText": "Zoom",
+      "help": "?",
+      "helpText": "This window"
+    }
+  },
+  "example": {
+    "open": "Open the example project"
+  },
+  "update": {
+    "ready": "A new version is ready. Your work is saved; reload to update.",
+    "reload": "Reload",
+    "later": "Later"
   }
 }

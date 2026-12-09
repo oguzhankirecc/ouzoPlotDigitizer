@@ -1,6 +1,6 @@
 # M4a — Çizim Araçları ve Seçim Uygulama Planı
 
-> **For agentic workers:** REQUIRED SUB-SKILL: Use superpowers:subagent-driven-development (recommended) or superpowers:executing-plans to implement this plan task-by-task. Steps use checkbox (`- [ ]`) syntax for tracking.
+> **For agentic workers:** REQUIRED SUB-SKILL: Use superpowers:subagent-driven-development (recommended) or superpowers:executing-plans to implement this plan task-by-task. Steps use checkbox (`- [x]`) syntax for tracking.
 
 **Goal:** Kullanıcı seri ekleyip yönetir; nokta, doğru ve eğri araçlarıyla şekilleri görsele oturtur; şekilleri ve noktaları tekli/çoklu/kutu seçimiyle seçip sürükler, ok tuşuyla kaydırır, siler; seçili parçanın N'ini değiştirir.
 
@@ -88,16 +88,16 @@ src/
 - `appendPoint(p, seriesId, partId, pt: Vec2): Project` — nokta parçasına ekler; kilitliyse aynı proje.
 - `deleteVertices(p, refs: PointRef[]): Project` — kurallar "Silme" kararındaki gibi; aynı dizideki birden çok indeksi doğru siler (büyükten küçüğe); `detached` noktası diziden çıkar.
 
-- [ ] **Step 1: Failing testler**
+- [x] **Step 1: Failing testler**
   - `vertexRefs` dört parça tipi için beklenen listeler; `vertexPosition` olmayan ref'e `null`.
   - `setSeriesProps` ad/renk/görünür yazar, aynı değerde `toBe` aynı proje; kilitli seride de çalışır. `setSeriesLocked`, `deleteSeries`.
   - `appendPoint` sıraya ekler; kilitli seride değişmez.
   - `deleteVertices`: nokta parçasından iki nokta (indeks 1 ve 3) birlikte silinir; son nokta silinince parça gider; 3 kontrollü eğriden 1 kontrol → 2 kalır; 2 kontrollüden 1 → parça gider; eklemli uç kontrol silinince eklem kalkar ve sonuç `parseProject(serializeProject(...))`'ten geçer (Review Focus 2); doğru ucu → parça gider; kilitli seride değişmez.
 
-- [ ] **Step 2: Kırmızı** — `npx vitest run src/core` → FAIL.
-- [ ] **Step 3: Uygula.**
-- [ ] **Step 4: Yeşil** — aynı komut PASS; `npm test` yeşil.
-- [ ] **Step 5: Commit** — `feat(core): seri komutları ve tepe noktası silme`
+- [x] **Step 2: Kırmızı** — `npx vitest run src/core` → FAIL.
+- [x] **Step 3: Uygula.**
+- [x] **Step 4: Yeşil** — aynı komut PASS; `npm test` yeşil.
+- [x] **Step 5: Commit** — `feat(core): seri komutları ve tepe noktası silme`
 
 ---
 
@@ -135,7 +135,7 @@ stepN(dir: 1 | -1): void;                       // seçili doğru/eğri parçala
 - Ok birleştirme: `lastNudge` = seçimin anahtarı; aynıysa önceki girdinin üstüne yazılır (`history.past` aynı kalır), başka her eylem `lastNudge = null` yapar.
 - `undo/redo`/araç değişimi: `drawing = null`, seçim `refExists` ile budanır (Review Focus 4).
 
-- [ ] **Step 1: Failing testler**
+- [x] **Step 1: Failing testler**
   - `doğru: iki tık bir doğru parçası oluşturur ve seçer; seri yoksa "Seri 1" oluşur`
   - `kısa doğru (3 px altı) oluşmaz`
   - `eğri: tıklar kontrol ekler; son noktaya tık bitirir; aynı yere çift tık yinelenen nokta eklemez` (Review Focus 1) — `screenTol` ile `scale` dikkate alınır
@@ -149,10 +149,10 @@ stepN(dir: 1 | -1): void;                       // seçili doğru/eğri parçala
   - `geri al çizimi iptal eder ve seçimi budar` (Review Focus 4)
   - `kilitli serinin parçası seçime girmez`
 
-- [ ] **Step 2: Kırmızı** — `npx vitest run src/state` → FAIL.
-- [ ] **Step 3: Uygula.**
-- [ ] **Step 4: Yeşil** — PASS; `npm test` yeşil.
-- [ ] **Step 5: Commit** — `feat(state): çizim araçları, seçim ve taşıma`
+- [x] **Step 2: Kırmızı** — `npx vitest run src/state` → FAIL.
+- [x] **Step 3: Uygula.**
+- [x] **Step 4: Yeşil** — PASS; `npm test` yeşil.
+- [x] **Step 5: Commit** — `feat(state): çizim araçları, seçim ve taşıma`
 
 ---
 
@@ -167,14 +167,14 @@ stepN(dir: 1 | -1): void;                       // seçili doğru/eğri parçala
 - `drawSeries(ctx, p, v, dpr, selection)`, `drawDrawing(ctx, drawing, cursor, color, v, dpr)`, `drawBox(ctx, a, b, dpr)`.
 - `Scene`'e `project`, `selection`, `drawing`, `cursorScreen`, `box` (hepsi opsiyonel).
 
-- [ ] **Step 1: Failing testler**
+- [x] **Step 1: Failing testler**
   - `hitTest`: uç noktaya 8 px içi `vertex`; doğrunun ortasına 5 px `part`, 7 px `null`; üst üste iki seride sonraki kazanır; gizli ve kilitli seri `null`; nokta parçasının gövdesi yok.
   - `verticesInBox`: kutu içindeki uçlar ve kontroller; gizli/kilitli seri dışarıda; ters köşelerle (b < a) aynı sonuç.
   - `drawSeries` (sahte bağlam): gizli seri hiç `stroke` üretmez; seçili parçanın tutamaçları çizilir (`strokeRect` sayısı = tepe noktası sayısı), seçili olmayanınki çizilmez; örnek nokta sayısı kadar `arc`.
   - `drawDrawing`: doğru aracında bir nokta + imleç → bir `lineTo`; eğri aracında 2 nokta + imleç → `splineToPolyline` önizlemesi (`lineTo` > 2).
 
-- [ ] **Step 2–4:** `npx vitest run src/canvas` kırmızı → uygula → yeşil; `npm test` yeşil.
-- [ ] **Step 5: Commit** — `feat(canvas): seri çizimi ve isabet testi`
+- [x] **Step 2–4:** `npx vitest run src/canvas` kırmızı → uygula → yeşil; `npm test` yeşil.
+- [x] **Step 5: Commit** — `feat(canvas): seri çizimi ve isabet testi`
 
 ---
 
@@ -186,7 +186,7 @@ stepN(dir: 1 | -1): void;                       // seçili doğru/eğri parçala
 
 Davranış: Space/orta tuş kaydırması her şeyden önce gelir (değişmez). `calibrate` M3'teki gibi. `point/line/spline`: sol tık `drawClick(img, 3 / scale)`; doğru aracında basılı sürükleyip bırakmak ikinci ucu bırakılan yere koyar. `select`: tepe noktası/gövde isabeti → seçim (Shift: toggle); seçili öğeye basıp 3 px sürükleme → `beginMove`/`previewMove`/`endMove`, tepe noktasında `delta = imleç − noktanın başlangıcı`; boşluktan sürükleme → kutu (Shift: ekle); boşluğa tık → seçimi temizle. `pointercancel` → `cancelMove`, kutu iptal.
 
-- [ ] **Step 1: Failing testler** (`fireEvent` ile, ekran ↔ görsel `imageToScreen`)
+- [x] **Step 1: Failing testler** (`fireEvent` ile, ekran ↔ görsel `imageToScreen`)
   - `doğru aracıyla iki tık doğru çizer`; `bas-sürükle-bırak da doğru çizer`
   - `eğri aracıyla üç tık + son noktaya tık eğriyi bitirir`
   - `seç aracında uç noktayı sürükleyince nokta imlecin altına gelir, tek girdi`
@@ -195,8 +195,8 @@ Davranış: Space/orta tuş kaydırması her şeyden önce gelir (değişmez). `
   - `pointercancel sürüklemeyi geri alır`
   - `Space basılıyken sol tuş çizmez`
 
-- [ ] **Step 2–4:** kırmızı → uygula → yeşil; `npm test` yeşil.
-- [ ] **Step 5: Commit** — `feat(canvas): çizim ve seçim etkileşimi`
+- [x] **Step 2–4:** kırmızı → uygula → yeşil; `npm test` yeşil.
+- [x] **Step 5: Commit** — `feat(canvas): çizim ve seçim etkileşimi`
 
 ---
 
@@ -206,9 +206,9 @@ Davranış: Space/orta tuş kaydırması her şeyden önce gelir (değişmez). `
 
 Eklenenler: `P`/`L`/`S` araçlar; `Enter` → `finishDrawing` (nokta aracında parçayı kapatır); `Esc` sırası: yarım çizim iptal → kalibrasyon seçimi → seçim temizle → `select` aracına dön; oklar: `calDraft` seçimi varsa M3 davranışı, yoksa `nudgeSelection`; `Delete`/`Backspace` → `deleteSelection`; `+`/`=` ve `-` → `stepN`.
 
-- [ ] **Step 1: Failing testler:** P/L/S; Enter eğriyi bitirir; Esc sırası; ok tuşu seçimi ekran pikseliyle kaydırır ve basılı tutma tek girdi; Delete; `+`/`−`; metin kutusunda (seri adı, N kutusu) hiçbiri çalışmaz.
-- [ ] **Step 2–4:** kırmızı → uygula → yeşil.
-- [ ] **Step 5: Commit** — `feat(ui): çizim ve seçim kısayolları`
+- [x] **Step 1: Failing testler:** P/L/S; Enter eğriyi bitirir; Esc sırası; ok tuşu seçimi ekran pikseliyle kaydırır ve basılı tutma tek girdi; Delete; `+`/`−`; metin kutusunda (seri adı, N kutusu) hiçbiri çalışmaz.
+- [x] **Step 2–4:** kırmızı → uygula → yeşil.
+- [x] **Step 5: Commit** — `feat(ui): çizim ve seçim kısayolları`
 
 ---
 
@@ -238,24 +238,26 @@ i18n anahtarları (TR / EN):
 | `error.seriesLocked` | Etkin seri kilitli. | The active series is locked. |
 | `error.seriesHidden` | Etkin seri gizli. | The active series is hidden. |
 
-- [ ] **Step 1: Failing testler**
+- [x] **Step 1: Failing testler**
   - `LeftPanel`: yeni seri ekler ve etkin yapar; çift tıkla ad düzenlenir, boş ad eskiye döner; renk değişir; göz/kilit düğmeleri `aria-pressed`; parçası olan seriyi silerken onay sorar (`window.confirm` sahte); parça listesi satırına tık parçayı seçer.
   - `PartCard`: tek parça seçiliyken görünür, iki parça seçiliyken görünmez; `+`/`−` düğmeleri; kutuya `'abc'`, `''`, `'12.5'` → eski değere döner, `'1'` → 2, `'100000'` → 1000 (Review Focus 5).
   - `AppShell` **kabul testi** `doğru + eğri, tek tek tıklamadan, N=20`: görsel yükle, Doğru aracıyla 2 tık, Eğri aracıyla 4 tık + Enter, her parçayı seçip kartta N=20; seride 2 parça, ikisi `n=20`, `seriesDataPoints` 40 nokta; toplam tık sayısı 8 (tek tek 40 tık yerine).
   - Araç düğmeleri `aria-pressed`; EN metinleri.
 
-- [ ] **Step 2–4:** kırmızı → uygula → yeşil; `tsc`, `oxlint`, `build` temiz.
-- [ ] **Step 5: Commit** — `feat(ui): seri paneli, parça kartı ve araç düğmeleri`
+- [x] **Step 2–4:** kırmızı → uygula → yeşil; `tsc`, `oxlint`, `build` temiz.
+- [x] **Step 5: Commit** — `feat(ui): seri paneli, parça kartı ve araç düğmeleri`
 
 ---
 
 ### Task 7: Tarayıcıda doğrulama
 
-- [ ] **Step 1:** Bilinen grafiği (M3'teki 1000×800 sentetik grafik) yapıştır, kalibre et.
-- [ ] **Step 2:** Eğriye 5 kontrolle eğri, eksene doğru çiz; N'leri değiştir; bir ucu sürükle, bir kontrolü ok tuşuyla kaydır (basılı tut → tek Ctrl+Z geri alır); kutu seçimiyle iki noktayı seçip taşı; bir kontrolü sil.
+> M4b Task 6'daki `e2e/main-flow.mjs` ile yapıldı (2026-12-09).
+
+- [x] **Step 1:** Bilinen grafiği (M3'teki 1000×800 sentetik grafik) yapıştır, kalibre et.
+- [x] **Step 2:** Eğriye 5 kontrolle eğri, eksene doğru çiz; N'leri değiştir; bir ucu sürükle, bir kontrolü ok tuşuyla kaydır (basılı tut → tek Ctrl+Z geri alır); kutu seçimiyle iki noktayı seçip taşı; bir kontrolü sil.
   Expected: şekiller görsele oturur, örnek noktalar eşit aralıklı, seçim/tutamaçlar doğru, her adım tek geri alma.
-- [ ] **Step 3:** İkinci seri ekle, kilitle, üzerinden kutu seç → seçilmez; gizle → çizilmez. EN'e geç.
-- [ ] **Step 4:** Ekran görüntüsü; `task-done`.
+- [x] **Step 3:** İkinci seri ekle, kilitle, üzerinden kutu seç → seçilmez; gizle → çizilmez. EN'e geç.
+- [x] **Step 4:** Ekran görüntüsü; `task-done`.
 
 ## Bu planın kapsamı dışında
 

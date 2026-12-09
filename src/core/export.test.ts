@@ -1,4 +1,4 @@
-import { ExportError, formatTable, seriesDataPoints } from './export';
+import { ExportError, exportFileName, exportText, formatTable, seriesDataPoints } from './export';
 import { createProject, createSeries, lineOf, pointsOf } from './model';
 import type { Calibration, Project, Series, SortOrder } from './types';
 
@@ -100,4 +100,44 @@ test('kapalı döngüde eklem noktası bir kez yazılır', () => {
 
 test('basamak aralık dışı → ExportError', () => {
   expect(() => formatTable(proj('x'), { layout: 'wide', decimal: '.', digits: 500, delimiter: '\t' })).toThrow(ExportError);
+});
+
+describe('exportText', () => {
+  const two: Project = {
+    ...createProject(), calibration: identity,
+    series: [{ ...createSeries('A', '#000'), id: 'A', parts: [{ ...lineOf({ x: 0, y: 0 }, { x: 1, y: 1 }, 2), id: 'L' }] }],
+  };
+  const settings = (decimal: '.' | ',', layout: 'wide' | 'long' = 'long', digits = 2) => ({ decimal, digits, layout });
+
+  test('panoya: sekme; CSV: ondalığa göre ayırıcı', () => {
+    expect(exportText(two, settings('.'), 'clipboard').split('\r\n')[0]).toBe('series\tx\ty');
+    expect(exportText(two, settings('.'), 'csv').split('\r\n')[0]).toBe('series,x,y');
+    const comma = exportText(two, settings(','), 'csv').split('\r\n');
+    expect(comma[0]).toBe('series;x;y');
+    expect(comma[1]).toBe('A;0,00;0,00');
+    expect(exportText(two, settings(','), 'clipboard').split('\r\n')[1]).toBe('A\t0,00\t0,00');
+  });
+
+  test('seri adında ayırıcı, tırnak ve satır sonu tırnaklanır', () => {
+    const p: Project = { ...two, series: [{ ...two.series[0], name: 'A;"B"\nC' }] };
+    const rows = exportText(p, settings(','), 'csv');
+    expect(rows.split('\r\n')[1]).toBe('"A;""B""\nC";0,00;0,00');
+  });
+
+  test('kalibrasyonsuz → ExportError', () => {
+    expect(() => exportText({ ...two, calibration: null }, settings('.'), 'csv')).toThrow(ExportError);
+  });
+});
+
+describe('exportFileName', () => {
+  test.each([
+    ['fig.1.png', 'csv', 'fig.1.csv'],
+    ['dir/a.png', 'ouzoplot.json', 'a.ouzoplot.json'],
+    ['C:\\x\\b.jpg', 'csv', 'b.csv'],
+    [null, 'csv', 'ouzoplot.csv'],
+    ['.png', 'csv', 'ouzoplot.csv'],
+    ['noext', 'csv', 'noext.csv'],
+  ] as const)('%s → %s', (name, ext, want) => {
+    expect(exportFileName(name, ext)).toBe(want);
+  });
 });

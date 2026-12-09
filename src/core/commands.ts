@@ -1,9 +1,10 @@
 import { createTransform } from './calibration';
+import { isValidDetect, normalizeDetect, sameDetect } from './detect';
 import { canJoin, isJointKindAllowed, JointError, partnerOf } from './joints';
 import { findPart, partSamples } from './model';
 import { vertexArray, type VertexKind } from './vertices';
 import type {
-  AxisCalibration, Calibration, EndName, EndRef, JointKind, Part, PointRef, Project, Series, SortOrder, Vec2,
+  AxisCalibration, Calibration, EndName, EndRef, JointKind, Part, PointRef, Project, Series, SeriesDetect, SortOrder, Vec2,
 } from './types';
 
 // All commands are pure: they return a new Project, or the same reference when
@@ -238,6 +239,36 @@ export function setSeriesLocked(p: Project, seriesId: string, locked: boolean): 
   return { ...p, series: p.series.map(q => (q.id === seriesId ? { ...q, locked } : q)) };
 }
 
+/**
+ * Merges `patch` into the series' colour-detection settings (eyedropper colour, tolerance, auto
+ * extraction area, mode, N). Throws RangeError when the result is not valid; the colour and
+ * tolerance are needed when the series has no settings yet.
+ */
+export function setSeriesDetect(p: Project, seriesId: string, patch: Partial<SeriesDetect>): Project {
+  const s0 = p.series.find(q => q.id === seriesId);
+  const merged = { ...s0?.detect, ...patch };
+  if (!isValidDetect(merged)) throw new RangeError(`invalid detect settings ${JSON.stringify(merged)}`);
+  return updateSeries(p, seriesId, s => (sameDetect(s.detect, merged) ? s : { ...s, detect: normalizeDetect(merged) }));
+}
+
+/**
+ * Puts the parts of a new auto extraction in place of the previous one's (those still there, with
+ * their joints); parts drawn by hand stay. The series must have detect settings.
+ */
+export function replaceExtracted(p: Project, seriesId: string, parts: Part[]): Project {
+  return updateSeries(p, seriesId, s => {
+    if (!s.detect) throw new RangeError(`series ${seriesId} has no detect settings`);
+    const old = new Set(s.detect.parts ?? []);
+    if (old.size === 0 && parts.length === 0) return s;
+    return {
+      ...s,
+      parts: [...s.parts.filter(q => !old.has(q.id)), ...parts],
+      joints: s.joints.filter(j => !old.has(j.a[0]) && !old.has(j.b[0])),
+      detect: { ...s.detect, parts: parts.map(q => q.id) },
+    };
+  });
+}
+
 export function deleteSeries(p: Project, seriesId: string): Project {
   if (!p.series.some(q => q.id === seriesId)) return p;
   return { ...p, series: p.series.filter(q => q.id !== seriesId) };
@@ -248,6 +279,33 @@ export function appendPoint(p: Project, seriesId: string, partId: string, pt: Ve
     const part = findPart(s, partId);
     if (part.type !== 'points') throw new RangeError(`part ${partId} is not a points part`);
     return replacePart(s, { ...part, points: [...part.points, { ...pt }] });
+  });
+}
+
+/** Replaces all controls of a spline (at least two, all finite); N and joints stay. */
+export function replaceControls(p: Project, seriesId: string, partId: string, controls: Vec2[]): Project {
+  return updateSeries(p, seriesId, s => {
+    const part = findPart(s, partId);
+    if (part.type !== 'spline') throw new RangeError(`part ${partId} is not a spline`);
+    if (controls.length < 2 || controls.some(c => !Number.isFinite(c.x) || !Number.isFinite(c.y))) {
+      throw new RangeError('a spline needs at least two finite controls');
+    }
+    return replacePart(s, { ...part, controls: controls.map(c => ({ ...c })) });
+  });
+}
+
+/** Inserts a control into a spline after control `afterIndex`; a duplicate or non-finite point changes nothing. */
+export function insertControl(p: Project, seriesId: string, partId: string, afterIndex: number, pt: Vec2): Project {
+  return updateSeries(p, seriesId, s => {
+    const part = findPart(s, partId);
+    if (part.type !== 'spline') throw new RangeError(`part ${partId} is not a spline`);
+    if (!Number.isInteger(afterIndex) || afterIndex < 0 || afterIndex > part.controls.length - 2) {
+      throw new RangeError(`no control interval #${afterIndex} in part ${partId}`);
+    }
+    if (!Number.isFinite(pt.x) || !Number.isFinite(pt.y)) return s;
+    if ([part.controls[afterIndex], part.controls[afterIndex + 1]].some(c => sameVec(c, pt))) return s;
+    const controls = [...part.controls.slice(0, afterIndex + 1), { ...pt }, ...part.controls.slice(afterIndex + 1)];
+    return replacePart(s, { ...part, controls });
   });
 }
 
