@@ -1,4 +1,5 @@
 import { useEffect, useMemo, useRef, useState } from 'react';
+import { createPortal } from 'react-dom';
 import { useTranslation } from 'react-i18next';
 import { exportFileName, exportText, seriesDataPoints } from '../core/export';
 import { currentProject, useApp, useAppStore } from '../state/store';
@@ -49,7 +50,8 @@ export function ExportDialog(props: { onClose: () => void }) {
     downloadText(name, `﻿${exportText(currentProject(store.getState()), store.getState().exportSettings, 'csv')}`, 'text/csv;charset=utf-8');
   };
 
-  return (
+  // Rendered in <body>: inside the top bar it would inherit the bar's light text and button styles.
+  return createPortal(
     <div className="modal-backdrop">
       <div ref={ref} className="modal" role="dialog" aria-modal="true" aria-label={t('export.title')} data-modal tabIndex={-1}>
         <h2>{t('export.title')}</h2>
@@ -81,7 +83,8 @@ export function ExportDialog(props: { onClose: () => void }) {
           <button type="button" onClick={props.onClose}>{t('export.close')}</button>
         </div>
       </div>
-    </div>
+    </div>,
+    document.body,
   );
 }
 

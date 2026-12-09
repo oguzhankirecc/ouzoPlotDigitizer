@@ -1,6 +1,6 @@
 # 05 — Geliştirme Yol Haritası
 
-> Durum: **Taslak, onay bekliyor** · M0–M4 tamamlandı (2026-12-09). Son güncelleme: 2026-12-08
+> Durum: **Taslak, onay bekliyor** · M0–M5 tamamlandı, **v0.1 hazır** (2026-12-09). Son güncelleme: 2026-12-08
 > Dayandığı tasarım: [01](01-amac-ve-vizyon.md) · [02](02-ozellikler.md) ·
 > [03](03-teknik-mimari.md) · [04](04-arayuz.md)
 
@@ -108,7 +108,9 @@ gösterir.
 **Kabul:** Doğru + eğriden oluşan bir seri, tek tek tıklamadan, N=20 ile
 oturtulabilir; Playwright ile ana akış testi.
 
-## M5 — Dışa aktarma, proje kaydı, tamamlanmış i18n → ★ v0.1
+## M5 — Dışa aktarma, proje kaydı, tamamlanmış i18n → ★ v0.1 ✔
+
+> Ayrıntılı plan: [plans/2026-12-09-m5-disa-aktarma-ve-proje-kaydi.md](plans/2026-12-09-m5-disa-aktarma-ve-proje-kaydi.md).
 
 - Dışa aktar penceresi: panoya kopyala (sekmeli), CSV indir; düzen, ondalık
   ayırıcı, basamak.

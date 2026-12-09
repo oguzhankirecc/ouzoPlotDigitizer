@@ -1,6 +1,6 @@
 # M5 — Dışa Aktarma, Proje Kaydı ve Otomatik Kayıt Uygulama Planı
 
-> **For agentic workers:** REQUIRED SUB-SKILL: Use superpowers:subagent-driven-development (recommended) or superpowers:executing-plans to implement this plan task-by-task. Steps use checkbox (`- [ ]`) syntax for tracking.
+> **For agentic workers:** REQUIRED SUB-SKILL: Use superpowers:subagent-driven-development (recommended) or superpowers:executing-plans to implement this plan task-by-task. Steps use checkbox (`- [x]`) syntax for tracking.
 
 **Goal:** Kullanıcı sayısallaştırdığı seriyi panoya kopyalar veya CSV indirir; projeyi `.json` olarak kaydedip açar; sekmeyi kapatıp açınca son çalışması geri gelir. Bununla v0.1 yerel olarak kullanılabilir.
 
@@ -25,7 +25,7 @@
 
 - **Dışa aktarma ayarları** (`decimal`, `digits`, `layout`) mağazada `exportSettings` olarak tutulur, geçmişe girmez; varsayılan `{ decimal: '.', digits: 6, layout: 'wide' }`. Kaydedilen dosyaya `export` alanı olarak yazılır, açılan dosyadan okunur ve otomatik kayda dahildir.
 - **Dosya adları:** görsel adının uzantısız hâli + `.csv` / `.ouzoplot.json`; ad boşsa `ouzoplot`.
-- **Pencere:** `role="dialog"`, `aria-modal`; Esc ve "Kapat" kapatır. İçerik: düzen seçici, ondalık seçici, basamak kutusu, önizleme (`<pre>`, ilk 8 satır + "{{count}} satır"), düğmeler "Panoya kopyala", "CSV indir". Kopyalama başarılıysa düğme metni kısa süre "Kopyalandı ✓" olur.
+- **Pencere:** `role="dialog"`, `aria-modal`, `document.body`'ye portal ile çizilir (üst çubuğun renk ve düğme stillerini miras almasın); Esc ve "Kapat" kapatır. İçerik: düzen seçici, ondalık seçici, basamak kutusu, önizleme (`<pre>`, ilk 8 satır + "{{count}} satır"), düğmeler "Panoya kopyala", "CSV indir". Kopyalama başarılıysa düğme metni kısa süre "Kopyalandı ✓" olur.
 - **Basamak kutusu** M4a'daki N kutusu kalıbıyla: yalnız tam sayı kabul; geçersiz (`""`, `"abc"`, `"2.5"`, `"-1"`) eskiye döner; `> 15` 15'e çekilir.
 - **Ondalık ayırıcı** değişince CSV/TSV yeniden üretilir; arayüz dili ondalık ayırıcıyı etkilemez.
 - **Proje aç:** dosya seçici (`accept=".json,application/json"`). Çalışma varsa `confirm.replaceWork`. Okuma/ayrıştırma hatası → `error.badProject`; dosya sürümü yeniyse `error.newerProject`; `image === null` → `error.noProjectImage`; görsel çözülemezse `error.decodeFailed`. Açılan proje geçmişi sıfırlar, ilk seri etkin olur, araç Seç.
@@ -75,15 +75,15 @@ e2e/
 - Produces: `exportText(p: Project, s: ExportSettings, target: 'clipboard' | 'csv'): string` — `target==='clipboard'` → ayırıcı `'\t'`; `'csv'` → `s.decimal === ',' ? ';' : ','`; `formatTable`'ı `{ layout, decimal, digits, delimiter }` ile çağırır. Kalibrasyon yoksa `ExportError`.
 - Produces: `exportFileName(imageName: string | null, ext: 'csv' | 'ouzoplot.json'): string` — görsel adının son uzantısı atılır (`"fig.1.png"` → `"fig.1"`), yol ayırıcıları temizlenir; boş/null → `"ouzoplot"`; sonuç `"<ad>.<ext>"`.
 
-- [ ] **Step 1: Failing testler**
+- [x] **Step 1: Failing testler**
   - Kalibreli, tek seri `y = 2x + 1` iki noktalı proje; `exportText(…, {decimal:'.',digits:2,layout:'long'}, 'clipboard')` ilk satır `"series\tx\ty"`; `'csv'` + ondalık `','` → ayırıcı `;` ve sayılar `0,00` biçiminde; `'csv'` + `'.'` → `,` (**Focus 2**).
   - Seri adı `A;"B"\nC` ile `'csv'` + `decimal ','` → ad hücresi `"A;""B""\nC"` (**Focus 1**).
   - Kalibrasyonsuz proje → `ExportError`.
   - `exportFileName('fig.1.png','csv') === 'fig.1.csv'`; `('dir/a.png','ouzoplot.json') === 'a.ouzoplot.json'`; `(null,'csv') === 'ouzoplot.csv'`; `('.png','csv') === 'ouzoplot.csv'`.
-- [ ] **Step 2:** `npx vitest run src/core/export.test.ts` → FAIL.
-- [ ] **Step 3: Uygula** — iki fonksiyon `export.ts` içinde.
-- [ ] **Step 4:** testler yeşil; `npx tsc -b` temiz.
-- [ ] **Step 5: Commit** — `feat(core): hedefe göre dışa aktarma metni ve dosya adı`
+- [x] **Step 2:** `npx vitest run src/core/export.test.ts` → FAIL.
+- [x] **Step 3: Uygula** — iki fonksiyon `export.ts` içinde.
+- [x] **Step 4:** testler yeşil; `npx tsc -b` temiz.
+- [x] **Step 5: Commit** — `feat(core): hedefe göre dışa aktarma metni ve dosya adı`
 
 ---
 
@@ -99,13 +99,13 @@ e2e/
   - `loadProject(project: Project): Promise<void>` — `project.image` yoksa `error = 'error.noProjectImage'` ve hiçbir şey değişmez; görsel `deps.decode` ile çözülemezse `'error.decodeFailed'`; başarıda geçmiş sıfırlanır (`present = project`), `exportSettings = project.export`, görünüm sığdırılır, `tool='select'`, `calDraft=null`, `activeSeriesId = project.series[0]?.id ?? null`, seçim boş, `drawing=null`, `error=null`.
 - Produces: `currentProject(s: Pick<AppState,'history'|'exportSettings'>): Project` — `{ ...s.history.present, export: s.exportSettings }`.
 
-- [ ] **Step 1: Failing testler** (store + sahte decode, M4 kalıbı)
+- [x] **Step 1: Failing testler** (store + sahte decode, M4 kalıbı)
   - Varsayılan `exportSettings`; `setExportSettings({decimal:','})` yalnız onu değiştirir; `digits: 99999` → 15, `-1` → 0, `2.5` ve `NaN` → değişmez (**Focus 3**); geçmiş uzunluğu aynı ve `undo()` ayarı geri almaz.
   - `loadProject`: iki serili proje yüklenir → `history.present.series` iki, `past` boş, `activeSeriesId` ilk seri, `exportSettings` dosyadan, `tool==='select'`.
   - `loadProject({...image:null})` → `error==='error.noProjectImage'`, önceki `history` referansı aynı (**Focus 4**); decode reddedilirse `'error.decodeFailed'`, geçmiş aynı.
   - `currentProject` `export` alanı `exportSettings`'e eşit ve `serializeProject` → `parseProject` döngüsünden geçer.
-- [ ] **Step 2–4:** kırmızı → uygula (`loadImage` ile ortak "kur" yardımcısı çıkarılabilir) → yeşil; `tsc -b`, `oxlint` temiz.
-- [ ] **Step 5: Commit** — `feat(state): dışa aktarma ayarları ve proje yükleme`
+- [x] **Step 2–4:** kırmızı → uygula (`loadImage` ile ortak "kur" yardımcısı çıkarılabilir) → yeşil; `tsc -b`, `oxlint` temiz.
+- [x] **Step 5: Commit** — `feat(state): dışa aktarma ayarları ve proje yükleme`
 
 ---
 
@@ -118,15 +118,15 @@ e2e/
 - Produces: `restoreAutosave(store: StoreApi<AppState>, storage: ProjectStorage): Promise<boolean>` — `decoded` zaten varsa dokunmaz, `false`. Kayıt yoksa `false`. `parseProject` + `loadProject`; ayrıştırma hatası veya `error` set edilirse kaydı `clear()` eder, hatayı mağazadan siler (`clearError`), `false`.
 - Produces: `startAutosave(store: StoreApi<AppState>, storage: ProjectStorage, delayMs = 600): () => void` — `history.present`, `exportSettings` değişince, **`decoded !== null` iken**, `delayMs` sonra `serializeProject(currentProject(state))` yazar; ardışık değişiklikler tek yazma; dönen fonksiyon aboneliği ve bekleyen zamanlayıcıyı iptal eder.
 
-- [ ] **Step 1: Failing testler** (`vi.useFakeTimers`, bellek depolama, `createAppStore` + sahte decode)
+- [x] **Step 1: Failing testler** (`vi.useFakeTimers`, bellek depolama, `createAppStore` + sahte decode)
   - Görsel yokken değişiklik hiçbir şey yazmaz; boş depolamaya açılışta `value === null` kalır (**Focus 5**).
   - Görsel yüklenip seri eklenince `delayMs` dolmadan yazılmaz, dolunca `value` `parseProject`'ten geçer ve seriyi içerir; 10 hızlı değişiklik → tek `save` çağrısı (sayaçlı sarmalayıcıyla).
   - `setExportSettings` da yazdırır; dönen iptal fonksiyonu sonrası yazma olmaz.
   - `restoreAutosave`: önce bir mağazadan kaydedilen metinle yeni mağazada seri ve görsel geri gelir, `true`; `decoded` doluyken `false` ve değişmez; `value: 'bozuk{'` → `false`, `value === null` (temizlendi), `error === null`, çökme yok (**Focus 5**); `image:null` içeren geçerli dosya → `false`, temizlendi.
   - IndexedDB tanımsız ortamda (`jsdom`) `createIdbStorage().load()` → `null`, `save()` hata fırlatmaz.
-- [ ] **Step 2–3:** kırmızı → uygula. `main.tsx`: `restoreAutosave(...).finally(() => startAutosave(...))` (geri yükleme bitmeden yazma başlamaz).
-- [ ] **Step 4:** yeşil; `build` temiz.
-- [ ] **Step 5: Commit** — `feat(state): IndexedDB ile otomatik kayıt ve geri yükleme`
+- [x] **Step 2–3:** kırmızı → uygula. `main.tsx`: `restoreAutosave(...).finally(() => startAutosave(...))` (geri yükleme bitmeden yazma başlamaz).
+- [x] **Step 4:** yeşil; `build` temiz.
+- [x] **Step 5: Commit** — `feat(state): IndexedDB ile otomatik kayıt ve geri yükleme`
 
 ---
 
@@ -167,7 +167,7 @@ i18n anahtarları (TR / EN):
 | `error.noProjectImage` | Projede görsel yok. | The project has no image. |
 | `error.clipboardFailed` | Panoya kopyalanamadı. | Could not copy to the clipboard. |
 
-- [ ] **Step 1: Failing testler**
+- [x] **Step 1: Failing testler**
   - `keys.test.ts`: `tr.json` ve `en.json`'un düzleştirilmiş anahtar kümeleri **aynı**; hiçbir değer boş.
   - `ExportDialog`: kalibresizde `export.needCalibration` görünür, "Panoya kopyala" ve "CSV indir" `disabled`; kalibreli ama noktasız (seri yok) → `export.noData`, pasif.
   - Kalibreli iki noktalı doğru (N=2): önizleme `<pre>` başlık satırını ve iki satırı içerir; düzen `long`'a geçince ilk satır `series\tx\ty` (önizleme TSV); ondalık `,` seçilince önizlemede `,`'li sayılar; basamak `2` → `0.00` biçimi; ayarlar `store.exportSettings`'e yazılır.
@@ -177,8 +177,8 @@ i18n anahtarları (TR / EN):
   - Esc ve "Kapat" diyaloğu kapatır; Esc'in `useShortcuts` ile çakışmaması için diyalog açıkken kısayollar çalışmaz (diyaloğa `data-modal` konur, `useShortcuts` `[role=dialog]` içinde odak varken tuşları yok sayar).
   - `FileMenu`: görsel yokken Kaydet/Dışa aktar pasif, Proje aç aktif. Kaydet → `downloadText` `…ouzoplot.json`, içerik `parseProject`'ten geçer ve `export` alanı güncel ayarlar. Proje aç: geçerli dosya (önceki testte kaydedilen) → seriler yüklenir; çalışma varken `window.confirm` reddedilirse hiçbir şey olmaz; `"bozuk{"`, `{"format":"x"}`, `version: 99` ve `image:null` dosyaları → sırasıyla `error.badProject`, `error.badProject`, `error.newerProject`, `error.noProjectImage`; **her birinde `history` referansı değişmez** (**Focus 4**).
   - EN metinleri.
-- [ ] **Step 2–4:** kırmızı → uygula → yeşil; `tsc -b`, `oxlint`, `build` temiz. Hata eşlemesi: `ProjectFileError` iletisi `newer version` içeriyorsa `error.newerProject`, değilse `error.badProject`.
-- [ ] **Step 5: Commit** — `feat(ui): proje kaydet/aç ve dışa aktarma penceresi`
+- [x] **Step 2–4:** kırmızı → uygula → yeşil; `tsc -b`, `oxlint`, `build` temiz. Hata eşlemesi: `ProjectFileError` iletisi `newer version` içeriyorsa `error.newerProject`, değilse `error.badProject`.
+- [x] **Step 5: Commit** — `feat(ui): proje kaydet/aç ve dışa aktarma penceresi`
 
 ---
 
@@ -186,11 +186,11 @@ i18n anahtarları (TR / EN):
 
 **Files:** Create `e2e/harness.mjs`, `e2e/export-flow.mjs`; Modify `e2e/main-flow.mjs`, `docs/05-yol-haritasi.md`, `.gitignore`
 
-- [ ] **Step 1:** `main-flow.mjs`'teki sunucu başlatma, tarayıcı açma, sentetik grafik yükleme, `P/click/drag/readout` ve `ok` yardımcılarını `harness.mjs`'e taşı; `main-flow.mjs` onu kullanır ve **hâlâ OK** verir.
-- [ ] **Step 2:** `export-flow.mjs` (yalnız arayüz üzerinden): kalibre et (M4 ile aynı) → Doğru (N=5, iki uç eksen üstünde) + Eğri (N=20) çiz → "Dışa aktar" → önizleme satır sayısı beklenenle (`1 + 5 + 20`, eklem yok) eşleşir → "Panoya kopyala" (`context.grantPermissions(['clipboard-read','clipboard-write'])`; `navigator.clipboard.readText()` ile doğrula: satır sayısı ve ilk veri satırında iki sayı) → "CSV indir" (`page.waitForEvent('download')`, dosya adı `grafik.csv`, içerik `﻿` ile başlar, `x,y` sütun sayısı 4) → ondalık `,` yap, CSV ayırıcısı `;` → Kapat → "Kaydet" (indirilen `.ouzoplot.json` `parseProject`'e uygun: sayfada değil, betikte `JSON.parse` + `format==='ouzoplot'`) → **sayfayı yenile** → otomatik kayıtla görsel, seri ve kalibrasyon geri gelir (sol panelde "Doğru · N=5", "Eğri · N=20"; durum çubuğunda "Kalibre ✓") → yeni sayfada kaydedilen dosyayı "Proje aç" girişiyle yükle (çalışma varsa `page.on('dialog')` ile kabul) → aynı seriler.
-- [ ] **Step 3:** `node e2e/main-flow.mjs` ve `node e2e/export-flow.mjs` ikisi de `OK`; ekran görüntüleri `e2e/out/` altında (dışa aktarma penceresi dahil) gözle doğrulanır; dil EN'e alınınca pencere metinleri İngilizce.
-- [ ] **Step 4:** `npm test`, `npx tsc -b`, `npm run lint`, `npm run build` temiz.
-- [ ] **Step 5:** Yol haritasında M5 "tamam", durum satırına "v0.1 hazır". **Commit** — `test(e2e): M5 dışa aktarma ve kayıt akışı; v0.1`
+- [x] **Step 1:** `main-flow.mjs`'teki sunucu başlatma, tarayıcı açma, sentetik grafik yükleme, `P/click/drag/readout` ve `ok` yardımcılarını `harness.mjs`'e taşı; `main-flow.mjs` onu kullanır ve **hâlâ OK** verir.
+- [x] **Step 2:** `export-flow.mjs` (yalnız arayüz üzerinden): kalibre et (M4 ile aynı) → Doğru (N=5, iki uç eksen üstünde) + Eğri (N=20) çiz → "Dışa aktar" → önizleme satır sayısı beklenenle (`1 + 5 + 20`, eklem yok) eşleşir → "Panoya kopyala" (`context.grantPermissions(['clipboard-read','clipboard-write'])`; `navigator.clipboard.readText()` ile doğrula: satır sayısı ve ilk veri satırında iki sayı) → "CSV indir" (`page.waitForEvent('download')`, dosya adı `grafik.csv`, içerik `﻿` ile başlar, iki sütun (tek seri)) → ondalık `,` yap, CSV ayırıcısı `;` → Kapat → "Kaydet" (indirilen `.ouzoplot.json` `parseProject`'e uygun: sayfada değil, betikte `JSON.parse` + `format==='ouzoplot'`) → **sayfayı yenile** → otomatik kayıtla görsel, seri ve kalibrasyon geri gelir (sol panelde "Doğru · N=5", "Eğri · N=20"; durum çubuğunda "Kalibre ✓") → yeni sayfada kaydedilen dosyayı "Proje aç" girişiyle yükle (çalışma varsa `page.on('dialog')` ile kabul) → aynı seriler.
+- [x] **Step 3:** `node e2e/main-flow.mjs` ve `node e2e/export-flow.mjs` ikisi de `OK`; ekran görüntüleri `e2e/out/` altında (dışa aktarma penceresi dahil) gözle doğrulanır; dil EN'e alınınca pencere metinleri İngilizce.
+- [x] **Step 4:** `npm test`, `npx tsc -b`, `npm run lint`, `npm run build` temiz.
+- [x] **Step 5:** Yol haritasında M5 "tamam", durum satırına "v0.1 hazır". **Commit** — `test(e2e): M5 dışa aktarma ve kayıt akışı; v0.1`
 
 ## Bu planın kapsamı dışında
 
