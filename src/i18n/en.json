@@ -215,7 +215,8 @@
       "wheelText": "Zoom",
       "help": "?",
       "helpText": "This window"
-    }
+    },
+    "source": "Source code (AGPL-3.0)"
   },
   "example": {
     "open": "Open the example project"

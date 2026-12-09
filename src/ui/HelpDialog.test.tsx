@@ -16,6 +16,7 @@ test('Yardım düğmesi pencereyi açar: adımlar, kısayollar, sürüm; Esc kap
   expect(dlg).toHaveTextContent('Snap aç/kapa');
   expect(dlg).toHaveTextContent('Sürüm 1.0.0');
   expect(screen.getByRole('link', { name: 'Kullanım kılavuzu' })).toHaveAttribute('href', expect.stringContaining('kullanim-kilavuzu.md'));
+  expect(screen.getByRole('link', { name: 'Kaynak kodu (AGPL-3.0)' })).toHaveAttribute('href', 'https://github.com/oguzhankirecc/ouzoPlotDigitizer');
   fireEvent.keyDown(window, { key: 'Escape' });
   expect(screen.queryByRole('dialog')).toBeNull();
 });

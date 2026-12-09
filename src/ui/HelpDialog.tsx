@@ -7,6 +7,8 @@ const GUIDE = {
   tr: 'https://github.com/oguzhankirecc/ouzoPlotDigitizer/blob/main/docs/kullanim-kilavuzu.md',
   en: 'https://github.com/oguzhankirecc/ouzoPlotDigitizer/blob/main/docs/user-guide.md',
 };
+/** AGPL-3.0 §13: users of the hosted app are offered its source. */
+const SOURCE = 'https://github.com/oguzhankirecc/ouzoPlotDigitizer';
 const KEYS = ['tools', 'snap', 'undo', 'delete', 'arrows', 'n', 'enter', 'pan', 'wheel', 'help'] as const;
 
 /** Short how-to, keyboard shortcuts, guide link and version. */
@@ -44,6 +46,7 @@ export function HelpDialog() {
         </table>
         <div className="modal-actions">
           <a href={GUIDE[i18n.language === 'tr' ? 'tr' : 'en']} target="_blank" rel="noreferrer">{t('help.guide')}</a>
+          <a href={SOURCE} target="_blank" rel="noreferrer">{t('help.source')}</a>
           <span className="muted">{t('help.version', { version: __APP_VERSION__ })}</span>
           <span className="spacer" />
           <button type="button" className="primary" onClick={close}>{t('help.close')}</button>

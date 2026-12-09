@@ -215,7 +215,8 @@
       "wheelText": "Yakınlaştır",
       "help": "?",
       "helpText": "Bu pencere"
-    }
+    },
+    "source": "Kaynak kodu (AGPL-3.0)"
   },
   "example": {
     "open": "Örnek projeyi aç"
