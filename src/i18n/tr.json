@@ -63,7 +63,8 @@
     "noProjectImage": "Projede görsel yok.",
     "clipboardFailed": "Panoya kopyalanamadı.",
     "noPixels": "Görselin pikselleri okunamadı; renk araçları kullanılamaz.",
-    "noColor": "Önce görselde çizginin rengine tıkla."
+    "noColor": "Önce görselde çizginin rengine tıkla.",
+    "autosaveFailed": "Otomatik kayıt yapılamadı; projeyi Kaydet ile dosyaya al."
   },
   "cal": {
     "title": "Kalibrasyon",
@@ -168,5 +169,10 @@
     "added": "{{count}} parça eklendi",
     "none": "Bu renkte çizgi bulunamadı",
     "hint": "Tıkla: renk seç · Sürükle: arama alanı"
+  },
+  "crash": {
+    "title": "Beklenmeyen bir hata oldu",
+    "body": "Çalışman otomatik kaydedildi; sayfayı yenileyince kaldığın yerden devam edersin.",
+    "reload": "Yenile"
   }
 }

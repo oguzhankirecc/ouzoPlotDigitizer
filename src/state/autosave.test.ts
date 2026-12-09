@@ -98,3 +98,25 @@ test('IndexedDB yokken (jsdom) sessiz no-op', async () => {
   await expect(idb.save('x')).resolves.toBeUndefined();
   await expect(idb.clear()).resolves.toBeUndefined();
 });
+
+test('kayıt başarısız olursa bir kez uyarı; sonraki başarılı kayıt uyarıyı yeniden kurar', async () => {
+  let fail = true;
+  const storage: ProjectStorage = { load: async () => null, clear: async () => {}, save: async () => { if (fail) throw new Error('quota'); } };
+  const store = mk();
+  await store.getState().loadImage(image);
+  startAutosave(store, storage, 600);
+  store.getState().addSeries();
+  await vi.advanceTimersByTimeAsync(700);
+  expect(store.getState().error).toBe('error.autosaveFailed');
+  store.getState().clearError();
+  store.getState().addSeries();
+  await vi.advanceTimersByTimeAsync(700);
+  expect(store.getState().error).toBeNull();
+  fail = false;
+  store.getState().addSeries();
+  await vi.advanceTimersByTimeAsync(700);
+  fail = true;
+  store.getState().addSeries();
+  await vi.advanceTimersByTimeAsync(700);
+  expect(store.getState().error).toBe('error.autosaveFailed');
+});

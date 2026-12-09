@@ -91,3 +91,5 @@ button.primary { background: var(--ink); color: #fff; border-color: var(--ink); 
 .color-swatch { width: 18px; height: 18px; border-radius: 4px; border: 1px solid rgba(0, 0, 0, 0.25); }
 button.link { border: none; background: none; padding: 0 0 0 8px; color: #1971c2; text-decoration: underline; cursor: pointer; font: inherit; }
 .part-card > button.primary { width: 100%; margin-top: 6px; }
+.crash { max-width: 520px; margin: 15vh auto; padding: 24px; text-align: center; }
+.crash h1 { font-size: 20px; }

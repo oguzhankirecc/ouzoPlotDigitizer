@@ -29,13 +29,24 @@ export async function restoreAutosave(store: StoreApi<AppState>, storage: Projec
  */
 export function startAutosave(store: StoreApi<AppState>, storage: ProjectStorage, delayMs = 600): () => void {
   let timer: ReturnType<typeof setTimeout> | undefined;
+  /** Warn once per run of failures (e.g. storage full), not on every edit. */
+  let warned = false;
+  const save = async (text: string) => {
+    try {
+      await storage.save(text);
+      warned = false;
+    } catch {
+      if (!warned) store.setState({ error: 'error.autosaveFailed' });
+      warned = true;
+    }
+  };
   const unsubscribe = store.subscribe((s, prev) => {
     if (s.history.present === prev.history.present && s.exportSettings === prev.exportSettings) return;
     if (!s.decoded) return;
     clearTimeout(timer);
     timer = setTimeout(() => {
       const state = store.getState();
-      if (state.decoded) void storage.save(serializeProject(currentProject(state)));
+      if (state.decoded) void save(serializeProject(currentProject(state)));
     }, delayMs);
   });
   return () => { unsubscribe(); clearTimeout(timer); };

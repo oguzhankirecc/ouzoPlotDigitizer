@@ -63,7 +63,8 @@
     "noProjectImage": "The project has no image.",
     "clipboardFailed": "Could not copy to the clipboard.",
     "noPixels": "The image pixels could not be read; colour tools are unavailable.",
-    "noColor": "Click the line's colour in the image first."
+    "noColor": "Click the line's colour in the image first.",
+    "autosaveFailed": "Autosave failed; use Save to keep the project in a file."
   },
   "cal": {
     "title": "Calibration",
@@ -168,5 +169,10 @@
     "added": "{{count}} parts added",
     "none": "No line of this colour found",
     "hint": "Click: pick colour · Drag: search area"
+  },
+  "crash": {
+    "title": "Something went wrong",
+    "body": "Your work was saved automatically; reload the page to carry on where you left off.",
+    "reload": "Reload"
   }
 }

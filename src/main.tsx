@@ -7,6 +7,7 @@ import { restoreAutosave, startAutosave } from './state/autosave';
 import { createIdbStorage } from './storage/projectStorage';
 import { createAppStore, StoreProvider } from './state/store';
 import { createWorkerColorEngine } from './worker/colorEngine';
+import { ErrorBoundary } from './ui/ErrorBoundary';
 import App from './App.tsx';
 
 const i18n = initI18n();
@@ -25,7 +26,9 @@ createRoot(document.getElementById('root')!).render(
   <StrictMode>
     <I18nextProvider i18n={i18n}>
       <StoreProvider store={store}>
-        <App />
+        <ErrorBoundary>
+          <App />
+        </ErrorBoundary>
       </StoreProvider>
     </I18nextProvider>
   </StrictMode>,

@@ -20,6 +20,7 @@ function fakeWorker() {
     sent,
     terminated: false,
     onmessage: null,
+    onerror: null,
     postMessage(m) { sent.push(m); },
     terminate() { this.terminated = true; },
     reply(r) { this.onmessage?.({ data: r }); },
@@ -105,4 +106,27 @@ test('çıkarma: tek uçuş, bekleyen en yeni; maske kuyruğunu iptal etmez', as
   expect(await x3).toBeNull();
   w.reply({ type: 'mask', id: masks(w)[0].id, mask: new Uint8Array([1]), count: 1 });
   expect((await m)?.count).toBe(1);
+});
+
+test('Worker çökerse bekleyen ve sonraki istekler yerel motorla yanıtlanır', async () => {
+  const w = fakeWorker();
+  const e = createWorkerColorEngine(() => w);
+  e.setImage(img());
+  const p1 = e.mask([0, 0, 0], 5);
+  const p2 = e.mask([0, 0, 0], 5);
+  const x = e.extract(opts);
+  w.onerror?.(new Event('error'));
+  expect(w.terminated).toBe(true);
+  expect((await p1)?.count).toBe(1);
+  expect((await p2)?.count).toBe(1);
+  expect(await x).toEqual({ kind: 'points', parts: [] });
+  const before = w.sent.length;
+  expect((await e.mask([0, 0, 0], 5))?.count).toBe(1);
+  expect(w.sent.length).toBe(before);
+});
+
+test('Worker başlatılamazsa yerel motor kullanılır', async () => {
+  const e = createWorkerColorEngine(() => { throw new Error('no worker'); });
+  e.setImage(img());
+  expect((await e.mask([0, 0, 0], 5))?.count).toBe(1);
 });
