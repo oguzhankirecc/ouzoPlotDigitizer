@@ -6,6 +6,7 @@ import { useApp } from '../state/store';
 import './AppShell.css';
 import { CalibrationCard } from './CalibrationCard';
 import { FileMenu } from './FileMenu';
+import { FreehandCard } from './FreehandCard';
 import { LeftPanel } from './LeftPanel';
 import { PartCard } from './PartCard';
 import { StatusBar } from './StatusBar';
@@ -56,6 +57,7 @@ export function AppShell() {
           <Toolbar onOpen={openPicker} />
           <CalibrationCard />
           <div className="side-cards">
+            <FreehandCard />
             <PartCard />
             <VertexCard />
           </div>

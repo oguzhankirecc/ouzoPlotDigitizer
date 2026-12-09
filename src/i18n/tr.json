@@ -134,5 +134,11 @@
     "close": "Kapat",
     "needCalibration": "Dışa aktarmak için önce eksenleri kalibre et.",
     "noData": "Dışa aktarılacak nokta yok."
+  },
+  "freehand": {
+    "title": "Serbest çizim",
+    "smoothing": "Yumuşatma",
+    "controls": "{{count}} kontrol noktası",
+    "hint": "Basılı tutup çiz. Kaydırıcı son çizimi yeniden uydurur."
   }
 }

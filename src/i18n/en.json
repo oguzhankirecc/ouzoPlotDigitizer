@@ -134,5 +134,11 @@
     "close": "Close",
     "needCalibration": "Calibrate the axes before exporting.",
     "noData": "There are no points to export."
+  },
+  "freehand": {
+    "title": "Freehand",
+    "smoothing": "Smoothing",
+    "controls": "{{count}} control points",
+    "hint": "Draw with the button held down. The slider refits the last stroke."
   }
 }
