@@ -6,6 +6,7 @@ import { useApp } from '../state/store';
 import './AppShell.css';
 import { CalibrationCard } from './CalibrationCard';
 import { FileMenu } from './FileMenu';
+import { AutoCard } from './AutoCard';
 import { ColorCard } from './ColorCard';
 import { FreehandCard } from './FreehandCard';
 import { LeftPanel } from './LeftPanel';
@@ -60,6 +61,7 @@ export function AppShell() {
           <div className="side-cards">
             <FreehandCard />
             <ColorCard />
+            <AutoCard />
             <PartCard />
             <VertexCard />
           </div>

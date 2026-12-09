@@ -21,6 +21,7 @@ export function Toolbar(props: { onOpen: () => void }) {
       ))}
       <span className="toolbar-sep" />
       <button type="button" disabled={!hasImage} aria-pressed={tool === 'eyedropper'} onClick={() => setTool('eyedropper')}>{t('toolbar.eyedropper')}</button>
+      <button type="button" disabled={!hasImage} aria-pressed={tool === 'auto'} onClick={() => setTool('auto')}>{t('toolbar.auto')}</button>
       <button type="button" disabled={!hasImage} aria-pressed={snapEnabled} onClick={toggleSnap}>{t('toolbar.snap')}</button>
       <span className="toolbar-sep" />
       <button type="button" onClick={props.onOpen}>{t('toolbar.open')}</button>

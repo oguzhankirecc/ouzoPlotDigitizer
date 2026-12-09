@@ -18,7 +18,8 @@
     "spline": "Curve (S)",
     "freehand": "Freehand (F)",
     "eyedropper": "Eyedropper (I)",
-    "snap": "Snap (G)"
+    "snap": "Snap (G)",
+    "auto": "Auto (A)"
   },
   "panel": {
     "series": "Series",
@@ -151,5 +152,21 @@
     "tolerance": "Tolerance",
     "matches": "{{count}} matching pixels",
     "swatch": "Picked colour"
+  },
+  "auto": {
+    "title": "Auto extraction",
+    "mode": "Mode",
+    "modeCurve": "Curve",
+    "modeRaw": "Raw points",
+    "modeMarkers": "Markers",
+    "n": "Number of points (N)",
+    "area": "Area",
+    "areaAll": "Whole image",
+    "areaSize": "{{w}}×{{h}} px",
+    "clearArea": "Clear area",
+    "run": "Extract",
+    "added": "{{count}} parts added",
+    "none": "No line of this colour found",
+    "hint": "Click: pick colour · Drag: search area"
   }
 }

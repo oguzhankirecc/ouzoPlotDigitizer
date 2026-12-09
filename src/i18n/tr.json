@@ -18,7 +18,8 @@
     "spline": "Eğri (S)",
     "freehand": "Serbest (F)",
     "eyedropper": "Damlalık (I)",
-    "snap": "Snap (G)"
+    "snap": "Snap (G)",
+    "auto": "Otomatik (A)"
   },
   "panel": {
     "series": "Seriler",
@@ -151,5 +152,21 @@
     "tolerance": "Tolerans",
     "matches": "{{count}} piksel eşleşiyor",
     "swatch": "Seçilen renk"
+  },
+  "auto": {
+    "title": "Otomatik çıkarma",
+    "mode": "Mod",
+    "modeCurve": "Eğri",
+    "modeRaw": "Ham noktalar",
+    "modeMarkers": "İşaretçiler",
+    "n": "Nokta sayısı (N)",
+    "area": "Alan",
+    "areaAll": "Tüm görsel",
+    "areaSize": "{{w}}×{{h}} px",
+    "clearArea": "Alanı temizle",
+    "run": "Çıkar",
+    "added": "{{count}} parça eklendi",
+    "none": "Bu renkte çizgi bulunamadı",
+    "hint": "Tıkla: renk seç · Sürükle: arama alanı"
   }
 }

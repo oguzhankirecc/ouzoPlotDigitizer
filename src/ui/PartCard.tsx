@@ -89,7 +89,7 @@ export function PartCard() {
 }
 
 /** Text box for N: accepts whole numbers only; anything else springs back to the current value. */
-function NInput(props: { n: number; label: string; disabled?: boolean; onCommit: (n: number) => void }) {
+export function NInput(props: { n: number; label: string; disabled?: boolean; onCommit: (n: number) => void }) {
   const [text, setText] = useState(String(props.n));
   const commit = () => {
     const v = text.trim();

@@ -8,7 +8,7 @@ export function ColorCard() {
   const detect = useApp(s => s.history.present.series.find(q => q.id === s.activeSeriesId)?.detect);
   const maskCount = useApp(s => s.maskCount);
   const setTolerance = useApp(s => s.setTolerance);
-  if (tool !== 'eyedropper') return null;
+  if (tool !== 'eyedropper' && tool !== 'auto') return null;
   return (
     <section className="part-card" data-testid="color-card" aria-label={t('color.title')}>
       <h2>{t('color.title')}</h2>

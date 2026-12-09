@@ -6,7 +6,7 @@ import { isControl, isTextField } from './textField';
 const ARROWS: Record<string, [number, number]> = {
   ArrowLeft: [-1, 0], ArrowRight: [1, 0], ArrowUp: [0, -1], ArrowDown: [0, 1],
 };
-const TOOL_KEYS: Record<string, Tool> = { v: 'select', c: 'calibrate', p: 'point', l: 'line', s: 'spline', f: 'freehand', i: 'eyedropper' };
+const TOOL_KEYS: Record<string, Tool> = { v: 'select', c: 'calibrate', p: 'point', l: 'line', s: 'spline', f: 'freehand', i: 'eyedropper', a: 'auto' };
 const NUDGE = 1;
 const NUDGE_SHIFT = 10;
 
