@@ -44,14 +44,16 @@
   },
   "confirm": {
     "replaceWork": "Yeni görsel mevcut çalışmayı silecek. Devam edilsin mi?",
-    "deleteSeries": "\"{{name}}\" serisi ve tüm parçaları silinsin mi?"
+    "deleteSeries": "\"{{name}}\" serisi ve tüm parçaları silinsin mi?",
+    "discardDetached": "Elle yapılan düzeltmeler silinecek. Devam edilsin mi?"
   },
   "error": {
     "notImage": "Bu dosya bir görsel değil.",
     "decodeFailed": "Görsel açılamadı.",
     "dismiss": "Kapat",
     "seriesLocked": "Etkin seri kilitli.",
-    "seriesHidden": "Etkin seri gizli."
+    "seriesHidden": "Etkin seri gizli.",
+    "jointNotAllowed": "Bu eklem tipi burada kurulamaz."
   },
   "cal": {
     "title": "Kalibrasyon",
@@ -84,6 +86,25 @@
     "summaryCount": "{{type}} · {{count}}",
     "n": "Nokta sayısı (N)",
     "nLess": "N azalt",
-    "nMore": "N artır"
+    "nMore": "N artır",
+    "detached": "Noktaları bağımsız yap",
+    "reverse": "Yönü ters çevir",
+    "order": "Sıralama",
+    "orderX": "x'e göre",
+    "orderPath": "Eğri boyunca"
+  },
+  "joint": {
+    "start": "Başlangıç eklemi",
+    "end": "Bitiş eklemi",
+    "none": "Eklem yok",
+    "corner": "Sivri",
+    "tangent": "Teğet",
+    "split": "Ayır",
+    "locked": "Kilitli (bağımsız noktalar)"
+  },
+  "vertex": {
+    "title": "Nokta",
+    "x": "x değeri",
+    "y": "y değeri"
   }
 }

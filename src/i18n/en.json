@@ -44,14 +44,16 @@
   },
   "confirm": {
     "replaceWork": "A new image will discard the current work. Continue?",
-    "deleteSeries": "Delete series \"{{name}}\" and all its parts?"
+    "deleteSeries": "Delete series \"{{name}}\" and all its parts?",
+    "discardDetached": "Manual edits will be discarded. Continue?"
   },
   "error": {
     "notImage": "This file is not an image.",
     "decodeFailed": "The image could not be opened.",
     "dismiss": "Dismiss",
     "seriesLocked": "The active series is locked.",
-    "seriesHidden": "The active series is hidden."
+    "seriesHidden": "The active series is hidden.",
+    "jointNotAllowed": "This joint type is not allowed here."
   },
   "cal": {
     "title": "Calibration",
@@ -84,6 +86,25 @@
     "summaryCount": "{{type}} · {{count}}",
     "n": "Number of points (N)",
     "nLess": "Decrease N",
-    "nMore": "Increase N"
+    "nMore": "Increase N",
+    "detached": "Detach points",
+    "reverse": "Reverse direction",
+    "order": "Order",
+    "orderX": "By x",
+    "orderPath": "Along the path"
+  },
+  "joint": {
+    "start": "Start joint",
+    "end": "End joint",
+    "none": "No joint",
+    "corner": "Corner",
+    "tangent": "Tangent",
+    "split": "Split",
+    "locked": "Locked (detached points)"
+  },
+  "vertex": {
+    "title": "Point",
+    "x": "x value",
+    "y": "y value"
   }
 }

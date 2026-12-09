@@ -60,8 +60,17 @@ button.primary { background: var(--ink); color: #fff; border-color: var(--ink); 
 .parts-label { margin-top: 12px; }
 .part-list button { width: 100%; text-align: left; border: none; background: transparent; padding: 3px 6px; border-radius: 4px; }
 .part-list button.selected { background: #e7f0fb; font-weight: 600; }
-.part-card { position: absolute; top: 60px; right: 10px; width: 200px; background: var(--panel); border: 1px solid var(--line); border-radius: 8px; padding: 10px 12px; box-shadow: 0 4px 14px rgba(0,0,0,.12); font-size: 12px; }
+.side-cards { position: absolute; top: 60px; right: 10px; display: flex; flex-direction: column; gap: 8px; width: 220px; max-height: calc(100% - 70px); overflow-y: auto; }
+.part-card { width: 100%; background: var(--panel); border: 1px solid var(--line); border-radius: 8px; padding: 10px 12px; box-shadow: 0 4px 14px rgba(0,0,0,.12); font-size: 12px; }
 .part-card h2 { font-size: 13px; margin: 0 0 6px; }
 .n-row { display: grid; grid-template-columns: 28px 1fr 28px; gap: 4px; }
 .n-row input { min-width: 0; text-align: center; font: inherit; border: 1px solid var(--line); border-radius: 4px; }
 .series-row button.lock[aria-pressed="false"] { opacity: .3; }
+.part-card .check-row { display: flex; gap: 6px; align-items: center; margin-top: 8px; }
+.joint-row { margin-top: 8px; }
+.joint-controls { display: flex; flex-wrap: wrap; gap: 4px; margin-top: 2px; }
+.joint-controls button { padding: 2px 8px; }
+.joint-controls button[aria-pressed="true"] { background: var(--ink); color: #fff; border-color: var(--ink); }
+.value-row { display: grid; grid-template-columns: 1fr 1fr; gap: 6px; align-items: center; margin-top: 6px; }
+.value-row input, .value-row select { min-width: 0; font: inherit; border: 1px solid var(--line); border-radius: 4px; padding: 2px 4px; }
+.part-card .reverse { width: 100%; margin-top: 8px; }

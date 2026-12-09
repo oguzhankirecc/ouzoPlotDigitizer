@@ -9,6 +9,7 @@ import { LeftPanel } from './LeftPanel';
 import { PartCard } from './PartCard';
 import { StatusBar } from './StatusBar';
 import { Toolbar } from './Toolbar';
+import { VertexCard } from './VertexCard';
 import { useImageIntake } from './useImageIntake';
 import { useShortcuts } from './useShortcuts';
 
@@ -52,7 +53,10 @@ export function AppShell() {
           <CanvasView />
           <Toolbar onOpen={openPicker} />
           <CalibrationCard />
-          <PartCard />
+          <div className="side-cards">
+            <PartCard />
+            <VertexCard />
+          </div>
           {!hasImage && (
             <div className="empty">
               <p>{t('empty.hint')}</p>
