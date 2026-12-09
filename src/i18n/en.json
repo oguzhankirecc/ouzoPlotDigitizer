@@ -53,7 +53,11 @@
     "dismiss": "Dismiss",
     "seriesLocked": "The active series is locked.",
     "seriesHidden": "The active series is hidden.",
-    "jointNotAllowed": "This joint type is not allowed here."
+    "jointNotAllowed": "This joint type is not allowed here.",
+    "badProject": "The project file is invalid.",
+    "newerProject": "The project was saved by a newer version.",
+    "noProjectImage": "The project has no image.",
+    "clipboardFailed": "Could not copy to the clipboard."
   },
   "cal": {
     "title": "Calibration",
@@ -106,5 +110,28 @@
     "title": "Point",
     "x": "x value",
     "y": "y value"
+  },
+  "file": {
+    "save": "Save",
+    "open": "Open project",
+    "export": "Export"
+  },
+  "export": {
+    "title": "Export",
+    "layout": "Layout",
+    "layoutWide": "Side-by-side columns",
+    "layoutLong": "Long table (series, x, y)",
+    "decimal": "Decimal separator",
+    "decimalDot": "Dot (.)",
+    "decimalComma": "Comma (,)",
+    "digits": "Digits",
+    "preview": "Preview",
+    "rows": "{{count}} rows",
+    "copy": "Copy to clipboard",
+    "copied": "Copied ✓",
+    "csv": "Download CSV",
+    "close": "Close",
+    "needCalibration": "Calibrate the axes before exporting.",
+    "noData": "There are no points to export."
   }
 }

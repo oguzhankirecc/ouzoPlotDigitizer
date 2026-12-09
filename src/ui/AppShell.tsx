@@ -5,6 +5,7 @@ import { Loupe } from '../canvas/Loupe';
 import { useApp } from '../state/store';
 import './AppShell.css';
 import { CalibrationCard } from './CalibrationCard';
+import { FileMenu } from './FileMenu';
 import { LeftPanel } from './LeftPanel';
 import { PartCard } from './PartCard';
 import { StatusBar } from './StatusBar';
@@ -30,6 +31,7 @@ export function AppShell() {
         <h1>ouzoPlotDigitizer</h1>
         <span className="tagline">{t('app.tagline')}</span>
         <span className="spacer" />
+        <FileMenu />
         <button type="button" onClick={() => void i18n.changeLanguage(nextLang)}>{t('lang.switch')}</button>
         <input
           ref={fileInput}

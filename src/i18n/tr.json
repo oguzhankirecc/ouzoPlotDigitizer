@@ -53,7 +53,11 @@
     "dismiss": "Kapat",
     "seriesLocked": "Etkin seri kilitli.",
     "seriesHidden": "Etkin seri gizli.",
-    "jointNotAllowed": "Bu eklem tipi burada kurulamaz."
+    "jointNotAllowed": "Bu eklem tipi burada kurulamaz.",
+    "badProject": "Proje dosyası geçersiz.",
+    "newerProject": "Proje daha yeni bir sürümle kaydedilmiş.",
+    "noProjectImage": "Projede görsel yok.",
+    "clipboardFailed": "Panoya kopyalanamadı."
   },
   "cal": {
     "title": "Kalibrasyon",
@@ -106,5 +110,28 @@
     "title": "Nokta",
     "x": "x değeri",
     "y": "y değeri"
+  },
+  "file": {
+    "save": "Kaydet",
+    "open": "Proje aç",
+    "export": "Dışa aktar"
+  },
+  "export": {
+    "title": "Dışa aktar",
+    "layout": "Düzen",
+    "layoutWide": "Yan yana sütunlar",
+    "layoutLong": "Uzun tablo (seri, x, y)",
+    "decimal": "Ondalık ayırıcı",
+    "decimalDot": "Nokta (.)",
+    "decimalComma": "Virgül (,)",
+    "digits": "Basamak",
+    "preview": "Önizleme",
+    "rows": "{{count}} satır",
+    "copy": "Panoya kopyala",
+    "copied": "Kopyalandı ✓",
+    "csv": "CSV indir",
+    "close": "Kapat",
+    "needCalibration": "Dışa aktarmak için önce eksenleri kalibre et.",
+    "noData": "Dışa aktarılacak nokta yok."
   }
 }

@@ -15,7 +15,7 @@ export function useShortcuts(): void {
   const store = useAppStore();
   useEffect(() => {
     const onKey = (e: KeyboardEvent) => {
-      if (e.defaultPrevented || isTextField(e.target)) return;
+      if (e.defaultPrevented || isTextField(e.target) || document.querySelector('[data-modal]')) return;
       const s = store.getState();
       const mod = e.ctrlKey || e.metaKey;
       const k = e.key.toLowerCase();
