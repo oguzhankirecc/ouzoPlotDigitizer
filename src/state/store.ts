@@ -8,12 +8,15 @@ import {
 } from '../core/calibrationDraft';
 import {
   addPart, addSeries as addSeriesCmd, appendPoint, deletePart, deleteSeries as deleteSeriesCmd, deleteVertices,
-  movePoints, sameCalibration, setCalibration, setN, setSeriesLocked as setSeriesLockedCmd,
+  insertControl, joinEnds, movePoints, setJointKind, splitJoint, sameCalibration, setCalibration, setN, setSeriesLocked as setSeriesLockedCmd,
   setSeriesProps as setSeriesPropsCmd,
 } from '../core/commands';
+import { nearestOnSpline } from '../core/curveQuery';
+import { findJoinTarget } from '../core/joinTarget';
+import { JointError, jointAt } from '../core/joints';
 import { apply, createHistory, redo, undo, type History } from '../core/history';
 import { createProject, createSeries, lineOf, pointsOf, splineOf } from '../core/model';
-import type { AxisScale, PointRef, Project, ProjectImage, Series, Vec2 } from '../core/types';
+import type { AxisScale, EndName, JointKind, PointRef, Project, ProjectImage, Series, Vec2 } from '../core/types';
 import {
   combineSelection, EMPTY_SELECTION, pruneSelection, selectionParts, selectionRefs, type PartKey, type Selection,
 } from './selection';
@@ -83,11 +86,16 @@ export interface AppState {
   clearSelection(): void;
   beginMove(): void;
   previewMove(delta: Vec2): void;
-  endMove(): void;
+  /** Ends the drag as one undo step; with `joinTol` (image px) a lone dragged end dropped near a free end also joins it. */
+  endMove(joinTol?: number): void;
   cancelMove(): void;
   /** Moves the selection by image pixels; consecutive nudges of the same selection make one undo step. */
   nudgeSelection(dx: number, dy: number): void;
   deleteSelection(): void;
+  splitJointAt(key: PartKey, end: EndName): void;
+  setJointKindAt(key: PartKey, end: EndName, kind: JointKind): void;
+  /** Adds a control to the spline at the curve point nearest `p` (image px) and selects it. */
+  insertControlAt(key: PartKey, p: Vec2): void;
   setPartN(key: PartKey, n: number): void;
   stepN(dir: 1 | -1): void;
 }
@@ -358,11 +366,19 @@ export function createAppStore(deps: StoreDeps): StoreApi<AppState> {
         const base = move.base;
         set({ history: { ...base, present: movePoints(base.present, move.refs, delta) } });
       },
-      endMove() {
+      endMove(joinTol) {
         if (!move) return;
-        const { base } = move;
-        const present = get().history.present;
+        const { base, refs } = move;
+        let present = get().history.present;
         move = null;
+        if (joinTol !== undefined && refs.length === 1) {
+          const hit = findJoinTarget(present, refs[0], joinTol);
+          if (hit) {
+            try { present = joinEnds(present, refs[0].seriesId, hit.target, hit.moving, 'corner'); } catch (e) {
+              if (!(e instanceof JointError)) throw e;
+            }
+          }
+        }
         set({ history: present === base.present ? base : apply(base, () => present) });
       },
       cancelMove() {
@@ -386,6 +402,32 @@ export function createAppStore(deps: StoreDeps): StoreApi<AppState> {
         if (sel.parts.length === 0 && sel.vertices.length === 0) return;
         commit(p => sel.parts.reduce((q, k) => deletePart(q, k.seriesId, k.partId), deleteVertices(p, sel.vertices)));
         set({ selection: EMPTY_SELECTION });
+      },
+      splitJointAt(key, end) {
+        const s = get().history.present.series.find(q => q.id === key.seriesId);
+        const joint = s && jointAt(s, [key.partId, end]);
+        if (!s || !joint) return;
+        commit(p => splitJoint(p, key.seriesId, s.joints.indexOf(joint)));
+      },
+      setJointKindAt(key, end, kind) {
+        const s = get().history.present.series.find(q => q.id === key.seriesId);
+        const joint = s && jointAt(s, [key.partId, end]);
+        if (!s || !joint || joint.kind === kind) return;
+        try {
+          commit(p => setJointKind(p, key.seriesId, s.joints.indexOf(joint), kind));
+        } catch (e) {
+          if (!(e instanceof JointError)) throw e;
+          set({ error: 'error.jointNotAllowed' });
+        }
+      },
+      insertControlAt(key, pt) {
+        const s = get().history.present.series.find(q => q.id === key.seriesId);
+        const hit = s && nearestOnSpline(s, key.partId, pt);
+        if (!s || !hit) return;
+        const before = get().history;
+        commit(p => insertControl(p, key.seriesId, key.partId, hit.index, hit.point));
+        if (get().history === before) return;
+        set({ selection: { parts: [], vertices: [{ seriesId: key.seriesId, partId: key.partId, kind: 'control', index: hit.index + 1 }] } });
       },
       setPartN(key, n) {
         if (!Number.isInteger(n)) return;
