@@ -6,7 +6,7 @@ import { isControl, isTextField } from '../ui/textField';
 import { vertexPosition } from '../core/vertices';
 import type { Selection } from '../state/selection';
 import { hitCalPoint } from './calibrationView';
-import { hitTest, verticesInBox, type Hit } from './hitTest';
+import { hitTest, verticesInBox, VERTEX_HIT, type Hit } from './hitTest';
 import { drawScene } from './renderer';
 import { imageToScreen, screenToImage, wheelFactor } from './viewport';
 
@@ -206,7 +206,7 @@ export function CanvasView() {
         const from = g.anchor ?? g.startImg;
         s.previewMove({ x: img.x - from.x, y: img.y - from.y });
       }
-      s.endMove();
+      s.endMove(VERTEX_HIT / s.viewport.scale);
       return;
     }
     if (cancelled || !p) return;
@@ -246,6 +246,14 @@ export function CanvasView() {
       onPointerMove={onPointerMove}
       onPointerUp={e => endPointer(false, local(e.currentTarget, e))}
       onPointerCancel={() => endPointer(true)}
+      onDoubleClick={e => {
+        const s = store.getState();
+        if (s.tool !== 'select') return;
+        const screen = local(e.currentTarget, e);
+        const hit = hitTest(s.history.present, s.viewport, screen);
+        if (hit?.kind !== 'part') return;
+        s.insertControlAt(hit.key, screenToImage(s.viewport, screen));
+      }}
       onPointerLeave={() => store.getState().setCursor(null)}
       onAuxClick={e => e.preventDefault()}
     />

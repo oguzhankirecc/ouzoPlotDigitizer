@@ -1,7 +1,7 @@
-import { createProject, createSeries, lineOf, pointsOf } from '../core/model';
+import { createProject, createSeries, lineOf, pointsOf, splineOf } from '../core/model';
 import type { Project } from '../core/types';
 import { createFakeContext } from '../test/fakeCanvas';
-import { drawBox, drawDrawing, drawSeries } from './seriesView';
+import { drawBox, drawDrawing, drawJoints, drawSeries } from './seriesView';
 
 const v = { scale: 1, offsetX: 0, offsetY: 0 };
 const proj = (visible = true): Project => ({
@@ -54,4 +54,44 @@ test('kutu kesikli', () => {
   drawBox(ctx, { x: 10, y: 10 }, { x: 0, y: 30 }, 1);
   expect(ctx.calls).toContainEqual(['strokeRect', 0, 10, 10, 20]);
   expect(ctx.calls.some(c => c[0] === 'setLineDash' && (c[1] as number[]).length > 0)).toBe(true);
+});
+
+describe('drawJoints', () => {
+  const withJoint = (kind: 'corner' | 'tangent', visible = true): Project => ({
+    ...createProject(),
+    series: [{
+      ...createSeries('A', '#e8590c'), id: 'A', visible,
+      parts: [
+        { ...lineOf({ x: 0, y: 0 }, { x: 100, y: 0 }), id: 'L' },
+        { ...splineOf([{ x: 100, y: 0 }, { x: 150, y: 30 }, { x: 200, y: 0 }]), id: 'S' },
+      ],
+      joints: [{ a: ['L', 'end'], b: ['S', 'start'], kind }],
+    }],
+  });
+  const radii = (ctx: ReturnType<typeof createFakeContext>) => ctx.calls.filter(c => c[0] === 'arc').map(c => c[3]);
+
+  test('sivri eklem tek halka r=6, teğet eklem iki halka r=6 ve r=9', () => {
+    const a = createFakeContext();
+    drawJoints(a, withJoint('corner'), v, 1);
+    expect(radii(a)).toEqual([6]);
+    const b = createFakeContext();
+    drawJoints(b, withJoint('tangent'), v, 1);
+    expect(radii(b)).toEqual([6, 9]);
+  });
+
+  test('gizli seride ve eklemsiz projede çizim yok', () => {
+    const a = createFakeContext();
+    drawJoints(a, withJoint('corner', false), v, 1);
+    drawJoints(a, proj(), v, 1);
+    expect(radii(a)).toEqual([]);
+  });
+
+  test('bağımsız parçaya değen eklem soluk çizilir', () => {
+    const p = withJoint('corner');
+    (p.series[0].parts[0] as { detached: unknown }).detached = [{ x: 0, y: 0 }];
+    const ctx = createFakeContext();
+    drawJoints(ctx, p, v, 1);
+    expect(ctx.calls.some(c => c[0] === 'arc')).toBe(true);
+    expect(ctx.props.globalAlpha).toBe(1);   // çizimden sonra eski değere döner
+  });
 });

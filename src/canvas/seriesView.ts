@@ -1,3 +1,4 @@
+import { partEnd } from '../core/joints';
 import { partSamples } from '../core/model';
 import { splineToPolyline } from '../core/spline';
 import type { PointRef, Project, Vec2 } from '../core/types';
@@ -90,4 +91,31 @@ export function drawBox(ctx: CanvasRenderingContext2D, a: Vec2, b: Vec2, dpr: nu
   ctx.setLineDash([4, 3]);
   ctx.strokeRect(x, y, w, h);
   ctx.setLineDash([]);
+}
+
+const JOINT_R = 6;
+const TANGENT_R = 9;
+
+/** Rings at joints: one for a corner, two for a tangent; faded when a detached part locks the joint. */
+export function drawJoints(ctx: CanvasRenderingContext2D, p: Project, v: Viewport, dpr: number): void {
+  ctx.setTransform(dpr, 0, 0, dpr, 0, 0);
+  for (const s of p.series) {
+    if (!s.visible) continue;
+    for (const j of s.joints) {
+      const a = s.parts.find(q => q.id === j.a[0]);
+      const b = s.parts.find(q => q.id === j.b[0]);
+      if (!a || !b || a.type === 'points') continue;
+      const q = imageToScreen(v, partEnd(a, j.a[1]));
+      const locked = a.detached !== null || (b.type !== 'points' && b.detached !== null);
+      ctx.globalAlpha = locked ? 0.5 : 1;
+      ctx.strokeStyle = s.color;
+      ctx.lineWidth = 1.5;
+      for (const r of j.kind === 'tangent' ? [JOINT_R, TANGENT_R] : [JOINT_R]) {
+        ctx.beginPath();
+        ctx.arc(q.x, q.y, r, 0, Math.PI * 2);
+        ctx.stroke();
+      }
+    }
+  }
+  ctx.globalAlpha = 1;
 }
