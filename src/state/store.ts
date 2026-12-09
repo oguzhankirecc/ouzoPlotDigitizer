@@ -55,11 +55,16 @@ export interface AppState {
   viewSize: { width: number; height: number };
   /** Cursor in image pixels; may lie outside the image. */
   cursor: Vec2 | null;
+  /** Image point the loupe follows instead of the cursor: the point just nudged with an arrow key. Cleared when the pointer moves. */
+  focus: Vec2 | null;
   /** i18n key of the message to show, if any. */
   error: string | null;
   /** The help dialog is open. */
   helpOpen: boolean;
   setHelpOpen(open: boolean): void;
+  /** Index of the tutorial step on screen; null when the tutorial is closed. */
+  tourStep: number | null;
+  setTourStep(step: number | null): void;
   tool: Tool;
   /** The calibration being edited; non-null exactly while the calibrate tool is active. */
   calDraft: CalDraft | null;
@@ -121,6 +126,8 @@ export interface AppState {
   /** Moves the selected point by image pixels and commits. */
   nudgeCal(dx: number, dy: number): void;
   selectCal(slot: CalSlot | null): void;
+  /** Switches to the calibrate tool with `slot` selected (a marker clicked in the select tool). */
+  editCalPoint(slot: CalSlot): void;
   /** Edits a value's text in the draft only; call commitCal when done. */
   setCalValue(slot: CalSlot, text: string): void;
   setCalScale(axis: 'x' | 'y', scale: AxisScale): void;
@@ -227,6 +234,8 @@ export function createAppStore(deps: StoreDeps): StoreApi<AppState> {
     /** The series and project the last tolerance edit produced, so a slider drag stays one undo step. */
     let lastTolerance: { id: string; present: Project } | null = null;
     let lastStroke: { points: Vec2[]; key: PartKey; present: Project } | null = null;
+    /** Points of the half-drawn line or curve taken back with undo, newest last; redo puts them back. */
+    let drawingRedo: Vec2[] = [];
 
     const commit = (fn: (p: Project) => Project) => {
       const history = apply(get().history, fn);
@@ -255,11 +264,15 @@ export function createAppStore(deps: StoreDeps): StoreApi<AppState> {
       if (history === get().history) return;
       lastStroke = null;
       const active = get().activeSeriesId;
+      // The point tool keeps adding to its part as long as that part survives the step.
+      const d = get().drawing;
+      const keep = d?.tool === 'point' && history.present.series.some(q => q.parts.some(x => x.id === d.partId));
+      drawingRedo = [];
       set({
         history,
         calDraft: get().calDraft ? draftFromCalibration(history.present.calibration) : null,
         selectedCal: null,
-        drawing: null,
+        drawing: keep ? d : null,
         selection: pruneSelection(history.present, get().selection),
         activeSeriesId: history.present.series.some(q => q.id === active) ? active : history.present.series[0]?.id ?? null,
       });
@@ -271,6 +284,7 @@ export function createAppStore(deps: StoreDeps): StoreApi<AppState> {
       viewport: { scale: 1, offsetX: 0, offsetY: 0 },
       viewSize: { width: 0, height: 0 },
       cursor: null,
+      focus: null,
       error: null,
       tool: 'select',
       calDraft: null,
@@ -286,6 +300,8 @@ export function createAppStore(deps: StoreDeps): StoreApi<AppState> {
       maskCount: null,
       helpOpen: false,
       setHelpOpen(open) { set({ helpOpen: open }); },
+      tourStep: null,
+      setTourStep(step) { set({ tourStep: step }); },
       extractResult: null,
 
       toggleSnap() { set({ snapEnabled: !get().snapEnabled }); },
@@ -407,6 +423,7 @@ export function createAppStore(deps: StoreDeps): StoreApi<AppState> {
           decoded,
           viewport: fitToView(decoded.width, decoded.height, width, height),
           cursor: null,
+          focus: null,
           error: null,
           tool: 'select',
           calDraft: null,
@@ -431,6 +448,7 @@ export function createAppStore(deps: StoreDeps): StoreApi<AppState> {
           decoded,
           viewport: fitToView(decoded.width, decoded.height, width, height),
           cursor: null,
+          focus: null,
           error: null,
           tool: 'calibrate',
           calDraft: emptyDraft(),
@@ -454,15 +472,17 @@ export function createAppStore(deps: StoreDeps): StoreApi<AppState> {
         const { width, height } = get().viewSize;
         set({ viewport: fitToView(d.width, d.height, width, height) });
       },
-      setCursor(p) { set({ cursor: get().decoded ? p : null }); },
+      setCursor(p) { set({ cursor: get().decoded ? p : null, focus: null }); },
       setError(key) { set({ error: key }); },
       clearError() { set({ error: null }); },
 
       setTool(tool) {
         if (tool === get().tool) return;
         lastStroke = null;
+        drawingRedo = [];
         set({
           tool,
+          focus: null,
           drawing: null,
           calDraft: tool === 'calibrate' ? draftFromCalibration(get().history.present.calibration) : null,
           selectedCal: null,
@@ -485,10 +505,16 @@ export function createAppStore(deps: StoreDeps): StoreApi<AppState> {
         const { calDraft: d, selectedCal: slot } = get();
         const q = d && slot ? d.points[slot] : null;
         if (!slot || !q) return;
-        get().moveCalPoint(slot, { x: q.x + dx, y: q.y + dy });
+        const to = { x: q.x + dx, y: q.y + dy };
+        get().moveCalPoint(slot, to);
+        set({ focus: to });
         get().commitCal();
       },
       selectCal(slot) { set({ selectedCal: slot }); },
+      editCalPoint(slot) {
+        get().setTool('calibrate');
+        if (get().calDraft?.points[slot]) set({ selectedCal: slot });
+      },
       setCalValue(slot, text) {
         const d = get().calDraft;
         if (d) set({ calDraft: { ...d, values: { ...d.values, [slot]: text } } });
@@ -554,14 +580,19 @@ export function createAppStore(deps: StoreDeps): StoreApi<AppState> {
             const last = cur.points[cur.points.length - 1];
             if (last && dist(pt, last) < tol) return;   // a double-click must not duplicate the point
             commit(p => appendPoint(p, s.id, d.partId, pt));
-            set({ selection: { parts: [{ seriesId: s.id, partId: d.partId }], vertices: [] } });
+            // Only the new point is selected, so the arrow keys fine-tune it alone.
+            set({ selection: { parts: [], vertices: [{ seriesId: s.id, partId: d.partId, kind: 'point', index: cur.points.length }] } });
           } else {
             const part = pointsOf([pt]);
             addAndSelect(t, part);
-            set({ drawing: { tool: 'point', partId: part.id } });
+            set({
+              drawing: { tool: 'point', partId: part.id },
+              selection: { parts: [], vertices: [{ seriesId: s.id, partId: part.id, kind: 'point', index: 0 }] },
+            });
           }
           return;
         }
+        drawingRedo = [];
         if (!d || d.tool !== tool) { set({ drawing: { tool, points: [pt] } }); return; }
         const last = d.points[d.points.length - 1];
         if (dist(pt, last) < tol) {
@@ -578,10 +609,17 @@ export function createAppStore(deps: StoreDeps): StoreApi<AppState> {
       },
       finishDrawing() {
         const d = get().drawing;
+        drawingRedo = [];
         if (d?.tool === 'spline' && d.points.length >= 2) {
           const t = drawTarget();
           if (!t) return;
-          addAndSelect(t, splineOf(d.points));
+          // One undo step per control: the first two make the curve, each later one is added on its own.
+          const part = splineOf(d.points.slice(0, 2));
+          addAndSelect(t, part);
+          for (let k = 3; k <= d.points.length; k++) {
+            const controls = d.points.slice(0, k);
+            commit(p => replaceControls(p, t.s.id, part.id, controls));
+          }
           return;
         }
         set({ drawing: null });
@@ -620,13 +658,16 @@ export function createAppStore(deps: StoreDeps): StoreApi<AppState> {
         set({ history: { ...h, present, future: [] } });
         lastStroke = { ...lastStroke, present };
       },
-      cancelDrawing() { if (get().drawing) set({ drawing: null }); },
+      cancelDrawing() {
+        drawingRedo = [];
+        if (get().drawing) set({ drawing: null });
+      },
 
       select(sel, mode) {
         const p = get().history.present;
         set({ selection: pruneSelection(p, combineSelection(get().selection, sel, mode)) });
       },
-      clearSelection() { set({ selection: EMPTY_SELECTION }); },
+      clearSelection() { set({ selection: EMPTY_SELECTION, focus: null }); },
       beginMove() {
         move = { base: get().history, refs: selectionRefs(get().history.present, get().selection) };
       },
@@ -664,7 +705,7 @@ export function createAppStore(deps: StoreDeps): StoreApi<AppState> {
           ? { ...history, present: movePoints(history.present, refs, { x: dx, y: dy }), future: [] }
           : apply(history, p => movePoints(p, refs, { x: dx, y: dy }));
         lastNudge = { selection, present: next.present };
-        set({ history: next });
+        set({ history: next, focus: vertexPosition(next.present, refs[0]) });
       },
       deleteSelection() {
         const sel = pruneSelection(get().history.present, get().selection);
@@ -740,8 +781,14 @@ export function createAppStore(deps: StoreDeps): StoreApi<AppState> {
       },
 
       undo() {
-        // A half-drawn line or curve is cancelled first; history is left alone.
-        if (get().drawing && get().drawing?.tool !== 'point') { set({ drawing: null }); return; }
+        // A half-drawn line or curve loses its last point first (the only one: drawing ends); history is left alone.
+        const dr = get().drawing;
+        if (dr && dr.tool !== 'point') {
+          if (dr.tool === 'freehand' || dr.points.length <= 1) { drawingRedo = []; set({ drawing: null }); return; }
+          drawingRedo.push(dr.points[dr.points.length - 1]);
+          set({ drawing: { tool: dr.tool, points: dr.points.slice(0, -1) } });
+          return;
+        }
         // Uncommitted draft edits are undone first, so Ctrl+Z never reaches past them to an older edit.
         const d = get().calDraft;
         if (d) {
@@ -758,7 +805,14 @@ export function createAppStore(deps: StoreDeps): StoreApi<AppState> {
         }
         restore(undo(get().history));
       },
-      redo() { restore(redo(get().history)); },
+      redo() {
+        const dr = get().drawing;
+        if ((dr?.tool === 'line' || dr?.tool === 'spline') && drawingRedo.length > 0) {
+          set({ drawing: { tool: dr.tool, points: [...dr.points, drawingRedo.pop()!] } });
+          return;
+        }
+        restore(redo(get().history));
+      },
     };
   });
 }

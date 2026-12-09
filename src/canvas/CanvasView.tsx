@@ -1,7 +1,7 @@
 import { useEffect, useRef, useState } from 'react';
 import { useTranslation } from 'react-i18next';
-import { nextSlot, type CalSlot } from '../core/calibrationDraft';
-import type { Vec2 } from '../core/types';
+import { draftFromCalibration, nextSlot, type CalDraft, type CalSlot } from '../core/calibrationDraft';
+import type { Calibration, Vec2 } from '../core/types';
 import { PALETTE, useApp, useAppStore } from '../state/store';
 import { isControl, isTextField } from '../ui/textField';
 import { vertexPosition } from '../core/vertices';
@@ -96,7 +96,9 @@ export function CanvasView() {
     if (canvas.height !== h) canvas.height = h;
     const frame = requestAnimationFrame(() => {
       const ctx = canvas.getContext('2d');
-      const calibration = calDraft ? { draft: calDraft, selected: selectedCal } : null;
+      // The select tool shows the saved calibration too, so its markers can be clicked to edit them.
+      const calibration = calDraft ? { draft: calDraft, selected: selectedCal }
+        : tool === 'select' && project.calibration ? { draft: draftFromCalibration(project.calibration), selected: null } : null;
       const active = project.series.find(q => q.id === activeSeriesId);
       const drawingColor = active?.color ?? PALETTE[project.series.length % PALETTE.length];
       const cursorScreen = cursor ? imageToScreen(viewport, cursor) : null;
@@ -108,7 +110,7 @@ export function CanvasView() {
       }
     });
     return () => cancelAnimationFrame(frame);
-  }, [viewport, decoded, viewSize, calDraft, selectedCal, project, selection, drawing, cursor, activeSeriesId, box, overlay, area]);
+  }, [viewport, decoded, viewSize, calDraft, selectedCal, project, selection, drawing, cursor, activeSeriesId, box, overlay, area, tool]);
 
   // Wheel zoom needs a non-passive listener to stop page scrolling.
   useEffect(() => {
@@ -176,7 +178,7 @@ export function CanvasView() {
     } else if (gesture.current) {
       moveGesture(p);
     } else if (!g) {
-      const d = s.tool === 'calibrate' ? s.calDraft : null;
+      const d = markerDraft(s);
       setOverMarker(d !== null && hitCalPoint(d, s.viewport, p) !== null);
     }
     s.setCursor(img);
@@ -192,6 +194,12 @@ export function CanvasView() {
       gesture.current = { type: 'area', start: screen };
       e.currentTarget.setPointerCapture?.(e.pointerId);
       return;
+    }
+    // A drawing tool pressed on an existing point edits it instead of adding one (lines and curves
+    // only between shapes: while one is being drawn, every click belongs to it).
+    if (s.tool === 'point' || ((s.tool === 'line' || s.tool === 'spline') && !s.drawing)) {
+      const hit = hitTest(s.history.present, s.viewport, screen);
+      if (hit?.kind === 'vertex') { startMove(e, hit, screen, img); return; }
     }
     if (s.tool === 'point' || s.tool === 'spline') { s.drawClick(snap(s, img, s.activeSeriesId), tol); return; }
     if (s.tool === 'freehand') {
@@ -209,9 +217,23 @@ export function CanvasView() {
     const hit = hitTest(s.history.present, s.viewport, screen);
     e.currentTarget.setPointerCapture?.(e.pointerId);
     if (!hit) {
+      // A calibration marker: switch to the calibrate tool with that point selected; dragging goes on.
+      const d = markerDraft(s);
+      const slot = d && !e.shiftKey ? hitCalPoint(d, s.viewport, screen) : null;
+      if (slot) {
+        s.editCalPoint(slot);
+        drag.current = { slot, start: screen, img, moved: false };
+        return;
+      }
       gesture.current = { type: 'box', start: screen, add: e.shiftKey };
       return;
     }
+    startMove(e, hit, screen, img);
+  };
+  /** Selects the pressed vertex or part (Shift toggles) and starts dragging the selection. */
+  const startMove = (e: React.PointerEvent<HTMLCanvasElement>, hit: NonNullable<Hit>, screen: Vec2, img: Vec2) => {
+    const s = store.getState();
+    e.currentTarget.setPointerCapture?.(e.pointerId);
     const sel = selectionOf(hit);
     if (e.shiftKey) { s.select(sel, 'toggle'); return; }
     if (!isSelected(s.selection, hit)) s.select(sel, 'replace');
@@ -322,6 +344,13 @@ export function CanvasView() {
       onAuxClick={e => e.preventDefault()}
     />
   );
+}
+
+/** Markers the pointer can grab: the draft in the calibrate tool, the saved calibration in the select tool. */
+function markerDraft(s: { tool: string; calDraft: CalDraft | null; history: { present: { calibration: Calibration | null } } }): CalDraft | null {
+  if (s.tool === 'calibrate') return s.calDraft;
+  const cal = s.history.present.calibration;
+  return s.tool === 'select' && cal ? draftFromCalibration(cal) : null;
 }
 
 type Gesture =

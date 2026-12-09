@@ -104,3 +104,9 @@ canvas:focus-visible { outline-offset: -3px; }
 .modal a { color: #1971c2; }
 .update-banner { position: fixed; left: 50%; bottom: 36px; transform: translateX(-50%); display: flex; gap: 10px; align-items: center; background: var(--panel); border: 1px solid var(--line); border-radius: 8px; padding: 8px 12px; box-shadow: 0 6px 20px rgba(0,0,0,.18); z-index: 20; }
 .modal:focus, .modal:focus-visible { outline: none; }
+.tour-card { position: fixed; z-index: 9; background: var(--panel); border: 1px solid var(--line); border-radius: 10px; padding: 12px 14px; box-shadow: 0 12px 40px rgba(0,0,0,.25); font-size: 13px; max-width: calc(100vw - 20px); }
+.tour-card p { margin: 6px 0 12px; line-height: 1.45; }
+.tour-head { display: flex; align-items: baseline; gap: 8px; }
+.tour-head h2 { margin: 0; font-size: 15px; flex: 1; }
+.tour-target { outline: 3px solid var(--acc) !important; outline-offset: 2px; }
+.leftpanel.tour-target { outline-offset: -3px; }

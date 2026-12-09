@@ -7,7 +7,8 @@ import './AppShell.css';
 import { CalibrationCard } from './CalibrationCard';
 import { FileMenu } from './FileMenu';
 import { HelpDialog } from './HelpDialog';
-import { parseProject } from '../core/projectFile';
+import { loadExample, startTour } from './example';
+import { Tour } from './Tour';
 import { AutoCard } from './AutoCard';
 import { ColorCard } from './ColorCard';
 import { FreehandCard } from './FreehandCard';
@@ -27,15 +28,7 @@ export function AppShell() {
   const clearError = useApp(s => s.clearError);
   const setHelpOpen = useApp(s => s.setHelpOpen);
   const store = useAppStore();
-  const openExample = async () => {
-    try {
-      const res = await fetch(`${import.meta.env.BASE_URL}examples/ornek.ouzoplot.json`);
-      if (!res.ok) throw new Error(String(res.status));
-      await store.getState().loadProject(parseProject(await res.text()));
-    } catch {
-      store.getState().setError('error.exampleFailed');
-    }
-  };
+  const openExample = () => loadExample(store);
   const { accept } = useImageIntake();
   useShortcuts();
   const openPicker = () => fileInput.current?.click();
@@ -48,7 +41,7 @@ export function AppShell() {
         <span className="tagline">{t('app.tagline')}</span>
         <span className="spacer" />
         <FileMenu />
-        <button type="button" onClick={() => setHelpOpen(true)}>{t('help.open')}</button>
+        <button type="button" data-tour="help" onClick={() => setHelpOpen(true)}>{t('help.open')}</button>
         <button type="button" onClick={() => void i18n.changeLanguage(nextLang)}>{t('lang.switch')}</button>
         <input
           ref={fileInput}
@@ -84,6 +77,7 @@ export function AppShell() {
               <p>{t('empty.hint')}</p>
               <button type="button" className="primary" onClick={openPicker}>{t('toolbar.open')}</button>
               <button type="button" onClick={() => void openExample()}>{t('example.open')}</button>
+              <button type="button" onClick={() => void startTour(store)}>{t('tour.start')}</button>
             </div>
           )}
           {error && (
@@ -97,6 +91,7 @@ export function AppShell() {
       </div>
       <StatusBar />
       <HelpDialog />
+      <Tour />
     </div>
   );
 }

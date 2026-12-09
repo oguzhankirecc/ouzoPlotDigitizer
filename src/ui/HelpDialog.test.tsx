@@ -14,8 +14,9 @@ test('Yardım düğmesi pencereyi açar: adımlar, kısayollar, sürüm; Esc kap
   expect(dlg).toHaveTextContent('Dört adımda veri');
   expect(dlg).toHaveTextContent('Kalibre et (C)');
   expect(dlg).toHaveTextContent('Snap aç/kapa');
-  expect(dlg).toHaveTextContent('Sürüm 1.0.0');
+  expect(dlg).toHaveTextContent('Sürüm 1.1.0');
   expect(screen.getByRole('link', { name: 'Kullanım kılavuzu' })).toHaveAttribute('href', expect.stringContaining('kullanim-kilavuzu.md'));
+  expect(screen.getByRole('link', { name: 'Kaynak kodu (AGPL-3.0)' })).toHaveAttribute('href', 'https://github.com/oguzhankirecc/ouzoPlotDigitizer');
   fireEvent.keyDown(window, { key: 'Escape' });
   expect(screen.queryByRole('dialog')).toBeNull();
 });
@@ -25,7 +26,7 @@ test('? kısayolu açar; açıkken araç kısayolları çalışmaz; Kapat', asyn
   await act(() => r.store.getState().loadImage({ name: 'a.png', dataUrl: 'data:,' }));
   const tool = r.store.getState().tool;
   fireEvent.keyDown(document.body, { key: '?', shiftKey: true });
-  expect(screen.getByRole('dialog', { name: 'Help' })).toHaveTextContent('Version 1.0.0');
+  expect(screen.getByRole('dialog', { name: 'Help' })).toHaveTextContent('Version 1.1.0');
   fireEvent.keyDown(document.body, { key: 'l' });
   expect(r.store.getState().tool).toBe(tool);
   fireEvent.click(screen.getByRole('button', { name: 'Close' }));

@@ -36,7 +36,7 @@ export function FileMenu() {
     <>
       <button type="button" disabled={!hasImage} onClick={save}>{t('file.save')}</button>
       <button type="button" onClick={() => input.current?.click()}>{t('file.open')}</button>
-      <button type="button" disabled={!hasImage} onClick={() => setExporting(true)}>{t('file.export')}</button>
+      <button type="button" data-tour="file" disabled={!hasImage} onClick={() => setExporting(true)}>{t('file.export')}</button>
       <input
         ref={input}
         data-testid="project-input"

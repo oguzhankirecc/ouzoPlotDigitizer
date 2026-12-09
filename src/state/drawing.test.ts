@@ -47,7 +47,7 @@ test('eğri: tıklar kontrol ekler; son noktaya tık bitirir; çift tık yinelen
   const S = part<SplinePart>(s);
   expect(S.controls).toEqual([{ x: 0, y: 0 }, { x: 50, y: 40 }, { x: 100, y: 0 }]);
   expect(S.n).toBe(20);
-  expect(s.getState().history.past).toHaveLength(1);
+  expect(s.getState().history.past).toHaveLength(2);   // ilk iki kontrol + üçüncü kontrol (nokta nokta geri alma)
   expect(s.getState().drawing).toBeNull();
 });
 

@@ -13,20 +13,20 @@ export function Toolbar(props: { onOpen: () => void }) {
   const toggleSnap = useApp(s => s.toggleSnap);
   return (
     <div className="toolbar" role="toolbar">
-      <button type="button" disabled={!hasImage} aria-pressed={tool === 'select'} onClick={() => setTool('select')}>{t('toolbar.select')}</button>
-      <button type="button" disabled={!hasImage} aria-pressed={tool === 'calibrate'} onClick={() => setTool('calibrate')}>{t('toolbar.calibrate')}</button>
+      <button type="button" disabled={!hasImage} data-tour="select" aria-pressed={tool === 'select'} onClick={() => setTool('select')}>{t('toolbar.select')}</button>
+      <button type="button" disabled={!hasImage} data-tour="calibrate" aria-pressed={tool === 'calibrate'} onClick={() => setTool('calibrate')}>{t('toolbar.calibrate')}</button>
       <span className="toolbar-sep" />
       {(['point', 'line', 'spline', 'freehand'] as const).map(x => (
-        <button key={x} type="button" disabled={!hasImage} aria-pressed={tool === x} onClick={() => setTool(x)}>{t(`toolbar.${x}`)}</button>
+        <button key={x} type="button" data-tour={x} disabled={!hasImage} aria-pressed={tool === x} onClick={() => setTool(x)}>{t(`toolbar.${x}`)}</button>
       ))}
       <span className="toolbar-sep" />
-      <button type="button" disabled={!hasImage} aria-pressed={tool === 'eyedropper'} onClick={() => setTool('eyedropper')}>{t('toolbar.eyedropper')}</button>
-      <button type="button" disabled={!hasImage} aria-pressed={tool === 'auto'} onClick={() => setTool('auto')}>{t('toolbar.auto')}</button>
-      <button type="button" disabled={!hasImage} aria-pressed={snapEnabled} onClick={toggleSnap}>{t('toolbar.snap')}</button>
+      <button type="button" disabled={!hasImage} data-tour="eyedropper" aria-pressed={tool === 'eyedropper'} onClick={() => setTool('eyedropper')}>{t('toolbar.eyedropper')}</button>
+      <button type="button" disabled={!hasImage} data-tour="auto" aria-pressed={tool === 'auto'} onClick={() => setTool('auto')}>{t('toolbar.auto')}</button>
+      <button type="button" disabled={!hasImage} data-tour="snap" aria-pressed={snapEnabled} onClick={toggleSnap}>{t('toolbar.snap')}</button>
       <span className="toolbar-sep" />
-      <button type="button" onClick={props.onOpen}>{t('toolbar.open')}</button>
+      <button type="button" data-tour="open" onClick={props.onOpen}>{t('toolbar.open')}</button>
       <span className="toolbar-sep" />
-      <button type="button" disabled={!hasImage} onClick={fit}>{t('toolbar.fit')}</button>
+      <button type="button" data-tour="view" disabled={!hasImage} onClick={fit}>{t('toolbar.fit')}</button>
       <button type="button" disabled={!hasImage} onClick={zoomTo100}>{t('toolbar.actual')}</button>
       <button type="button" disabled={!hasImage} onClick={() => zoomStep(1)} aria-label={t('toolbar.zoomIn')} title={t('toolbar.zoomIn')}>+</button>
       <button type="button" disabled={!hasImage} onClick={() => zoomStep(-1)} aria-label={t('toolbar.zoomOut')} title={t('toolbar.zoomOut')}>−</button>

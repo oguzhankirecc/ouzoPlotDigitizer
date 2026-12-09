@@ -27,6 +27,9 @@ ouzoPlotDigitizer, bir grafik görselinden (makale, rapor, ekran görüntüsü) 
   bir eğri ve bir nokta serisi gelir.
 - Üst çubuktaki **Yardım** (veya `?`) kısa adımları ve kısayolları gösterir; **English / Türkçe**
   dili değiştirir.
+- **Eğitim turunu başlat** (boş ekranda ve Yardım penceresinde) tüm araçları adım adım gösterir;
+  görsel yoksa örnek proje açılır. Tur sırasında araçları deneyebilir, **Turu kapat** ile
+  istediğin an çıkabilirsin.
 - Çalışman tarayıcıda **otomatik saklanır**; sayfayı kapatıp açınca kaldığın yerden devam
   edersin. Kalıcı yedek için projeyi **Kaydet** ile dosyaya al.
 - Yeni bir sürüm yüklendiğinde altta "Yeni sürüm hazır" bandı çıkar; **Yenile** güvenlidir.
@@ -38,7 +41,9 @@ PNG, JPEG, WebP, GIF, SVG gibi tarayıcının açabildiği her biçim olur.
 
 Görünüm: **tekerlek** yakınlaştırır (imlecin olduğu yere), **Space + sürükle** veya **orta
 tuş** kaydırır; **Sığdır**, **%100**, **+ / −** düğmeleri araç çubuğundadır. Çok yakınlaşınca
-pikseller keskin görünür ve piksel ızgarası çıkar. Nokta sürüklerken köşede **büyüteç** açılır.
+pikseller keskin görünür ve piksel ızgarası çıkar. Nokta sürüklerken köşede **büyüteç** açılır;
+bir noktayı ok tuşlarıyla kaydırırken de büyüteç o noktayı gösterir (fareyi oynatınca yeniden
+imleci izler).
 
 ## 3. Kalibrasyon
 
@@ -50,7 +55,9 @@ Görsel açılınca **Kalibrasyon (C)** aracı etkin olur.
 3. Eksen **logaritmik** ise kartta "Logaritmik" seç (değerler pozitif olmalı).
 4. **Bitti**. Durum çubuğunda "Kalibre ✓" görünür ve imlecin veri koordinatı yazar.
 
-Noktaları sonradan sürükleyebilir veya seçip ok tuşlarıyla kaydırabilirsin. Kalibrasyon
+Noktaları sonradan sürükleyebilir veya seçip ok tuşlarıyla kaydırabilirsin. **Seç (V)** aracında
+da kalibrasyon işaretleri görünür: birine tıklamak Kalibrasyon aracına geçirip o noktayı seçer,
+basılı tutup sürüklemek doğrudan taşır. Kalibrasyon
 değişince tüm veriler kendiliğinden yeniden hesaplanır (noktalar piksel olarak saklanır).
 
 ## 4. Seriler
@@ -63,10 +70,13 @@ Sol panelde seriler (ad, renk, görünür, kilit, sil) ve etkin serinin parçala
 
 | Araç | Kullanım |
 |---|---|
-| **Nokta (P)** | Her tık bir nokta ekler. |
+| **Nokta (P)** | Her tık bir nokta ekler ve yalnız onu seçer (ok tuşları onu kaydırır). Var olan bir noktaya tıklamak yeni nokta koymaz, onu seçer; sürükleyerek taşırsın. |
 | **Doğru (L)** | İki tık (veya bas-sürükle-bırak) bir doğru parçası çizer. |
-| **Eğri (S)** | Tıklarla kontrol noktaları; son noktaya tekrar tıkla veya **Enter** ile bitir, **Esc** iptal. |
+| **Eğri (S)** | Tıklarla kontrol noktaları; son noktaya tekrar tıkla veya **Enter** ile bitir, **Esc** iptal. Çizim sürerken **Ctrl+Z** son tıkı geri alır. |
 | **Serbest (F)** | Basılı tutup çiz; bırakınca eğriye oturtulur. **Yumuşatma** kaydırıcısı kontrol noktası sayısını belirler ve son çizimi yeniden oturtur. |
+
+Doğru ve Eğri araçlarında, çizim başlamamışken var olan bir noktaya basmak da onu seçer ve
+sürüklemeyi sağlar; çizim sürerken her tık çizime aittir.
 
 Doğru ve eğri parçalarının veri noktaları **N** ile belirlenir: parça boyunca eşit yay
 uzunluğunda N nokta. N, parça kartında veya `+` / `−` ile değişir.
@@ -85,7 +95,9 @@ uzunluğunda N nokta. N, parça kartında veya `+` / `−` ile değişir.
   **teğet** (yumuşak geçiş). Eklem kartta ayrılabilir veya tipi değiştirilebilir.
 - **Noktaları bağımsız yap**: parçanın örnek noktaları tek tek düzenlenebilir hale gelir.
 - Tek bir noktanın x/y değeri kartta yazılarak da değiştirilebilir.
-- Her işlem **Ctrl+Z / Ctrl+Y** ile geri alınır / yinelenir.
+- Her işlem **Ctrl+Z / Ctrl+Y** ile geri alınır / yinelenir. Geri alma **nokta nokta** gider:
+  yarım çizimde son tık, bitmiş eğride son kontrol noktası, Nokta aracında son nokta. Doğru,
+  serbest çizim ve otomatik çıkarma tek adımdır.
 
 ## 7. Renk, snap ve otomatik çıkarma
 
@@ -128,7 +140,7 @@ aktarma ayarları bulunur.
 |---|---|
 | V C P L S F I A | Seç, Kalibrasyon, Nokta, Doğru, Eğri, Serbest, Damlalık, Otomatik |
 | G | Snap aç/kapa |
-| Ctrl+Z / Ctrl+Y (Ctrl+Shift+Z) | Geri al / yinele |
+| Ctrl+Z / Ctrl+Y (Ctrl+Shift+Z) | Geri al (nokta nokta) / yinele |
 | Delete, Backspace | Seçileni sil |
 | ← ↑ → ↓ (Shift: 10) | Seçileni 1 ekran pikseli kaydır |
 | + / − | Seçili parçanın N'i |

@@ -24,6 +24,8 @@ M0 Altyapı ─► M1 Çekirdek ─► M2 Tuval ─► M3 Kalibrasyon ─► M4 
                                                                                     │
                      M6 Serbest çizim ◄──────────────────────────────────────────────┘
                      M7 Renk altyapısı + Snap ─► M8 Otomatik çıkarma ─► M9 Cila + Yayın ★ v1.0
+                                                                                    │
+                                                    M10 Düzenleme iyileştirmeleri ★ v1.1
 ```
 
 M6 ve M7 birbirinden bağımsızdır; sırası değişebilir.
@@ -170,6 +172,27 @@ ciddi ihlal yok, hata sınırı ve Worker yedeği, yardım penceresi, örnek pro
 ([TR](kullanim-kilavuzu.md) · [EN](user-guide.md)), CI ve GitHub Pages iş akışları.
 **Açık karar (kullanıcı):** deponun görünürlüğü ve lisans; Pages için bir kez
 Settings → Pages → Source: GitHub Actions.
+
+## M10 — Düzenleme iyileştirmeleri (kullanıcı geri bildirimi) ✔
+
+v1.0 yayınından sonra kullanıcının istediği düzeltmeler (2026-12-09) → ★ v1.1
+
+**Durum: tamam** (2026-12-09) — plan: [M10](plans/2026-12-09-m10-duzenleme-iyilestirmeleri.md).
+Beş madde birim testleriyle ve tarayıcıda `e2e/edit-flow.mjs` ile doğrulandı (tur için axe-core
+taraması dahil); önceki tüm e2e akışları da geçiyor.
+
+1. **Ok tuşuyla ayarlarken büyüteç (lup):** Bir nokta (kalibrasyon ya da veri noktası) ok
+   tuşlarıyla hassas kaydırılırken ekranın bir köşesinde o noktanın yakınlaştırılmış görüntüsü
+   görünsün. Bugünkü lup yalnızca fare imlecini izliyor; klavyeyle kaydırmada noktayı izlemeli.
+2. **Kalibrasyon noktalarını sonradan düzenleme:** Konulmuş bir kalibrasyon noktasına
+   tıklanınca etkin hâle gelsin; fareyle sürüklenerek ya da ok tuşlarıyla yeri değiştirilebilsin
+   (kalibrasyon değerleri ve dönüşüm buna göre güncellensin).
+3. **Veri noktalarını tıklayarak düzenleme:** Aynı biçimde bir veri noktasına tıklanınca etkin
+   olsun; sürükleme ve ok tuşlarıyla taşınabilsin.
+4. **Nokta nokta geri alma (Ctrl+Z):** Ctrl+Z bütün komutu (ör. tüm eğriyi) değil, son eklenen
+   noktayı geri alsın; çizim sürerken de adım adım geri gidilebilsin.
+5. **İsteğe bağlı eğitim (tutorial):** Tüm komutları ve araçları adım adım öğreten, kullanıcının
+   isterse başlattığı (ve istediği an çıkabildiği) bir eğitim turu.
 
 ---
 

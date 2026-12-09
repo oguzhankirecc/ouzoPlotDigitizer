@@ -48,3 +48,17 @@ GitHub Actions**. GitHub Pages ücretsiz planda yalnız herkese açık depolarda
 `.github/workflows/ci.yml` lints, type-checks, tests and builds on every push and PR;
 `.github/workflows/pages.yml` publishes `main` to GitHub Pages. Once, before the first deploy:
 **Settings → Pages → Source: GitHub Actions**.
+
+## Lisans / License
+
+Copyright (C) 2026 oguzhankirecc
+
+Bu program özgür yazılımdır: [GNU Affero Genel Kamu Lisansı](LICENSE) sürüm 3 veya (tercihinize göre)
+daha sonraki bir sürümü altında dağıtabilir ve/veya değiştirebilirsiniz. Değiştirilmiş bir sürümü
+web üzerinden sunarsanız, kullanıcılarına kaynak kodunu da sunmanız gerekir. Program hiçbir
+garanti olmaksızın dağıtılmaktadır.
+
+This program is free software: you can redistribute it and/or modify it under the terms of the
+[GNU Affero General Public License](LICENSE) version 3 or (at your option) any later version. If you
+offer a modified version over a network, you must also offer its source to its users. It comes
+with no warranty.
