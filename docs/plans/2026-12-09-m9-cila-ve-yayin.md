@@ -42,53 +42,53 @@
 
 **Files:** Modify `src/core/model.ts`, `src/canvas/hitTest.ts`, `src/canvas/seriesView.ts`; Test `src/core/model.test.ts`, `src/canvas/seriesView.test.ts`, `src/canvas/perf.test.ts` (yeni)
 
-- [ ] **Step 1: Failing testler** — aynı seri/parça için `partSamples` ve `partPolyline` aynı dizi referansını döndürür; kontrol taşınınca/eklem değişince yeni sonuç; ekran dışı noktalar için `arc` çağrılmaz; noktalar tek `fill`; **perf**: büyük projede ortalama kare ≤ 16 ms.
-- [ ] **Step 5: Commit** — `perf(canvas): parça örneklerini önbelleğe al, işaretleri toplu çiz`
+- [x] **Step 1: Failing testler** — aynı seri/parça için `partSamples` ve `partPolyline` aynı dizi referansını döndürür; kontrol taşınınca/eklem değişince yeni sonuç; ekran dışı noktalar için `arc` çağrılmaz; noktalar tek `fill`; **perf**: büyük projede ortalama kare ≤ 16 ms.
+- [x] **Step 5: Commit** — `perf(canvas): parça örneklerini önbelleğe al, işaretleri toplu çiz`
 
 ### Task 2: Hata dayanıklılığı
 
 **Files:** Create `src/ui/ErrorBoundary.tsx`; Modify `src/worker/colorEngine.ts`, `src/state/autosave.ts`, `src/main.tsx`, i18n; Test `ErrorBoundary.test.tsx`, `colorEngine.test.ts`, `autosave.test.ts`
 
-- [ ] **Step 1: Failing testler** — çocuk fırlatınca hata metni + "Yenile"; Worker `onerror` → bekleyen istekler yerel motorla yanıtlanır, sonrakiler de; `storage.save` reddedince bir kez `error.autosaveFailed`.
-- [ ] **Step 5: Commit** — `feat: hata sınırı, Worker yedeği, otomatik kayıt uyarısı`
+- [x] **Step 1: Failing testler** — çocuk fırlatınca hata metni + "Yenile"; Worker `onerror` → bekleyen istekler yerel motorla yanıtlanır, sonrakiler de; `storage.save` reddedince bir kez `error.autosaveFailed`.
+- [x] **Step 5: Commit** — `feat: hata sınırı, Worker yedeği, otomatik kayıt uyarısı`
 
 ### Task 3: Erişilebilirlik
 
 **Files:** Modify `CanvasView.tsx`, `AppShell.tsx`, `AppShell.css`, `src/i18n/index.ts`, i18n; Test `AppShell.test.tsx`, `i18n` testleri
 
-- [ ] **Step 1: Failing testler** — dil değişince `document.documentElement.lang`; tuval `role="img"` ve araç adını içeren `aria-label`; e2e'de axe taraması (Task 6).
-- [ ] **Step 5: Commit** — `feat(a11y): tuval etiketi, belge dili, odak çerçevesi`
+- [x] **Step 1: Failing testler** — dil değişince `document.documentElement.lang`; tuval `role="img"` ve araç adını içeren `aria-label`; e2e'de axe taraması (Task 6).
+- [x] **Step 5: Commit** — `feat(a11y): tuval etiketi, belge dili, odak çerçevesi`
 
 ### Task 4: Yardım penceresi ve örnek proje
 
 **Files:** Create `src/ui/HelpDialog.tsx`, `scripts/make-example.mjs`, `public/examples/ornek.ouzoplot.json`; Modify `AppShell.tsx`, `useShortcuts.ts`, `vite.config.ts` (`__APP_VERSION__`), `package.json` (1.0.0), i18n; Test `HelpDialog.test.tsx`, `AppShell.test.tsx`
 
-- [ ] **Step 1: Failing testler** — "Yardım" düğmesi ve `?` pencereyi açar; adımlar, kısayol tablosu, sürüm; Esc kapatır; pencere açıkken araç kısayolları çalışmaz; boş ekranda "Örnek projeyi aç" → `fetch` edilen proje yüklenir, kalibre ve iki seri; fetch hatası → `error.exampleFailed`.
-- [ ] **Step 5: Commit** — `feat(ui): yardım penceresi ve örnek proje`
+- [x] **Step 1: Failing testler** — "Yardım" düğmesi ve `?` pencereyi açar; adımlar, kısayol tablosu, sürüm; Esc kapatır; pencere açıkken araç kısayolları çalışmaz; boş ekranda "Örnek projeyi aç" → `fetch` edilen proje yüklenir, kalibre ve iki seri; fetch hatası → `error.exampleFailed`.
+- [x] **Step 5: Commit** — `feat(ui): yardım penceresi ve örnek proje`
 
 ### Task 5: PWA
 
 **Files:** Modify `vite.config.ts`, `package.json`, `index.html`, `src/main.tsx`; Create `src/ui/UpdateBanner.tsx`, `public/icons/*.png`, `src/pwa.d.ts`; Test `UpdateBanner.test.tsx`
 
-- [ ] **Step 1: Failing testler** — bant `needRefresh` ile görünür, "Yenile" `update()` çağırır, "Sonra" kapatır.
-- [ ] **Step 2–4:** eklenti; `BASE` ortam değişkeni; build çıktısında `sw.js` ve `manifest.webmanifest`.
-- [ ] **Step 5: Commit** — `feat(pwa): çevrim dışı çalışma ve güncelleme bandı`
+- [x] **Step 1: Failing testler** — bant `needRefresh` ile görünür, "Yenile" `update()` çağırır, "Sonra" kapatır.
+- [x] **Step 2–4:** eklenti; `BASE` ortam değişkeni; build çıktısında `sw.js` ve `manifest.webmanifest`.
+- [x] **Step 5: Commit** — `feat(pwa): çevrim dışı çalışma ve güncelleme bandı`
 
 ### Task 6: E2E — çevrim dışı, yardım, örnek, axe
 
 **Files:** Create `e2e/release-flow.mjs`; Modify `e2e/harness.mjs` (önizleme sunucusu seçeneği)
 
-- [ ] **Step 1:** `BASE=/ouzoPlotDigitizer/` ile build → `vite preview` → sayfa açılır, SW etkin olunca `context.setOffline(true)` + yeniden yükle → uygulama ve örnek proje açılır, Otomatik çıkarma (Worker) çalışır; yardım `?` ile açılır/Esc kapanır; axe-core `serious`/`critical` ihlal yok (boş ekran, görsel yüklü, yardım açık).
-- [ ] **Step 2:** diğer beş betik OK.
-- [ ] **Step 3: Commit** — `test(e2e): çevrim dışı, yardım, örnek proje ve erişilebilirlik`
+- [x] **Step 1:** `BASE=/ouzoPlotDigitizer/` ile build → `vite preview` → sayfa açılır, SW etkin olunca `context.setOffline(true)` + yeniden yükle → uygulama ve örnek proje açılır, Otomatik çıkarma (Worker) çalışır; yardım `?` ile açılır/Esc kapanır; axe-core `serious`/`critical` ihlal yok (boş ekran, görsel yüklü, yardım açık).
+- [x] **Step 2:** diğer beş betik OK.
+- [x] **Step 3: Commit** — `test(e2e): çevrim dışı, yardım, örnek proje ve erişilebilirlik`
 
 ### Task 7: Belgeler ve CI/CD
 
 **Files:** Create `README.md`, `docs/kullanim-kilavuzu.md`, `docs/user-guide.md`, `.github/workflows/ci.yml`, `.github/workflows/pages.yml`; Modify `docs/05-yol-haritasi.md`
 
-- [ ] **Step 1:** kılavuzlar (aynı bölümler: kurulum gerektirmez/çevrim dışı, görsel açma, kalibrasyon, araçlar, düzenleme, otomatik çıkarma, snap, dışa aktarma, proje kaydı, kısayollar, sınırlamalar).
-- [ ] **Step 2:** iş akışları; yerelde aynı komutlar temiz.
-- [ ] **Step 3:** yol haritasında M9 tamam, v1.0; plan işaretleri. **Commit** — `docs: kılavuz, README ve CI/CD; M9 tamam`
+- [x] **Step 1:** kılavuzlar (aynı bölümler: kurulum gerektirmez/çevrim dışı, görsel açma, kalibrasyon, araçlar, düzenleme, otomatik çıkarma, snap, dışa aktarma, proje kaydı, kısayollar, sınırlamalar).
+- [x] **Step 2:** iş akışları; yerelde aynı komutlar temiz.
+- [x] **Step 3:** yol haritasında M9 tamam, v1.0; plan işaretleri. **Commit** — `docs: kılavuz, README ve CI/CD; M9 tamam`
 
 ## Bu planın kapsamı dışında
 
