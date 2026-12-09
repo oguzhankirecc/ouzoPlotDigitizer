@@ -171,6 +171,24 @@ ciddi ihlal yok, hata sınırı ve Worker yedeği, yardım penceresi, örnek pro
 **Açık karar (kullanıcı):** deponun görünürlüğü ve lisans; Pages için bir kez
 Settings → Pages → Source: GitHub Actions.
 
+## M10 — Düzenleme iyileştirmeleri (kullanıcı geri bildirimi)
+
+Durum: **bekliyor** — v1.0 yayınından sonra kullanıcının istediği düzeltmeler (2026-12-09).
+Başlarken ayrıntılı plan yazılacak.
+
+1. **Ok tuşuyla ayarlarken büyüteç (lup):** Bir nokta (kalibrasyon ya da veri noktası) ok
+   tuşlarıyla hassas kaydırılırken ekranın bir köşesinde o noktanın yakınlaştırılmış görüntüsü
+   görünsün. Bugünkü lup yalnızca fare imlecini izliyor; klavyeyle kaydırmada noktayı izlemeli.
+2. **Kalibrasyon noktalarını sonradan düzenleme:** Konulmuş bir kalibrasyon noktasına
+   tıklanınca etkin hâle gelsin; fareyle sürüklenerek ya da ok tuşlarıyla yeri değiştirilebilsin
+   (kalibrasyon değerleri ve dönüşüm buna göre güncellensin).
+3. **Veri noktalarını tıklayarak düzenleme:** Aynı biçimde bir veri noktasına tıklanınca etkin
+   olsun; sürükleme ve ok tuşlarıyla taşınabilsin.
+4. **Nokta nokta geri alma (Ctrl+Z):** Ctrl+Z bütün komutu (ör. tüm eğriyi) değil, son eklenen
+   noktayı geri alsın; çizim sürerken de adım adım geri gidilebilsin.
+5. **İsteğe bağlı eğitim (tutorial):** Tüm komutları ve araçları adım adım öğreten, kullanıcının
+   isterse başlattığı (ve istediği an çıkabildiği) bir eğitim turu.
+
 ---
 
 ## Sonraki sürümlere bırakılanlar
