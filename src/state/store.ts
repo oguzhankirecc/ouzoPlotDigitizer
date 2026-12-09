@@ -17,8 +17,9 @@ import { findJoinTarget } from '../core/joinTarget';
 import { JointError, jointAt } from '../core/joints';
 import { apply, createHistory, redo, undo, type History } from '../core/history';
 import { vertexPosition } from '../core/vertices';
+import { MAX_DIGITS } from '../core/export';
 import { createProject, createSeries, lineOf, pointsOf, splineOf } from '../core/model';
-import type { AxisScale, EndName, JointKind, PointRef, Project, ProjectImage, Series, SortOrder, Vec2 } from '../core/types';
+import type { AxisScale, EndName, ExportSettings, JointKind, PointRef, Project, ProjectImage, Series, SortOrder, Vec2 } from '../core/types';
 import {
   combineSelection, EMPTY_SELECTION, pruneSelection, selectionParts, selectionRefs, type PartKey, type Selection,
 } from './selection';
@@ -31,6 +32,12 @@ export type Drawing = { tool: 'point'; partId: string } | { tool: 'line' | 'spli
 export const PALETTE = ['#e8590c', '#1971c2', '#2f9e44', '#9c36b5', '#c92a2a', '#0c8599', '#f08c00', '#5f3dc4'] as const;
 export const N_MIN = 2;
 export const N_MAX = 1000;
+export const DEFAULT_EXPORT: ExportSettings = { decimal: '.', digits: 6, layout: 'wide' };
+
+/** The project as saved: the undoable project plus the export settings, which live outside the history. */
+export function currentProject(s: Pick<AppState, 'history' | 'exportSettings'>): Project {
+  return { ...s.history.present, export: s.exportSettings };
+}
 
 export interface AppState {
   history: History;
@@ -48,6 +55,11 @@ export interface AppState {
   activeSeriesId: string | null;
   selection: Selection;
   drawing: Drawing;
+  /** Export settings; not part of the undo history. */
+  exportSettings: ExportSettings;
+  setExportSettings(patch: Partial<ExportSettings>): void;
+  /** Replaces the work with a saved project. Nothing changes when it has no image or the image cannot be decoded. */
+  loadProject(project: Project): Promise<void>;
   loadImage(image: ProjectImage): Promise<void>;
   setViewSize(width: number, height: number): void;
   zoomAt(screen: Vec2, factor: number): void;
@@ -190,7 +202,41 @@ export function createAppStore(deps: StoreDeps): StoreApi<AppState> {
       activeSeriesId: null,
       selection: EMPTY_SELECTION,
       drawing: null,
+      exportSettings: DEFAULT_EXPORT,
 
+      setExportSettings(patch) {
+        const cur = get().exportSettings;
+        const next = { ...cur, ...patch };
+        const d = patch.digits;
+        if (d !== undefined) next.digits = Number.isInteger(d) ? Math.min(MAX_DIGITS, Math.max(0, d)) : cur.digits;
+        if (next.decimal === cur.decimal && next.digits === cur.digits && next.layout === cur.layout) return;
+        set({ exportSettings: next });
+      },
+      async loadProject(project) {
+        if (!project.image) { set({ error: 'error.noProjectImage' }); return; }
+        let decoded: DecodedImage;
+        try {
+          decoded = await deps.decode(project.image.dataUrl);
+        } catch {
+          set({ error: 'error.decodeFailed' });
+          return;
+        }
+        const { width, height } = get().viewSize;
+        set({
+          history: createHistory(project),
+          exportSettings: project.export,
+          decoded,
+          viewport: fitToView(decoded.width, decoded.height, width, height),
+          cursor: null,
+          error: null,
+          tool: 'select',
+          calDraft: null,
+          selectedCal: null,
+          activeSeriesId: project.series[0]?.id ?? null,
+          selection: EMPTY_SELECTION,
+          drawing: null,
+        });
+      },
       async loadImage(image) {
         let decoded: DecodedImage;
         try {
