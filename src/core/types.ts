@@ -1,5 +1,7 @@
 /** Point or vector in image pixel space (y grows downward) or in data space. */
 export interface Vec2 { x: number; y: number }
+/** How auto extraction turns detected lines into parts. */
+export type ExtractMode = 'curve' | 'raw' | 'markers';
 /** Axis-aligned rectangle in image px. */
 export interface Rect { x: number; y: number; width: number; height: number }
 

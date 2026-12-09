@@ -1,6 +1,8 @@
-import { blank, curve, drawPolyline, meanDistance } from '../test/raster';
+import { blank, curve, drawDisc, drawPolyline, meanDistance } from '../test/raster';
+import type { Vec2 } from './types';
 import type { Rgb } from './color';
-import { columnRuns, maskInArea, traceChains } from './extract';
+import { columnRuns, extract, findMarkers, fitSpline, maskInArea, resampleArc, traceChains } from './extract';
+import { splineToPolyline } from './spline';
 
 const RED: Rgb = [214, 51, 108];
 
@@ -96,4 +98,102 @@ test('alan verilince yalnız alan sütunları taranır', () => {
   const [c] = traceChains(mask, 200, 100, { x: 50, y: 0, width: 50, height: 100 });
   expect(c[0].x).toBeCloseTo(50.5, 6);
   expect(c.at(-1)!.x).toBeCloseTo(99.5, 6);
+});
+
+// ── Task 2 ──
+
+const BLUE: Rgb = [28, 126, 214];
+
+test('fitSpline: düz zincir → 2 kontrol', () => {
+  const pts = curve(x => 10 + x * 0.5, 0, 200);
+  expect(fitSpline(pts)).toHaveLength(2);
+});
+
+test('fitSpline: sinüs → sapma ≤ 1 px, ≤ 40 kontrol', () => {
+  const pts = curve(x => 100 + 60 * Math.sin(x / 40), 0, 400);
+  const c = fitSpline(pts);
+  expect(c.length).toBeLessThanOrEqual(40);
+  expect(c.length).toBeGreaterThan(4);
+  const dense = splineToPolyline(c);
+  for (const p of pts) expect(meanDistance([p], dense)).toBeLessThanOrEqual(1);
+});
+
+test('fitSpline: 1 nokta → []', () => {
+  expect(fitSpline([{ x: 1, y: 1 }])).toEqual([]);
+});
+
+test('resampleArc: n nokta, uçlar aynı, aralıklar eşit', () => {
+  const pts = [{ x: 0, y: 0 }, { x: 10, y: 0 }, { x: 10, y: 30 }];
+  const r = resampleArc(pts, 5);
+  expect(r).toHaveLength(5);
+  expect(r[0]).toEqual({ x: 0, y: 0 });
+  expect(r[4]).toEqual({ x: 10, y: 30 });
+  for (let k = 1; k < 5; k++) expect(Math.hypot(r[k].x - r[k - 1].x, r[k].y - r[k - 1].y)).toBeCloseTo(10, 6);
+});
+
+test('findMarkers: daireler bulunur, çizgi ve tek piksel atılır', () => {
+  const img = blank(300, 200);
+  const centres = Array.from({ length: 12 }, (_, k) => ({ x: 20.3 + k * 22, y: 60 + (k % 3) * 30.7 }));
+  for (const c of centres) drawDisc(img, c, 4, BLUE);
+  drawPolyline(img, [{ x: 10, y: 180 }, { x: 290, y: 170 }], 2, BLUE);
+  img.data.set([...BLUE, 255], (5 * 300 + 5) * 4);
+  const { mask } = maskInArea(img, BLUE, 25, null);
+  const found = findMarkers(mask, 300, 200, null);
+  expect(found).toHaveLength(12);
+  found.forEach((p, k) => expect(Math.hypot(p.x - centres[k].x, p.y - centres[k].y)).toBeLessThanOrEqual(0.5));
+});
+
+describe('KABUL: üretilmiş grafiklerde ortalama hata ≤ 0,5 px', () => {
+  const opts = (mode: 'curve' | 'raw' | 'markers', color: Rgb = RED) => ({ color, tolerance: 25, area: null, mode, n: 20 });
+  const sampled = (r: ReturnType<typeof extract>) =>
+    r.kind === 'splines' ? r.parts.map(c => splineToPolyline(c)) : r.parts;
+  const cases: Array<[string, (img: ReturnType<typeof blank>) => Vec2[]]> = [
+    ['düz çizgi', img => { const t = [{ x: 30, y: 260 }, { x: 370, y: 40 }]; drawPolyline(img, t, 3, RED); return t; }],
+    ['kesik çizgi', img => {
+      const f = (x: number) => 200 - x * 0.3;
+      for (let x = 30; x < 370; x += 14) drawPolyline(img, [{ x, y: f(x) }, { x: x + 8, y: f(x + 8) }], 2, RED);
+      return curve(f, 30, 378);
+    }],
+    ['sinüs', img => { const t = curve(x => 150 + 90 * Math.sin(x / 50), 20, 380); drawPolyline(img, t, 2, RED); return t; }],
+  ];
+  for (const [name, draw] of cases) {
+    for (const mode of ['curve', 'raw'] as const) {
+      test(`${name} · ${mode}`, () => {
+        const img = blank(400, 300);
+        const truth = draw(img);
+        const r = extract(img, opts(mode));
+        expect(r.parts).toHaveLength(1);
+        if (mode === 'raw') expect(r.parts[0]).toHaveLength(20);
+        expect(meanDistance(sampled(r)[0], truth)).toBeLessThanOrEqual(0.5);
+      });
+    }
+  }
+  test('scatter · markers', () => {
+    const img = blank(400, 300);
+    const centres = Array.from({ length: 15 }, (_, k) => ({ x: 25.5 + k * 24.2, y: 150 + 100 * Math.sin(k / 2.3) }));
+    for (const c of centres) drawDisc(img, c, 5, BLUE);
+    const r = extract(img, opts('markers', BLUE));
+    expect(r.kind).toBe('points');
+    expect(r.parts).toHaveLength(1);
+    expect(r.parts[0]).toHaveLength(15);
+    r.parts[0].forEach((p, k) => expect(Math.hypot(p.x - centres[k].x, p.y - centres[k].y)).toBeLessThanOrEqual(0.5));
+  });
+  test('alan eksen çizgilerini dışarıda bırakır', () => {
+    const img = blank(400, 300);
+    const BLACK: Rgb = [0, 0, 0];
+    drawPolyline(img, [{ x: 20, y: 20 }, { x: 20, y: 280 }, { x: 380, y: 280 }], 2, BLACK);
+    const truth = curve(x => 150 + 50 * Math.sin(x / 40), 40, 370);
+    drawPolyline(img, truth, 2, BLACK);
+    const all = extract(img, { ...opts('curve', BLACK) });
+    expect(all.parts.length).toBeGreaterThan(1);
+    const inner = extract(img, { ...opts('curve', BLACK), area: { x: 30, y: 10, width: 360, height: 260 } });
+    expect(inner.parts).toHaveLength(1);
+    expect(meanDistance(splineToPolyline(inner.parts[0]), truth)).toBeLessThanOrEqual(0.5);
+  });
+  test('boş görsel, 1 px görsel ve dışarıdaki alan → parça yok', () => {
+    expect(extract(blank(50, 50), opts('curve')).parts).toEqual([]);
+    expect(extract(blank(1, 1), opts('raw')).parts).toEqual([]);
+    expect(extract(blank(1, 1), opts('markers')).parts).toEqual([]);
+    expect(extract(blank(50, 50), { ...opts('curve'), area: { x: 100, y: 100, width: 5, height: 5 } }).parts).toEqual([]);
+  });
 });

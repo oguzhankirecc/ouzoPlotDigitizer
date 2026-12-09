@@ -1,5 +1,7 @@
 import { type Rgb, type RgbaImage } from './color';
-import type { Rect, Vec2 } from './types';
+import { fitControls } from './freehand';
+import { splineToPolyline } from './spline';
+import type { ExtractMode, Rect, Vec2 } from './types';
 
 const MAX_DIST = 255 * Math.sqrt(3);
 
@@ -132,4 +134,133 @@ export function traceChains(mask: Uint8Array, width: number, height: number, are
     .filter(c => c.matched >= MIN_COLUMNS)
     .sort((p, q) => p.pts[0].x - q.pts[0].x || p.pts[0].y - q.pts[0].y)
     .map(c => c.pts);
+}
+
+/** Largest distance a fitted spline may stray from the chain, in image px. */
+const FIT_TOLERANCE = 1;
+const FIT_MAX_CONTROLS = 40;
+const FIT_SAMPLES = 16;
+
+function segDist(p: Vec2, a: Vec2, b: Vec2): number {
+  const dx = b.x - a.x, dy = b.y - a.y;
+  const l2 = dx * dx + dy * dy;
+  const t = l2 === 0 ? 0 : Math.max(0, Math.min(1, ((p.x - a.x) * dx + (p.y - a.y) * dy) / l2));
+  return Math.hypot(p.x - a.x - t * dx, p.y - a.y - t * dy);
+}
+
+/** Largest distance from `pts` (in travel order) to the polyline `dense`, searched near a moving index. */
+function maxDeviation(pts: Vec2[], dense: Vec2[]): number {
+  let worst = 0, at = 0;
+  for (const p of pts) {
+    let best = Infinity, bestK = at;
+    const lo = Math.max(1, at - 2 * FIT_SAMPLES), hi = Math.min(dense.length - 1, at + 4 * FIT_SAMPLES);
+    for (let k = lo; k <= hi; k++) {
+      const d = segDist(p, dense[k - 1], dense[k]);
+      if (d < best) { best = d; bestK = k; }
+    }
+    at = bestK;
+    worst = Math.max(worst, best);
+  }
+  return worst;
+}
+
+/** Fewest controls (picked from the chain, RDP order) whose spline stays within FIT_TOLERANCE of it. */
+export function fitSpline(pts: Vec2[]): Vec2[] {
+  let controls: Vec2[] = [];
+  for (let count = 2; count <= FIT_MAX_CONTROLS; count++) {
+    const next = fitControls(pts, count);
+    if (next.length < 2) return [];
+    if (next.length < count && controls.length === next.length) return controls;
+    controls = next;
+    if (maxDeviation(pts, splineToPolyline(controls, { samplesPerSegment: FIT_SAMPLES })) <= FIT_TOLERANCE) return controls;
+  }
+  return controls;
+}
+
+/** Moving average over `half` points each side (fewer near the ends, so the ends stay put). */
+function smooth(pts: Vec2[], half: number): Vec2[] {
+  return pts.map((_, k) => {
+    const h = Math.min(half, k, pts.length - 1 - k);
+    let x = 0, y = 0;
+    for (let m = k - h; m <= k + h; m++) { x += pts[m].x; y += pts[m].y; }
+    return { x: x / (2 * h + 1), y: y / (2 * h + 1) };
+  });
+}
+
+/** `n` points evenly spaced by arc length along the polyline, ends included. */
+export function resampleArc(pts: Vec2[], n: number): Vec2[] {
+  if (pts.length === 0) return [];
+  if (pts.length === 1 || n < 2) return [{ ...pts[0] }];
+  const cum = [0];
+  for (let k = 1; k < pts.length; k++) cum.push(cum[k - 1] + Math.hypot(pts[k].x - pts[k - 1].x, pts[k].y - pts[k - 1].y));
+  const total = cum[cum.length - 1];
+  const out: Vec2[] = [];
+  let seg = 1;
+  for (let m = 0; m < n; m++) {
+    if (m === n - 1) { out.push({ ...pts[pts.length - 1] }); break; }
+    const s = (total * m) / (n - 1);
+    while (seg < pts.length - 1 && cum[seg] < s) seg++;
+    const len = cum[seg] - cum[seg - 1];
+    const t = len === 0 ? 0 : (s - cum[seg - 1]) / len;
+    out.push({ x: pts[seg - 1].x + (pts[seg].x - pts[seg - 1].x) * t, y: pts[seg - 1].y + (pts[seg].y - pts[seg - 1].y) * t });
+  }
+  return out;
+}
+
+/** Markers smaller than this many pixels are noise; longer than MARKER_MAX px across are lines. */
+const MARKER_MIN_PIXELS = 3;
+const MARKER_MAX = 40;
+
+/** Centroids of the mask's 8-connected blobs that are marker-sized, sorted by x. */
+export function findMarkers(mask: Uint8Array, width: number, height: number, area: Rect | null): Vec2[] {
+  const b = areaBounds(area, width, height);
+  if (!b) return [];
+  const seen = new Uint8Array(mask.length);
+  const out: Vec2[] = [];
+  const stack: number[] = [];
+  for (let j = b.j0; j <= b.j1; j++) {
+    for (let i = b.i0; i <= b.i1; i++) {
+      const start = j * width + i;
+      if (!mask[start] || seen[start]) continue;
+      seen[start] = 1;
+      stack.push(start);
+      let n = 0, sx = 0, sy = 0, minX = i, maxX = i, minY = j, maxY = j;
+      while (stack.length) {
+        const p = stack.pop()!;
+        const x = p % width, y = (p - x) / width;
+        n++; sx += x + 0.5; sy += y + 0.5;
+        if (x < minX) minX = x; if (x > maxX) maxX = x;
+        if (y < minY) minY = y; if (y > maxY) maxY = y;
+        for (let dy = -1; dy <= 1; dy++) for (let dx = -1; dx <= 1; dx++) {
+          const qx = x + dx, qy = y + dy;
+          if (qx < b.i0 || qx > b.i1 || qy < b.j0 || qy > b.j1) continue;
+          const q = qy * width + qx;
+          if (mask[q] && !seen[q]) { seen[q] = 1; stack.push(q); }
+        }
+      }
+      if (n >= MARKER_MIN_PIXELS && Math.max(maxX - minX, maxY - minY) + 1 <= MARKER_MAX) out.push({ x: sx / n, y: sy / n });
+    }
+  }
+  return out.sort((p, q) => p.x - q.x || p.y - q.y);
+}
+
+export interface ExtractOptions { color: Rgb; tolerance: number; area: Rect | null; mode: ExtractMode; n: number }
+export interface ExtractResult { kind: 'splines' | 'points'; parts: Vec2[][] }
+
+/** Points each side the curve mode averages over before fitting (filters pixel steps). */
+const CURVE_SMOOTH = 2;
+
+/**
+ * Detects the lines (or markers) of `opts.color` inside `opts.area`: curve mode gives each line's
+ * spline controls, raw mode `n` points along each line, marker mode one part of marker centres.
+ */
+export function extract(img: RgbaImage, opts: ExtractOptions): ExtractResult {
+  const { mask } = maskInArea(img, opts.color, opts.tolerance, opts.area);
+  if (opts.mode === 'markers') {
+    const pts = findMarkers(mask, img.width, img.height, opts.area);
+    return { kind: 'points', parts: pts.length ? [pts] : [] };
+  }
+  const chains = traceChains(mask, img.width, img.height, opts.area);
+  if (opts.mode === 'raw') return { kind: 'points', parts: chains.map(c => resampleArc(c, opts.n)) };
+  return { kind: 'splines', parts: chains.map(c => fitSpline(smooth(c, CURVE_SMOOTH))).filter(c => c.length >= 2) };
 }
