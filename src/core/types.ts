@@ -1,5 +1,7 @@
 /** Point or vector in image pixel space (y grows downward) or in data space. */
 export interface Vec2 { x: number; y: number }
+/** Axis-aligned rectangle in image px. */
+export interface Rect { x: number; y: number; width: number; height: number }
 
 export type AxisScale = 'linear' | 'log';
 export interface AxisCalibration { p1: Vec2; v1: number; p2: Vec2; v2: number; scale: AxisScale }
