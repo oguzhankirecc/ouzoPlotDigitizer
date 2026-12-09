@@ -1,6 +1,6 @@
 # 05 — Geliştirme Yol Haritası
 
-> Durum: **Taslak, onay bekliyor** · M0–M5 tamamlandı, **v0.1 hazır** (2026-12-09). Son güncelleme: 2026-12-08
+> Durum: **Taslak, onay bekliyor** · M0–M6 tamamlandı, **v0.1 hazır** (2026-12-09). Son güncelleme: 2026-12-08
 > Dayandığı tasarım: [01](01-amac-ve-vizyon.md) · [02](02-ozellikler.md) ·
 > [03](03-teknik-mimari.md) · [04](04-arayuz.md)
 
@@ -121,7 +121,9 @@ oturtulabilir; Playwright ile ana akış testi.
 **Kabul:** Uçtan uca: yapıştır → kalibre et → doğru + eğri → N değiştir →
 panoya kopyala → Excel'e yapıştır. **v0.1 yerel olarak kullanılabilir.**
 
-## M6 — Serbest çizim + yumuşatma
+## M6 — Serbest çizim + yumuşatma ✔
+
+> Ayrıntılı plan: [plans/2026-12-09-m6-serbest-cizim.md](plans/2026-12-09-m6-serbest-cizim.md).
 
 - Serbest çizim aracı (F); yumuşatma kaydırıcısı kontrol noktası sayısını
   belirler (Ramer–Douglas–Peucker benzeri sadeleştirme).
