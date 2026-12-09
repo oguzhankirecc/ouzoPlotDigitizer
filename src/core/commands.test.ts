@@ -1,6 +1,6 @@
 import {
   addPart, addSeries, appendPoint, deletePart, deleteSeries, deleteVertices, setSeriesLocked, setSeriesProps, joinEnds, movePoints, reversePart, sameCalibration, setCalibration,
-  setDetached, setJointKind, setN, setOrder, setPointPosition, splitJoint,
+  insertControl, setDetached, setJointKind, setN, setOrder, setPointPosition, splitJoint,
 } from './commands';
 import { CalibrationError } from './calibration';
 import { JointError } from './joints';
@@ -207,4 +207,29 @@ test('deleteVertices: bağımsız nokta diziden çıkar', () => {
   const p0 = setDetached(base, 'A', 'L', true);
   const p = deleteVertices(p0, [ref('L', 'detached', 0)]);
   expect((findPart(A(p), 'L') as LinePart).detached).toHaveLength(9);
+});
+
+describe('insertControl', () => {
+  const pt = { x: 15, y: 4 };
+  test('belirtilen aralığa ekler, uç kontroller ve eklemler kalır', () => {
+    const p = insertControl(base, 'A', 'S', 0, pt);
+    const s = findPart(A(p), 'S') as SplinePart;
+    expect(s.controls).toHaveLength(4);
+    expect(s.controls[1]).toEqual(pt);
+    expect(s.controls[0]).toEqual({ x: 10, y: 0 });
+    expect(A(p).joints).toEqual(A(base).joints);
+    expect(parseProject(serializeProject(p)).series[0].parts).toHaveLength(2);
+  });
+  test('aralık dışı indeks RangeError', () => {
+    expect(() => insertControl(base, 'A', 'S', -1, pt)).toThrow(RangeError);
+    expect(() => insertControl(base, 'A', 'S', 2, pt)).toThrow(RangeError);
+    expect(() => insertControl(base, 'A', 'L', 0, pt)).toThrow(RangeError);
+  });
+  test('komşuya eşit, sonlu olmayan veya kilitli seri → aynı referans', () => {
+    expect(insertControl(base, 'A', 'S', 0, { x: 20, y: 10 })).toBe(base);
+    expect(insertControl(base, 'A', 'S', 0, { x: NaN, y: 0 })).toBe(base);
+    expect(insertControl(setSeriesLocked(base, 'A', true), 'A', 'S', 0, pt).series[0].parts).toHaveLength(2);
+    const locked = setSeriesLocked(base, 'A', true);
+    expect(insertControl(locked, 'A', 'S', 0, pt)).toBe(locked);
+  });
 });

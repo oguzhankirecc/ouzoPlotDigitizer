@@ -251,6 +251,21 @@ export function appendPoint(p: Project, seriesId: string, partId: string, pt: Ve
   });
 }
 
+/** Inserts a control into a spline after control `afterIndex`; a duplicate or non-finite point changes nothing. */
+export function insertControl(p: Project, seriesId: string, partId: string, afterIndex: number, pt: Vec2): Project {
+  return updateSeries(p, seriesId, s => {
+    const part = findPart(s, partId);
+    if (part.type !== 'spline') throw new RangeError(`part ${partId} is not a spline`);
+    if (!Number.isInteger(afterIndex) || afterIndex < 0 || afterIndex > part.controls.length - 2) {
+      throw new RangeError(`no control interval #${afterIndex} in part ${partId}`);
+    }
+    if (!Number.isFinite(pt.x) || !Number.isFinite(pt.y)) return s;
+    if ([part.controls[afterIndex], part.controls[afterIndex + 1]].some(c => sameVec(c, pt))) return s;
+    const controls = [...part.controls.slice(0, afterIndex + 1), { ...pt }, ...part.controls.slice(afterIndex + 1)];
+    return replacePart(s, { ...part, controls });
+  });
+}
+
 /**
  * Deletes vertices. A point leaves its points part; a control leaves its spline, and a joint on a
  * removed end control goes with it; a detached point leaves the detached list. A part left with
