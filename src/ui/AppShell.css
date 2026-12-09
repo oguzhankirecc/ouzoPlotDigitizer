@@ -21,8 +21,8 @@ button.primary { background: var(--ink); color: #fff; border-color: var(--ink); 
 .panel-label { font-size: 11px; text-transform: uppercase; letter-spacing: .06em; color: var(--mute); margin: 0 0 6px; font-weight: 600; }
 .muted { color: var(--mute); margin: 0; }
 .canvas-area { position: relative; flex: 1; min-width: 0; overflow: hidden; background: var(--bg); }
-.toolbar { position: absolute; top: 10px; left: 50%; transform: translateX(-50%); display: flex; gap: 4px; align-items: center; background: var(--panel); border: 1px solid var(--line); border-radius: 8px; padding: 5px; box-shadow: 0 4px 14px rgba(0,0,0,.12); }
-.toolbar-sep { width: 1px; height: 22px; background: var(--line); margin: 0 4px; }
+.toolbar { position: absolute; top: 10px; left: 50%; transform: translateX(-50%); max-width: calc(100% - 20px); width: max-content; flex-wrap: wrap; justify-content: center; display: flex; gap: 3px; align-items: center; background: var(--panel); border: 1px solid var(--line); border-radius: 8px; padding: 5px; box-shadow: 0 4px 14px rgba(0,0,0,.12); }
+.toolbar-sep { width: 1px; height: 22px; background: var(--line); margin: 0 2px; }
 .empty { position: absolute; inset: 0; display: flex; flex-direction: column; align-items: center; justify-content: center; gap: 12px; color: var(--mute); pointer-events: none; }
 .empty button { pointer-events: auto; }
 .alert { position: absolute; top: 60px; left: 50%; transform: translateX(-50%); display: flex; gap: 10px; align-items: center; background: #fff1f0; border: 1px solid #f5b5ae; color: #9b1c1c; border-radius: 8px; padding: 6px 10px; }
@@ -47,7 +47,7 @@ button.primary { background: var(--ink); color: #fff; border-color: var(--ink); 
 .cal-ok { margin: 0 0 8px; color: #2b8a3e; }
 .cal-issue { margin: 0 0 8px; color: #b35c00; }
 .cal-actions { display: flex; justify-content: flex-end; gap: 6px; }
-.toolbar button { white-space: nowrap; }
+.toolbar button { white-space: nowrap; padding: 3px 6px; font-size: 13px; }
 
 .series-list, .part-list { list-style: none; margin: 0 0 8px; padding: 0; }
 .series-row { display: grid; grid-template-columns: 22px 1fr auto auto auto; gap: 4px; align-items: center; padding: 3px 4px; border-radius: 5px; }

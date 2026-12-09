@@ -65,10 +65,12 @@ export async function openPage(context) {
 
 /**
  * Loads a synthetic 1000×800 chart (axes from (100,700) to (900,700) and (100,100)). With
- * `{ line: true }` it also holds a 3 px #d6336c line from (200,600) to (800,250) and a grey sine curve.
+ * `{ line: true }` it also holds a 3 px #d6336c line from (200,600) to (800,250) and a green sine curve;
+ * `dashed` adds a 2 px #1c7ed6 dashed line (8 on, 6 off) from (150,680) to (850,560); `scatter` adds
+ * ten #f08c00 discs of radius 5 at SCATTER.
  */
-export async function uploadChart(page, { line = false } = {}) {
-  await page.evaluate(async line => {
+export async function uploadChart(page, { line = false, dashed = false, scatter = false } = {}) {
+  await page.evaluate(async ({ line, dashed, scatter, discs }) => {
     const c = document.createElement('canvas');
     c.width = 1000; c.height = 800;
     const g = c.getContext('2d');
@@ -83,16 +85,28 @@ export async function uploadChart(page, { line = false } = {}) {
       for (let x = 150; x <= 850; x += 2) g.lineTo(x, 450 + Math.sin((x - 150) / 60) * 120);
       g.stroke();
     }
+    if (dashed) {
+      g.strokeStyle = '#1c7ed6'; g.lineWidth = 2; g.setLineDash([8, 6]);
+      g.beginPath(); g.moveTo(150, 680); g.lineTo(850, 560); g.stroke();
+      g.setLineDash([]);
+    }
+    if (scatter) {
+      g.fillStyle = '#f08c00';
+      for (const d of discs) { g.beginPath(); g.arc(d.x, d.y, 5, 0, 2 * Math.PI); g.fill(); }
+    }
     const blob = await new Promise(r => c.toBlob(r, 'image/png'));
     const dt = new DataTransfer();
     dt.items.add(new File([blob], 'grafik.png', { type: 'image/png' }));
     const input = document.querySelector('[data-testid=file-input]');
     input.files = dt.files;
     input.dispatchEvent(new Event('change', { bubbles: true }));
-  }, line);
+  }, { line, dashed, scatter, discs: SCATTER });
   await page.getByTestId('main-canvas').waitFor();
   await page.waitForFunction(() => document.querySelector('[data-testid=zoom-readout]'));
 }
+
+/** Centres of the scatter discs. */
+export const SCATTER = Array.from({ length: 10 }, (_, k) => ({ x: 250 + k * 60, y: 150 + Math.round(30 * Math.sin(k)) }));
 
 /** Canvas helpers in image coordinates (the image is fitted with a 24 px margin). */
 export async function canvasTools(page) {

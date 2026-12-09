@@ -1,6 +1,6 @@
 # 05 — Geliştirme Yol Haritası
 
-> Durum: **Taslak, onay bekliyor** · M0–M7 tamamlandı, **v0.1 hazır** (2026-12-09). Son güncelleme: 2026-12-09
+> Durum: **Taslak, onay bekliyor** · M0–M8 tamamlandı, **v0.1 hazır** (2026-12-09). Son güncelleme: 2026-12-09
 > Dayandığı tasarım: [01](01-amac-ve-vizyon.md) · [02](02-ozellikler.md) ·
 > [03](03-teknik-mimari.md) · [04](04-arayuz.md)
 
@@ -151,6 +151,10 @@ ile tarayıcıda 8 snap'lenmiş noktanın tümü çizgi merkezine ≤0,5 px.
 
 **Kabul:** Üretilmiş test grafiklerinde (çizgi, kesik çizgi, scatter) gerçek
 veriye ortalama hata belirlenen eşiğin altında.
+
+**Durum: tamam** (2026-12-09) — plan: [M8](plans/2026-12-09-m8-otomatik-cikarma.md). Eşik: ortalama
+≤ 0,5 px. Birim testlerinde (düz, kesik, sinüs, scatter) ve tarayıcıda `e2e/auto-flow.mjs` ile
+(düz çizgi eğri/ham mod, kesik çizgi, 10 işaretçi) sağlandı.
 
 ## M9 — Cila ve yayın → ★ v1.0
 

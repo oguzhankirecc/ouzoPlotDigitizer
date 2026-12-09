@@ -76,12 +76,15 @@ test('eğri modu: kırmızı çizgiden bir spline, seçili, tek geçmiş girdisi
   expect(series(s).parts[0].type).toBe('spline');
 });
 
-test('boş sonuç: model aynı, count 0', async () => {
+test('boş sonuç: model aynı, önceki sonuç kalır, count 0', async () => {
   const s = await picked();
+  await s.getState().extract();
+  expect(series(s).parts).toHaveLength(1);
   s.getState().setArea({ x: 0, y: 0 }, { x: 200, y: 50 });
   const h = s.getState().history;
   await s.getState().extract();
   expect(s.getState().history).toBe(h);
+  expect(series(s).parts).toHaveLength(1);
   expect(s.getState().extractResult?.count).toBe(0);
 });
 

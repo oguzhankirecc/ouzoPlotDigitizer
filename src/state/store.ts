@@ -357,6 +357,8 @@ export function createAppStore(deps: StoreDeps): StoreApi<AppState> {
         const now = get().history.present.series.find(q => q.id === s.id);
         if (!r || get().pixels !== pixels || !now?.detect || now.detect !== d) return;
         const parts = r.parts.map(pts => (r.kind === 'splines' ? splineOf(pts) : pointsOf(pts)));
+        // Finding nothing leaves the previous result alone.
+        if (parts.length === 0) { set({ extractResult: { count: 0, present: get().history.present } }); return; }
         commit(p => replaceExtracted(p, s.id, parts));
         set({
           activeSeriesId: s.id,
