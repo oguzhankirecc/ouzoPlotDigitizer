@@ -103,3 +103,4 @@ canvas:focus-visible { outline-offset: -3px; }
 .keys kbd { font: 12px ui-monospace, Menlo, monospace; white-space: nowrap; }
 .modal a { color: #1971c2; }
 .update-banner { position: fixed; left: 50%; bottom: 36px; transform: translateX(-50%); display: flex; gap: 10px; align-items: center; background: var(--panel); border: 1px solid var(--line); border-radius: 8px; padding: 8px 12px; box-shadow: 0 6px 20px rgba(0,0,0,.18); z-index: 20; }
+.modal:focus, .modal:focus-visible { outline: none; }

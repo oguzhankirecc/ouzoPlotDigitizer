@@ -26,9 +26,13 @@ export const ok = (name, cond, extra = '') => {
   console.log(`${cond ? '✓' : '✗'} ${name}${cond ? '' : ` ${extra}`}`);
 };
 
-/** Starts vite and runs `fn({ browser, newSession })`; prints OK/BAŞARISIZ and exits. */
-export async function run(fn) {
-  const server = spawn(join(root, 'node_modules/.bin/vite'), ['--port', String(PORT), '--strictPort'], { cwd: root, stdio: ['ignore', 'pipe', 'pipe'] });
+/**
+ * Starts vite (the dev server, or with `{ preview: true }` the built `dist`) and runs
+ * `fn({ browser })`; prints OK/BAŞARISIZ and exits.
+ */
+export async function run(fn, { preview = false } = {}) {
+  const args = [...(preview ? ['preview'] : []), '--port', String(PORT), '--strictPort'];
+  const server = spawn(join(root, 'node_modules/.bin/vite'), args, { cwd: root, stdio: ['ignore', 'pipe', 'pipe'] });
   const ready = new Promise((resolve, reject) => {
     server.stdout.on('data', d => { if (String(d).includes('Local')) resolve(); });
     server.on('exit', c => reject(new Error(`vite çıktı: ${c}`)));
@@ -52,12 +56,12 @@ export async function run(fn) {
 }
 
 /** A page in `context` with console errors collected; the app opened in Turkish. */
-export async function openPage(context) {
+export async function openPage(context, url = URL_ROOT) {
   const page = await context.newPage();
   const errors = [];
   page.on('pageerror', e => errors.push(String(e)));
   page.on('console', m => { if (m.type() === 'error') errors.push(m.text()); });
-  await page.goto(URL_ROOT);
+  await page.goto(url);
   await page.evaluate(() => localStorage.setItem('ouzo.lang', 'tr'));
   await page.reload();
   return { page, errors };
