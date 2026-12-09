@@ -1,6 +1,5 @@
-import { endTangents } from '../core/joints';
-import { splineToPolyline } from '../core/spline';
-import type { Part, PointRef, Project, Series, Vec2 } from '../core/types';
+import { partPolyline } from '../core/model';
+import type { PointRef, Project, Series, Vec2 } from '../core/types';
 import { vertexPosition, vertexRefs } from '../core/vertices';
 import type { PartKey } from '../state/selection';
 import { imageToScreen, type Viewport } from './viewport';
@@ -13,12 +12,7 @@ export type Hit = { kind: 'vertex'; ref: PointRef } | { kind: 'part'; key: PartK
 
 const editableSeries = (p: Project): Series[] => p.series.filter(s => s.visible && !s.locked);
 
-/** The drawn shape of a line or spline in image pixels; empty for points parts. */
-export function partPolyline(series: Series, part: Part): Vec2[] {
-  if (part.type === 'line') return part.ends;
-  if (part.type === 'spline') return part.controls.length < 2 ? [] : splineToPolyline(part.controls, endTangents(series, part.id));
-  return [];
-}
+export { partPolyline } from '../core/model';
 
 function segmentDistance(p: Vec2, a: Vec2, b: Vec2): number {
   const dx = b.x - a.x, dy = b.y - a.y;

@@ -109,3 +109,14 @@ describe('serbest iz önizlemesi', () => {
     expect(ctx.calls.filter(c => c[0] === 'lineTo' || c[0] === 'stroke')).toHaveLength(0);
   });
 });
+
+test('işaretler parça başına tek yol; ekran dışındakiler atlanır', () => {
+  const ctx = createFakeContext();
+  const p: Project = {
+    ...createProject(),
+    series: [{ ...createSeries('A', '#000'), id: 'A', parts: [{ ...pointsOf([{ x: 5, y: 5 }, { x: 6, y: 6 }, { x: 5000, y: 5 }, { x: 5, y: -300 }]), id: 'P' }] }],
+  };
+  drawSeries(ctx, p, v, 1, none, { width: 800, height: 600 });
+  expect(count(ctx, 'arc')).toBe(2);
+  expect(count(ctx, 'fill')).toBe(1);
+});

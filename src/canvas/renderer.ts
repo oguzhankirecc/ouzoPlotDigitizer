@@ -48,7 +48,7 @@ export function drawScene(ctx: CanvasRenderingContext2D, scene: Scene): void {
 
   if (v.scale >= PIXEL_GRID_FROM) drawPixelGrid(ctx, scene, image);
   if (scene.project) {
-    drawSeries(ctx, scene.project, v, dpr, scene.selection ?? { parts: [], vertices: [] });
+    drawSeries(ctx, scene.project, v, dpr, scene.selection ?? { parts: [], vertices: [] }, { width, height });
     drawJoints(ctx, scene.project, v, dpr);
   }
   if (scene.drawing) drawDrawing(ctx, scene.drawing, scene.cursorScreen ?? null, scene.drawingColor ?? '#000', v, dpr);

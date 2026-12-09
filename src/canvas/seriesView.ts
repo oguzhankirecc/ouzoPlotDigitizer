@@ -19,10 +19,23 @@ function strokePolyline(ctx: CanvasRenderingContext2D, pts: Vec2[]): void {
   ctx.stroke();
 }
 
-function dot(ctx: CanvasRenderingContext2D, q: Vec2, r: number): void {
+/** Marks beyond the visible area by more than this (CSS px) are skipped. */
+const CULL_MARGIN = 10;
+
+/** Dots of radius r at image points `pts`, as one path; those off screen are skipped. */
+function dots(ctx: CanvasRenderingContext2D, pts: Vec2[], r: number, v: Viewport, view: { width: number; height: number } | undefined): void {
+  const x0 = -CULL_MARGIN, y0 = -CULL_MARGIN;
+  const x1 = (view?.width ?? Infinity) + CULL_MARGIN, y1 = (view?.height ?? Infinity) + CULL_MARGIN;
   ctx.beginPath();
-  ctx.arc(q.x, q.y, r, 0, Math.PI * 2);
-  ctx.fill();
+  let any = false;
+  for (const q of pts) {
+    const x = q.x * v.scale + v.offsetX, y = q.y * v.scale + v.offsetY;
+    if (x < x0 || x > x1 || y < y0 || y > y1) continue;
+    ctx.moveTo(x + r, y);
+    ctx.arc(x, y, r, 0, Math.PI * 2);
+    any = true;
+  }
+  if (any) ctx.fill();
 }
 
 function handle(ctx: CanvasRenderingContext2D, q: Vec2, color: string, selected: boolean): void {
@@ -35,7 +48,9 @@ function handle(ctx: CanvasRenderingContext2D, q: Vec2, color: string, selected:
 }
 
 /** Visible series: shapes, sample points, and handles of selected parts, in screen space. */
-export function drawSeries(ctx: CanvasRenderingContext2D, p: Project, v: Viewport, dpr: number, sel: Selection): void {
+export function drawSeries(
+  ctx: CanvasRenderingContext2D, p: Project, v: Viewport, dpr: number, sel: Selection, view?: { width: number; height: number },
+): void {
   ctx.setTransform(dpr, 0, 0, dpr, 0, 0);
   const toS = (q: Vec2) => imageToScreen(v, q);
   for (const s of p.series) {
@@ -48,11 +63,8 @@ export function drawSeries(ctx: CanvasRenderingContext2D, p: Project, v: Viewpor
       ctx.fillStyle = s.color;
       ctx.lineWidth = partSelected ? 3.5 : 2;
       strokePolyline(ctx, partPolyline(s, part).map(toS));
-      if (part.type === 'points') {
-        for (const q of part.points) dot(ctx, toS(q), POINT_R);
-      } else {
-        for (const q of partSamples(s, part.id)) dot(ctx, toS(q), SAMPLE_R);
-      }
+      if (part.type === 'points') dots(ctx, part.points, POINT_R, v, view);
+      else dots(ctx, partSamples(s, part.id), SAMPLE_R, v, view);
       if (!partSelected && selVertices.length === 0) continue;
       for (const ref of vertexRefs(s.id, part)) {
         if (part.type === 'points' || ref.kind === 'detached') {
