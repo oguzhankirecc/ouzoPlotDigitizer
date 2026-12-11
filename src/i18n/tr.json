@@ -20,7 +20,8 @@
     "eyedropper": "Damlalık (I)",
     "snap": "Snap (G)",
     "auto": "Otomatik (A)",
-    "readX": "X'te oku"
+    "readX": "X'te oku",
+    "nudgePad": "Ok tuşları"
   },
   "panel": {
     "series": "Seriler",
@@ -37,7 +38,8 @@
     "rename": "Seri adı",
     "hidePart": "{{name}} parçasını gizle",
     "showPart": "{{name}} parçasını göster",
-    "deletePart": "{{name}} parçasını sil"
+    "deletePart": "{{name}} parçasını sil",
+    "toggle": "Seri paneli"
   },
   "empty": {
     "hint": "Görseli buraya sürükle, Ctrl+V ile yapıştır veya aç"
@@ -302,7 +304,7 @@
       },
       "auto": {
         "title": "Otomatik (A)",
-        "text": "Çizginin rengine tıkla. İstersen sürükleyerek arama alanları ekle: dikdörtgen ya da fırça, birden çok alan birlikte aranır. Sonra karttaki Çıkar'a bas. Sonuç her zaman elle düzenlenebilir."
+        "text": "Çizginin rengine tıkla. İstersen sürükleyerek arama alanları ekle: dikdörtgen ya da fırça, birden çok alan birlikte aranır. Sonra karttaki Çıkar'a bas; \"Tüm renkleri çıkar…\" damlalıktaki her rengi ayrı seriye çıkarır. Sonuç her zaman elle düzenlenebilir."
       },
       "snap": {
         "title": "Snap (G)",
@@ -327,6 +329,10 @@
       "done": {
         "title": "Hepsi bu",
         "text": "Kısayol listesi için ? tuşuna ya da Yardım'a bas. Turu oradan istediğin zaman yeniden başlatabilirsin."
+      },
+      "readx": {
+        "title": "X'te oku",
+        "text": "Bir x değeri yaz; her serinin o x'teki y'sini görürsün, tuvalde de dikey bir kılavuz çizgisi çıkar. Çok sayıda x için Dışa aktar'da \"Belirli x değerlerinde\" örneklemeyi seç (0:5:100 gibi aralık ya da liste)."
       }
     }
   },
@@ -354,5 +360,12 @@
     "parts": "{{count}} parça",
     "missed": "Bu renkte sonuç yok: seri açılmadı",
     "noneFound": "Hiçbir renkte sonuç çıkmadı."
+  },
+  "nudge": {
+    "title": "Ok tuşları",
+    "up": "Yukarı",
+    "down": "Aşağı",
+    "left": "Sola",
+    "right": "Sağa"
   }
 }

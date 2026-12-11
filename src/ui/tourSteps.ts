@@ -14,6 +14,7 @@ export const TOUR_STEPS: readonly TourStep[] = [
   { id: 'freehand', target: 'freehand', tool: 'freehand' },
   { id: 'eyedropper', target: 'eyedropper', tool: 'eyedropper' },
   { id: 'auto', target: 'auto', tool: 'auto' },
+  { id: 'readx', target: 'readx', tool: 'select' },
   { id: 'snap', target: 'snap', tool: 'select' },
   { id: 'series', target: 'series' },
   { id: 'undo', target: null },

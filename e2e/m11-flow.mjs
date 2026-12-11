@@ -89,7 +89,7 @@ await run(async ({ browser }) => {
   await t.drag([660, pinkY(660)], [790, pinkY(790)], 20);      // fırça: sağ ucu boyunca
   ok('kart 3 alan gösteriyor', (await page.getByTestId('area-summary').textContent()).includes('3 alan'));
   await t.shot('26-coklu-alan');
-  await card.getByRole('button', { name: 'Çıkar' }).click();
+  await card.getByRole('button', { name: 'Çıkar', exact: true }).click();
   await card.getByText(/parça eklendi/).waitFor();
   const all = (await saved()).series[1];
   const samples = (await Promise.all(all.parts.map(p => dense(p.controls)))).flat();

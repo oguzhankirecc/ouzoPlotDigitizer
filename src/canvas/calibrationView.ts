@@ -1,9 +1,10 @@
+import { COARSE } from './coarse';
 import { CAL_SLOTS, type CalDraft, type CalSlot } from '../core/calibrationDraft';
 import type { Vec2 } from '../core/types';
 import { imageToScreen, type Viewport } from './viewport';
 
 /** Pick radius around a calibration marker, in CSS pixels. */
-export const CAL_HIT_RADIUS = 8;
+export const CAL_HIT_RADIUS = COARSE ? 16 : 8;
 export const CAL_COLORS = { x: '#d9480f', y: '#1971c2' } as const;
 const ARM = 7;
 const RING = 6;

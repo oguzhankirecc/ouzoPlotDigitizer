@@ -78,7 +78,7 @@ export function ExportDialog(props: { onClose: () => void }) {
         <h2>{t('export.title')}</h2>
         <label className="value-row">
           <span>{t('export.sampling')}</span>
-          <select value={mode} onChange={e => setMode(e.target.value as 'curve' | 'x')}>
+          <select aria-label={t('export.sampling')} value={mode} onChange={e => setMode(e.target.value as 'curve' | 'x')}>
             <option value="curve">{t('export.samplingCurve')}</option>
             <option value="x">{t('export.samplingX')}</option>
           </select>

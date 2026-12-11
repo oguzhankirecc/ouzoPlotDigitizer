@@ -69,6 +69,15 @@ export interface AppState {
   /** The help dialog is open. */
   helpOpen: boolean;
   /** "Read at x" card open, and the x (data units) whose vertical guide line is drawn on the canvas. */
+  /** A finger is down on the canvas (the loupe then sits above it). */
+  touchDown: boolean;
+  setTouchDown(down: boolean): void;
+  /** On-screen arrow pad for nudging; on by default on touch screens. */
+  nudgePad: boolean;
+  setNudgePad(on: boolean): void;
+  /** The series panel is open (it is a drawer on narrow screens). */
+  panelOpen: boolean;
+  setPanelOpen(open: boolean): void;
   readXOpen: boolean;
   setReadXOpen(open: boolean): void;
   guideX: number | null;
@@ -389,12 +398,18 @@ export function createAppStore(deps: StoreDeps): StoreApi<AppState> {
       maskCount: null,
       helpOpen: false,
       readXOpen: false,
+      panelOpen: false,
+      touchDown: false,
+      nudgePad: typeof window !== 'undefined' && !!window.matchMedia?.('(pointer: coarse)').matches,
       guideX: null,
       savedPresent: null,
       areaTool: 'rect',
       brushSize: BRUSH_DEFAULT,
       setHelpOpen(open) { set({ helpOpen: open }); },
       setReadXOpen(open) { set(open ? { readXOpen: true } : { readXOpen: false, guideX: null }); },
+      setPanelOpen(open) { set({ panelOpen: open }); },
+      setTouchDown(down) { set({ touchDown: down }); },
+      setNudgePad(on) { set({ nudgePad: on }); },
       setGuideX(x) { set({ guideX: x }); },
       tourStep: null,
       setTourStep(step) { set({ tourStep: step }); },

@@ -1,8 +1,8 @@
 # M12 — Dokunmatik Kullanım, İstenen x'lerde Okuma, Tüm Serileri Çıkar (Plan)
 
-> **For agentic workers:** REQUIRED SUB-SKILL: Use superpowers:executing-plans. Steps use checkbox (`- [ ]`) syntax.
+> **For agentic workers:** REQUIRED SUB-SKILL: Use superpowers:executing-plans. Steps use checkbox (`- [x]`) syntax.
 
-**Durum:** planlandı, kodlanmadı (2026-12-11). Sürüm hedefi: **v1.3**.
+**Durum:** tamam (2026-12-11). Sürüm hedefi: **v1.3**.
 
 **Goal:** (1) Uygulama telefonda ve tabletta rahat kullanılır; (2) kullanıcı "x = 0, 5, 10 … değerlerinde y kaç?" diye sorabilir ve bunu dışa aktarabilir; (3) görseldeki tüm çizgi renkleri tek tıkla ayrı serilere çıkarılır.
 
@@ -27,12 +27,12 @@
 - **Tur:** Dokunmatikte klavye kısayolu anlatan adımlar uygun düğmeleri gösterir ("iki parmakla yakınlaştır" adımı eklenir).
 
 **Görevler**
-- [ ] A1 `pinch.ts` + testler; `CanvasView` çok işaretçi, jest iptali
-- [ ] A2 Dokunma büyüteci konumu (`pointerType`), nokta aracı dokunmada `pointerup`'ta
-- [ ] A3 Yön tuşu kartı (`NudgePad.tsx`), ayar bayrağı, testler
-- [ ] A4 Duyarlı CSS: çekmece sol panel, alt sayfa kartlar, toolbar kaydırma, `pointer: coarse` boyutları
-- [ ] A5 PWA manifest/ikon; tur adımı; kılavuz bölümü "Telefonda kullanım"
-- [ ] A6 e2e: Playwright `hasTouch` + 390×844 görünüm; iki parmak sentetik olaylarla (CDP `Input.dispatchTouchEvent`)
+- [x] A1 `pinch.ts` + testler; `CanvasView` çok işaretçi, jest iptali
+- [x] A2 Dokunma büyüteci konumu (`pointerType`), nokta aracı dokunmada `pointerup`'ta
+- [x] A3 Yön tuşu kartı (`NudgePad.tsx`), ayar bayrağı, testler
+- [x] A4 Duyarlı CSS: çekmece sol panel, alt sayfa kartlar, toolbar kaydırma, `pointer: coarse` boyutları
+- [x] A5 PWA manifest/ikon; tur adımı; kılavuz bölümü "Telefonda kullanım"
+- [x] A6 e2e: Playwright `hasTouch` + 390×844 görünüm; iki parmak sentetik olaylarla (CDP `Input.dispatchTouchEvent`)
 
 ## Bölüm B — İstenen x değerlerinde okuma
 
@@ -45,11 +45,11 @@
 - **Doğruluk:** Test grafiği (sin, doğru) üzerinde okunan y, gerçek y'den ≤ 0,5 px eşdeğeri sapar.
 
 **Görevler**
-- [ ] B1 `atX.ts` (çokgen kesişimi, veri uzayı, log) + testler
-- [ ] B2 `export.ts`: x listesi ayrıştırıcı (`parseXList`), `formatTableAtX` + testler
-- [ ] B3 `ExportDialog`: örnekleme kipi, girdiler, önizleme (ilk 8 satır)
-- [ ] B4 "X'te oku" kartı + dikey kılavuz çizimi
-- [ ] B5 Kılavuz, tur adımı, e2e (dışa aktarılan metin okunur)
+- [x] B1 `atX.ts` (çokgen kesişimi, veri uzayı, log) + testler
+- [x] B2 `export.ts`: x listesi ayrıştırıcı (`parseXList`), `formatTableAtX` + testler
+- [x] B3 `ExportDialog`: örnekleme kipi, girdiler, önizleme (ilk 8 satır)
+- [x] B4 "X'te oku" kartı + dikey kılavuz çizimi
+- [x] B5 Kılavuz, tur adımı, e2e (dışa aktarılan metin okunur)
 
 ## Bölüm C — Tüm serileri tek seferde çıkar
 
@@ -61,14 +61,14 @@
 - **Çakışma:** Aynı piksel iki renge uyuyorsa (yakın renkler) iki seri de onu bulabilir; kullanıcı tolerans düşürerek ayırır. Uyarı metni özette.
 
 **Görevler**
-- [ ] C1 Çekirdek: `commands.addSeriesWithParts` (seri + parçalar tek komut) + test
-- [ ] C2 Store: `extractAll(colors, shared)` (sıralı, iptal edilebilir, tek `apply`), ilerleme durumu
-- [ ] C3 Arayüz: düğme, onay penceresi (renk kutuları), ilerleme ve özet
-- [ ] C4 Kılavuz, tur metni, e2e (birden çok renkli test grafiğinde 3 seri)
+- [x] C1 Çekirdek: `commands.addSeriesWithParts` (seri + parçalar tek komut) + test
+- [x] C2 Store: `extractAll(colors, shared)` (sıralı, iptal edilebilir, tek `apply`), ilerleme durumu
+- [x] C3 Arayüz: düğme, onay penceresi (renk kutuları), ilerleme ve özet
+- [x] C4 Kılavuz, tur metni, e2e (birden çok renkli test grafiğinde 3 seri)
 
 ## Bölüm D — Kapanış
 
-- [ ] D1 Kılavuz (TR/EN), yardım tablosu, yol haritası "M12 ✔", sürüm 1.3.0, tüm e2e, PR
+- [x] D1 Kılavuz (TR/EN), yardım tablosu, yol haritası "M12 ✔", sürüm 1.3.0, tüm e2e, PR
 
 ## Review Focus
 

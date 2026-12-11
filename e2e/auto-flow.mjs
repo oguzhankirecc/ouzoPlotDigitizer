@@ -38,7 +38,7 @@ await run(async ({ browser }) => {
   const dense = controls => page.evaluate(async c => (await import('/src/core/spline.ts')).splineToPolyline(c), controls);
   const card = page.getByTestId('auto-card');
   const runExtract = async expect => {
-    await card.getByRole('button', { name: 'Çıkar' }).click();
+    await card.getByRole('button', { name: 'Çıkar', exact: true }).click();
     await card.getByText(expect).waitFor();
   };
 
@@ -119,7 +119,7 @@ await run(async ({ browser }) => {
   await page.waitForTimeout(500);
   await page.getByRole('button', { name: 'Auto (A)' }).click();
   ok('EN: kart metinleri', (await page.getByTestId('auto-card').textContent()).includes('Auto extraction')
-    && (await page.getByRole('button', { name: 'Extract' }).count()) === 1);
+    && (await page.getByRole('button', { name: 'Extract', exact: true }).count()) === 1);
 
   ok('konsolda hata yok', errors.length === 0, errors.join('\n'));
 });

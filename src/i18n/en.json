@@ -20,7 +20,8 @@
     "eyedropper": "Eyedropper (I)",
     "snap": "Snap (G)",
     "auto": "Auto (A)",
-    "readX": "Read at x"
+    "readX": "Read at x",
+    "nudgePad": "Arrow pad"
   },
   "panel": {
     "series": "Series",
@@ -37,7 +38,8 @@
     "rename": "Series name",
     "hidePart": "Hide part {{name}}",
     "showPart": "Show part {{name}}",
-    "deletePart": "Delete part {{name}}"
+    "deletePart": "Delete part {{name}}",
+    "toggle": "Series panel"
   },
   "empty": {
     "hint": "Drop an image here, paste with Ctrl+V, or open one"
@@ -302,7 +304,7 @@
       },
       "auto": {
         "title": "Auto (A)",
-        "text": "Click the line's colour. Optionally drag to add search areas, rectangles or brush strokes; all of them are searched together. Then press Extract in the card. The result can always be edited by hand."
+        "text": "Click the line's colour. Optionally drag to add search areas: rectangle or brush, several areas are searched together. Then press Extract on the card; \"Extract all colours…\" turns every palette colour into its own series. The result can always be edited by hand."
       },
       "snap": {
         "title": "Snap (G)",
@@ -327,6 +329,10 @@
       "done": {
         "title": "That's it",
         "text": "Press ? or Help for the shortcut list. You can restart the tour from there any time."
+      },
+      "readx": {
+        "title": "Read at x",
+        "text": "Type an x value to see each series' y there, with a vertical guide line on the canvas. For many x values, choose \"At given x values\" sampling in Export (a range like 0:5:100 or a list)."
       }
     }
   },
@@ -354,5 +360,12 @@
     "parts": "{{count}} parts",
     "missed": "No result for this colour: no series made",
     "noneFound": "No colour gave a result."
+  },
+  "nudge": {
+    "title": "Arrow pad",
+    "up": "Up",
+    "down": "Down",
+    "left": "Left",
+    "right": "Right"
   }
 }

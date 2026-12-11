@@ -213,13 +213,15 @@ taraması dahil); önceki tüm e2e akışları da geçiyor.
 **Durum: tamam** (2026-12-11) — plan: [M11](plans/2026-12-11-m11-parcalar-alanlar-renkler.md).
 Birim testleri ve tarayıcıda `e2e/m11-flow.mjs` ile doğrulandı; önceki tüm e2e akışları da geçiyor.
 
-## M12 — Dokunmatik kullanım, x'te okuma, tüm serileri çıkar → ★ v1.3
+## M12 — Dokunmatik kullanım, x'te okuma, tüm serileri çıkar → ★ v1.3 ✔
 
-**Durum: planlandı** — plan: [M12](plans/2026-12-11-m12-dokunmatik-x-okuma-hepsini-cikar.md).
+**Plan:** [M12](plans/2026-12-11-m12-dokunmatik-x-okuma-hepsini-cikar.md).
 
 1. Telefon/tablet: iki parmakla yakınlaştır-kaydır, parmak üstü büyüteç, ekranda yön tuşları, duyarlı yerleşim.
 2. İstenen x değerlerinde y okuma ve bunu (tüm seriler ortak x ile) dışa aktarma.
 3. Damlalıktaki renklerin her biri için ayrı seri açıp hepsini tek adımda çıkarma.
+
+**Durum: tamam** (2026-12-11) — telefonda iki parmak, parmak üstü büyüteç, ok tuşları, duyarlı yerleşim; x'te oku kartı ve belirli x'te dışa aktarma; Tüm renkleri çıkar. Birim testleri ve `e2e/m12-flow.mjs` ile doğrulandı.
 
 ## M13 — Koyu tema → ★ v1.4
 

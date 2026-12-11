@@ -90,9 +90,10 @@ export function LeftPanel() {
   const deletePartAt = useApp(s => s.deletePartAt);
   const setPartHidden = useApp(s => s.setPartHidden);
   const active = series.find(s => s.id === activeId);
+  const panelOpen = useApp(s => s.panelOpen);
 
   return (
-    <aside className="leftpanel" data-tour="series">
+    <aside className={`leftpanel${panelOpen ? ' open' : ''}`} data-tour="series">
       <h2 className="panel-label">{t('panel.series')}</h2>
       {series.length === 0 && <p className="muted">{t('panel.noSeries')}</p>}
       <ul className="series-list">

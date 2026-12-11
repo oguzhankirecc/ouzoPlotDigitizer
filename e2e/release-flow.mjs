@@ -45,7 +45,7 @@ await run(async ({ browser }) => {
   // ── Çevrim dışı otomatik çıkarma (Worker) ──
   await page.getByText('Ölçüm').click();
   await page.keyboard.press('a');
-  await page.getByTestId('auto-card').getByRole('button', { name: 'Çıkar' }).click();
+  await page.getByTestId('auto-card').getByRole('button', { name: 'Çıkar', exact: true }).click();
   await page.getByTestId('auto-card').getByText('1 parça eklendi').waitFor();
   ok('çevrim dışı otomatik çıkarma çalıştı', true);
   await page.screenshot({ path: join(root, 'e2e', 'out', '16-cevrimdisi-ornek.png') });
@@ -56,7 +56,7 @@ await run(async ({ browser }) => {
   await page.keyboard.press('?');
   const dlg = page.getByRole('dialog', { name: 'Yardım' });
   await dlg.waitFor();
-  ok('yardım: sürüm 1.2.0', (await dlg.textContent()).includes('Sürüm 1.2.0'));
+  ok('yardım: sürüm 1.3.0', (await dlg.textContent()).includes('Sürüm 1.3.0'));
   await page.screenshot({ path: join(root, 'e2e', 'out', '17-yardim.png') });
   await axe('yardım penceresi');
   await page.keyboard.press('Escape');

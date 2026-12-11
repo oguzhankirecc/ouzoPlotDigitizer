@@ -10,6 +10,7 @@ import type { Selection } from '../state/selection';
 import { hitCalPoint } from './calibrationView';
 import { hitTest, verticesInBox, VERTEX_HIT, type Hit } from './hitTest';
 import { maskToCanvas } from './highlight';
+import { Pinch } from './pinch';
 import { drawScene } from './renderer';
 import { imageToScreen, screenToImage, wheelFactor } from './viewport';
 
@@ -62,6 +63,9 @@ export function CanvasView() {
   const gesture = useRef<Gesture | null>(null);
   const [box, setBox] = useState<{ a: Vec2; b: Vec2 } | null>(null);
   const spaceHeld = useRef(false);
+  /** Touch pointers down; two of them pan and zoom, and cancel any gesture the first one began. */
+  const touches = useRef(new Pinch());
+  const pinching = useRef(false);
   const panFrom = useRef<Vec2 | null>(null);
   const [panning, setPanning] = useState(false);
   /**
@@ -151,6 +155,15 @@ export function CanvasView() {
   }, []);
 
   const onPointerDown = (e: React.PointerEvent<HTMLCanvasElement>) => {
+    if (e.pointerType === 'touch') {
+      touches.current.down(e.pointerId, local(e.currentTarget, e));
+      if (touches.current.size >= 2) {
+        if (!pinching.current) { pinching.current = true; endPointer(true); }
+        store.getState().setTouchDown(false);
+        return;
+      }
+      store.getState().setTouchDown(true);
+    }
     if (e.button === MIDDLE || (e.button === 0 && spaceHeld.current)) {
       e.preventDefault();
       panFrom.current = local(e.currentTarget, e);
@@ -176,6 +189,13 @@ export function CanvasView() {
   const onPointerMove = (e: React.PointerEvent<HTMLCanvasElement>) => {
     const p = local(e.currentTarget, e);
     const s = store.getState();
+    if (e.pointerType === 'touch') {
+      const step = touches.current.move(e.pointerId, p);
+      if (pinching.current) {
+        if (step) { s.panBy(step.dx, step.dy); s.zoomAt(step.center, step.ratio); }
+        return;
+      }
+    }
     if (panFrom.current) {
       s.panBy(p.x - panFrom.current.x, p.y - panFrom.current.y);
       panFrom.current = p;
@@ -218,6 +238,11 @@ export function CanvasView() {
     if (s.tool === 'point' || ((s.tool === 'line' || s.tool === 'spline') && !s.drawing)) {
       const hit = hitTest(s.history.present, s.viewport, screen);
       if (hit?.kind === 'vertex') { startMove(e, hit, screen, img); return; }
+    }
+    // A finger can still turn into a pinch, so on touch the point is placed when it lifts.
+    if (e.pointerType === 'touch' && (s.tool === 'point' || s.tool === 'spline' || s.tool === 'line')) {
+      gesture.current = { type: 'tap', start: screen };
+      return;
     }
     if (s.tool === 'point' || s.tool === 'spline') { s.drawClick(snap(s, img, s.activeSeriesId), tol); return; }
     if (s.tool === 'freehand') {
@@ -324,6 +349,16 @@ export function CanvasView() {
       s.addBrushArea(g.points, s.brushSize / 2 / s.viewport.scale);
       return;
     }
+    if (g.type === 'tap') {
+      // Touch: a point or control where the finger lifted; a line is tap-tap, or press-drag-lift.
+      const to = snap(s, screenToImage(s.viewport, p), s.activeSeriesId);
+      const tol = DRAG_THRESHOLD / s.viewport.scale;
+      if (s.tool === 'line' && !s.drawing && Math.hypot(p.x - g.start.x, p.y - g.start.y) > DRAG_THRESHOLD) {
+        s.drawClick(snap(s, screenToImage(s.viewport, g.start), s.activeSeriesId), tol);
+      }
+      s.drawClick(to, tol);
+      return;
+    }
     if (g.type === 'line') {
       if (Math.hypot(p.x - g.start.x, p.y - g.start.y) > DRAG_THRESHOLD && s.drawing) {
         s.drawClick(snap(s, screenToImage(s.viewport, p), s.activeSeriesId), DRAG_THRESHOLD / s.viewport.scale);
@@ -335,6 +370,16 @@ export function CanvasView() {
       return;
     }
     s.select({ parts: [], vertices: verticesInBox(s.history.present, s.viewport, g.start, p) }, g.add ? 'add' : 'replace');
+  };
+
+  /** A finger lifted: true when the lift belongs to a pinch (nothing else to finish). */
+  const touchUp = (e: React.PointerEvent<HTMLCanvasElement>): boolean => {
+    if (e.pointerType !== 'touch') return false;
+    touches.current.up(e.pointerId);
+    store.getState().setTouchDown(false);
+    if (!pinching.current) return false;
+    if (touches.current.size === 0) pinching.current = false;
+    return true;
   };
 
   const endPointer = (cancelled = false, p: Vec2 | null = null) => {
@@ -362,8 +407,8 @@ export function CanvasView() {
       style={{ position: 'absolute', inset: 0, width: '100%', height: '100%', display: 'block', cursor: panning || dragging ? 'grabbing' : overMarker ? 'move' : 'crosshair', touchAction: 'none' }}
       onPointerDown={onPointerDown}
       onPointerMove={onPointerMove}
-      onPointerUp={e => endPointer(false, local(e.currentTarget, e))}
-      onPointerCancel={() => endPointer(true)}
+      onPointerUp={e => touchUp(e) || endPointer(false, local(e.currentTarget, e))}
+      onPointerCancel={e => touchUp(e) || endPointer(true)}
       onDoubleClick={e => {
         const s = store.getState();
         // The curve tool too, between curves (a double-click on the last control finishes a curve instead).
@@ -373,7 +418,7 @@ export function CanvasView() {
         if (hit?.kind !== 'part') return;
         s.insertControlAt(hit.key, screenToImage(s.viewport, screen));
       }}
-      onPointerLeave={() => store.getState().setCursor(null)}
+      onPointerLeave={e => { if (e.pointerType !== 'touch') store.getState().setCursor(null); }}
       onAuxClick={e => e.preventDefault()}
     />
   );
@@ -389,6 +434,7 @@ function markerDraft(s: { tool: string; calDraft: CalDraft | null; history: { pr
 type Gesture =
   | { type: 'freehand' }
   | { type: 'line'; start: Vec2 }
+  | { type: 'tap'; start: Vec2 }
   | { type: 'box'; start: Vec2; add: boolean }
   | { type: 'area'; start: Vec2 }
   | { type: 'brush'; start: Vec2; points: Vec2[] }
