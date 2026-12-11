@@ -198,8 +198,11 @@ browser's autosave.
 - **Two fingers** zoom and pan; a second finger cancels any drawing or drag that had just begun.
 - With **Point, Line and Curve**, the point is placed **where you lift your finger**. The loupe
   floats **above your finger**, so you can slide to adjust before lifting.
-- The **Arrow pad** button (on by default on touch screens) shows ▲▼◀▶: 1 pixel per press for the
-  selected point or calibration point; **×10** makes it 10.
+- The **Arrow pad** (always on for touch screens; the toolbar's **Arrow pad** button hides it) sits at
+  the top right as ▲▼◀▶: 1 pixel per press for the selected point or calibration point, **×10** for
+  10. A point you just placed is selected; with nothing selected the arrows are greyed out.
 - Below 800 px wide, the series panel opens as a drawer with **☰**, cards open at the bottom and the
-  toolbar scrolls sideways. Buttons and handles are larger on touch screens.
+  toolbar scrolls sideways (swipe it for Eyedropper, Auto, Read at x…). **Fold cards** on top of the
+  cards leaves only their titles so the image shows. Buttons and handles are larger on touch screens,
+  and shortcut letters are hidden.
 - Use the browser's "Add to home screen" to install it like an app; it works offline.

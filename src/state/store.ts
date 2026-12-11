@@ -77,6 +77,9 @@ export interface AppState {
   setNudgePad(on: boolean): void;
   /** The series panel is open (it is a drawer on narrow screens). */
   panelOpen: boolean;
+  /** Narrow screens: the cards at the bottom show only their titles, so the image is visible. */
+  sheetsCollapsed: boolean;
+  setSheetsCollapsed(collapsed: boolean): void;
   setPanelOpen(open: boolean): void;
   readXOpen: boolean;
   setReadXOpen(open: boolean): void;
@@ -399,6 +402,7 @@ export function createAppStore(deps: StoreDeps): StoreApi<AppState> {
       helpOpen: false,
       readXOpen: false,
       panelOpen: false,
+      sheetsCollapsed: false,
       touchDown: false,
       nudgePad: typeof window !== 'undefined' && !!window.matchMedia?.('(pointer: coarse)').matches,
       guideX: null,
@@ -408,6 +412,7 @@ export function createAppStore(deps: StoreDeps): StoreApi<AppState> {
       setHelpOpen(open) { set({ helpOpen: open }); },
       setReadXOpen(open) { set(open ? { readXOpen: true } : { readXOpen: false, guideX: null }); },
       setPanelOpen(open) { set({ panelOpen: open }); },
+      setSheetsCollapsed(collapsed) { set({ sheetsCollapsed: collapsed }); },
       setTouchDown(down) { set({ touchDown: down }); },
       setNudgePad(on) { set({ nudgePad: on }); },
       setGuideX(x) { set({ guideX: x }); },
