@@ -19,6 +19,7 @@ import { createLocalColorEngine, type ColorEngine } from '../worker/colorEngine'
 import { DEFAULT_EXTRACT_N, EXTRACT_N_MAX, EXTRACT_N_MIN } from '../core/detect';
 import { controlCountFor, DEFAULT_SMOOTHING, fitControls, strokeLength } from '../core/freehand';
 import { nearestOnSpline } from '../core/curveQuery';
+import { hugLine } from '../core/hug';
 import { findJoinTarget } from '../core/joinTarget';
 import { JointError, jointAt } from '../core/joints';
 import { apply, createHistory, redo, undo, type History } from '../core/history';
@@ -183,6 +184,10 @@ export interface AppState {
 }
 
 const ZOOM_STEP = 1.25;
+/** Snapping looks for a line this many screen px around a dropped point. */
+export const SNAP_RADIUS = 10;
+/** A finished curve looks this far (screen px) for the line it should follow. */
+const HUG_RADIUS = 2 * SNAP_RADIUS;
 /** Search areas narrower than this (image px) are a slip of the mouse. */
 const MIN_AREA = 3;
 
@@ -281,6 +286,16 @@ export function createAppStore(deps: StoreDeps): StoreApi<AppState> {
         activeSeriesId: history.present.series.some(q => q.id === active) ? active : history.present.series[0]?.id ?? null,
       });
     };
+    /** With snapping on, the controls moved onto the line and refined until the curve follows it. */
+    const hugged = (controls: Vec2[], seriesId: string): Vec2[] => {
+      if (!get().snapEnabled || !get().pixels) return controls;
+      const r = HUG_RADIUS / get().viewport.scale;
+      return hugLine(controls, p => {
+        const q = get().snapAt(p, r, seriesId);
+        return q === p ? null : q;
+      });
+    };
+    const samePoints = (a: Vec2[], b: Vec2[]) => a.length === b.length && a.every((p, i) => p.x === b[i].x && p.y === b[i].y);
     const center = (): Vec2 => ({ x: get().viewSize.width / 2, y: get().viewSize.height / 2 });
     return {
       history: createHistory(createProject()),
@@ -624,6 +639,9 @@ export function createAppStore(deps: StoreDeps): StoreApi<AppState> {
             const controls = d.points.slice(0, k);
             commit(p => replaceControls(p, t.s.id, part.id, controls));
           }
+          // Snapping makes the whole curve follow the line, as one more step.
+          const h = hugged(d.points, t.s.id);
+          if (!samePoints(h, d.points)) commit(p => replaceControls(p, t.s.id, part.id, h));
           return;
         }
         set({ drawing: null });
@@ -646,7 +664,7 @@ export function createAppStore(deps: StoreDeps): StoreApi<AppState> {
         if (controls.length < 2) return;
         const t = drawTarget();
         if (!t) return;
-        const part = splineOf(controls);
+        const part = splineOf(hugged(controls, t.s.id));
         addAndSelect(t, part);
         lastStroke = { points: d.points, key: { seriesId: t.s.id, partId: part.id }, present: get().history.present };
       },
@@ -655,8 +673,9 @@ export function createAppStore(deps: StoreDeps): StoreApi<AppState> {
         set({ smoothing: Math.min(100, Math.max(0, Math.round(level))) });
         const h = get().history;
         if (!lastStroke || lastStroke.present !== h.present) return;
-        const controls = fitControls(lastStroke.points, controlCountFor(get().smoothing));
-        if (controls.length < 2) return;
+        const fitted = fitControls(lastStroke.points, controlCountFor(get().smoothing));
+        if (fitted.length < 2) return;
+        const controls = hugged(fitted, lastStroke.key.seriesId);
         const present = replaceControls(h.present, lastStroke.key.seriesId, lastStroke.key.partId, controls);
         if (present === h.present) return;
         set({ history: { ...h, present, future: [] } });

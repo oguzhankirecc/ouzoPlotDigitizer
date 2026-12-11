@@ -2,7 +2,7 @@ import { useEffect, useRef, useState } from 'react';
 import { useTranslation } from 'react-i18next';
 import { draftFromCalibration, nextSlot, type CalDraft, type CalSlot } from '../core/calibrationDraft';
 import type { Calibration, Vec2 } from '../core/types';
-import { PALETTE, useApp, useAppStore } from '../state/store';
+import { PALETTE, SNAP_RADIUS, useApp, useAppStore } from '../state/store';
 import { isControl, isTextField } from '../ui/textField';
 import { vertexPosition } from '../core/vertices';
 import type { Selection } from '../state/selection';
@@ -17,8 +17,6 @@ const DRAG_THRESHOLD = 3;
 /** Freehand: a point is kept when it is this many screen px from the last one; a stroke shorter than STROKE_MIN_LENGTH makes nothing. */
 const STROKE_STEP = 2;
 const STROKE_MIN_LENGTH = 5;
-/** Snapping looks for a line this many screen px around the dropped point. */
-const SNAP_RADIUS = 10;
 
 type SnapStore = { snapAt(p: Vec2, radius: number, seriesId: string | null): Vec2; viewport: { scale: number } };
 const snap = (s: SnapStore, p: Vec2, seriesId: string | null) => s.snapAt(p, SNAP_RADIUS / s.viewport.scale, seriesId);
