@@ -126,7 +126,8 @@
   "file": {
     "save": "Save",
     "open": "Open project",
-    "export": "Export"
+    "export": "Export",
+    "close": "Close image"
   },
   "export": {
     "title": "Export",
@@ -311,5 +312,12 @@
         "text": "Press ? or Help for the shortcut list. You can restart the tour from there any time."
       }
     }
+  },
+  "close": {
+    "title": "You have unsaved changes",
+    "body": "Closing the image discards your work. Do you want to save the project before closing?",
+    "save": "Save and close",
+    "discard": "Close without saving",
+    "cancel": "Cancel"
   }
 }

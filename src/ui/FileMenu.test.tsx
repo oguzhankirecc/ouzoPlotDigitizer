@@ -82,3 +82,62 @@ test('İngilizce düğme adları', () => {
   expect(screen.getByRole('button', { name: 'Save' })).toBeInTheDocument();
   expect(screen.getByRole('button', { name: 'Export' })).toBeInTheDocument();
 });
+
+describe('görseli kapat', () => {
+  async function withWork() {
+    const r = renderApp(<AppShell />);
+    await act(() => r.store.getState().loadImage(image));
+    act(() => { const s = r.store.getState(); s.setTool('line'); s.drawClick({ x: 0, y: 0 }, 1); s.drawClick({ x: 100, y: 0 }, 1); });
+    return r;
+  }
+  const closeBtn = () => screen.getByRole('button', { name: 'Görseli kapat' });
+
+  test('iş yoksa sormadan kapatır; görsel yokken düğme pasif', async () => {
+    const r = renderApp(<AppShell />);
+    expect(closeBtn()).toBeDisabled();
+    await act(() => r.store.getState().loadImage(image));
+    fireEvent.click(closeBtn());
+    expect(screen.queryByRole('alertdialog')).toBeNull();
+    expect(r.store.getState().decoded).toBeNull();
+    expect(screen.getByRole('button', { name: 'Örnek projeyi aç' })).toBeInTheDocument();
+  });
+
+  test('kaydedilmemiş işte sorar: Vazgeç kapatmaz, Kaydetmeden kapat siler', async () => {
+    const r = await withWork();
+    fireEvent.click(closeBtn());
+    const dlg = screen.getByRole('alertdialog', { name: 'Kaydedilmemiş değişiklikler var' });
+    expect(dlg).toHaveTextContent('kaydetmek ister misin');
+    fireEvent.click(screen.getByRole('button', { name: 'Vazgeç' }));
+    expect(r.store.getState().decoded).not.toBeNull();
+    fireEvent.click(closeBtn());
+    fireEvent.keyDown(window, { key: 'Escape' });
+    expect(screen.queryByRole('alertdialog')).toBeNull();
+    fireEvent.click(closeBtn());
+    fireEvent.click(screen.getByRole('button', { name: 'Kaydetmeden kapat' }));
+    expect(downloadText).not.toHaveBeenCalled();
+    expect(r.store.getState().decoded).toBeNull();
+    expect(r.store.getState().history.present.series).toEqual([]);
+  });
+
+  test('Kaydet ve kapat önce dosyayı indirir', async () => {
+    const r = await withWork();
+    fireEvent.click(closeBtn());
+    fireEvent.click(screen.getByRole('button', { name: 'Kaydet ve kapat' }));
+    expect(downloadText).toHaveBeenCalledTimes(1);
+    expect(parseProject(vi.mocked(downloadText).mock.calls[0][1]).series).toHaveLength(1);
+    expect(r.store.getState().decoded).toBeNull();
+  });
+
+  test('kaydettikten sonra değişiklik yoksa sormaz; yeni değişiklik olursa yine sorar', async () => {
+    const r = await withWork();
+    fireEvent.click(screen.getByRole('button', { name: 'Kaydet' }));
+    act(() => r.store.getState().addSeries('B'));
+    fireEvent.click(closeBtn());
+    expect(screen.getByRole('alertdialog')).toBeInTheDocument();
+    fireEvent.click(screen.getByRole('button', { name: 'Vazgeç' }));
+    act(() => r.store.getState().undo());
+    fireEvent.click(closeBtn());
+    expect(screen.queryByRole('alertdialog')).toBeNull();
+    expect(r.store.getState().decoded).toBeNull();
+  });
+});

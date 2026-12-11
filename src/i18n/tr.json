@@ -126,7 +126,8 @@
   "file": {
     "save": "Kaydet",
     "open": "Proje aç",
-    "export": "Dışa aktar"
+    "export": "Dışa aktar",
+    "close": "Görseli kapat"
   },
   "export": {
     "title": "Dışa aktar",
@@ -311,5 +312,12 @@
         "text": "Kısayol listesi için ? tuşuna ya da Yardım'a bas. Turu oradan istediğin zaman yeniden başlatabilirsin."
       }
     }
+  },
+  "close": {
+    "title": "Kaydedilmemiş değişiklikler var",
+    "body": "Görsel kapatılınca çalışman silinecek. Kapatmadan önce projeyi kaydetmek ister misin?",
+    "save": "Kaydet ve kapat",
+    "discard": "Kaydetmeden kapat",
+    "cancel": "Vazgeç"
   }
 }

@@ -3,21 +3,28 @@ import { useTranslation } from 'react-i18next';
 import { exportFileName } from '../core/export';
 import { hasWork } from '../core/project';
 import { parseProject, ProjectFileError, serializeProject } from '../core/projectFile';
-import { currentProject, useApp, useAppStore } from '../state/store';
+import { currentProject, isDirty, useApp, useAppStore } from '../state/store';
+import { CloseDialog } from './CloseDialog';
 import { downloadText } from './download';
 import { ExportDialog } from './ExportDialog';
 
-/** Top-bar buttons: save the project, open a project, export the data. */
+/** Top-bar buttons: save the project, open a project, export the data, close the image. */
 export function FileMenu() {
   const { t } = useTranslation();
   const store = useAppStore();
   const hasImage = useApp(s => s.decoded !== null);
   const input = useRef<HTMLInputElement>(null);
   const [exporting, setExporting] = useState(false);
+  const [closing, setClosing] = useState(false);
 
   const save = () => {
     const p = currentProject(store.getState());
     downloadText(exportFileName(p.image?.name ?? null, 'ouzoplot.json'), serializeProject(p), 'application/json');
+    store.getState().markSaved();
+  };
+  const close = () => {
+    if (isDirty(store.getState())) setClosing(true);
+    else store.getState().closeImage();
   };
   const openFile = async (file: File) => {
     const s = store.getState();
@@ -37,6 +44,7 @@ export function FileMenu() {
       <button type="button" disabled={!hasImage} onClick={save}>{t('file.save')}</button>
       <button type="button" onClick={() => input.current?.click()}>{t('file.open')}</button>
       <button type="button" data-tour="file" disabled={!hasImage} onClick={() => setExporting(true)}>{t('file.export')}</button>
+      <button type="button" data-tour="close" disabled={!hasImage} onClick={close}>{t('file.close')}</button>
       <input
         ref={input}
         data-testid="project-input"
@@ -50,6 +58,13 @@ export function FileMenu() {
         }}
       />
       {exporting && <ExportDialog onClose={() => setExporting(false)} />}
+      {closing && (
+        <CloseDialog
+          onSave={() => { save(); setClosing(false); store.getState().closeImage(); }}
+          onDiscard={() => { setClosing(false); store.getState().closeImage(); }}
+          onCancel={() => setClosing(false)}
+        />
+      )}
     </>
   );
 }

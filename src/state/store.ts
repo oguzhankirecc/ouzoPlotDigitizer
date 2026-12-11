@@ -25,6 +25,7 @@ import { JointError, jointAt } from '../core/joints';
 import { apply, createHistory, redo, undo, type History } from '../core/history';
 import { vertexPosition } from '../core/vertices';
 import { MAX_DIGITS } from '../core/export';
+import { hasWork } from '../core/project';
 import { createProject, createSeries, lineOf, pointsOf, splineOf } from '../core/model';
 import type { AxisScale, EndName, ExportSettings, ExtractMode, JointKind, PointRef, Project, ProjectImage, Series, SortOrder, Vec2 } from '../core/types';
 import {
@@ -45,6 +46,11 @@ export const N_MAX = 1000;
 export const DEFAULT_EXPORT: ExportSettings = { decimal: '.', digits: 6, layout: 'wide' };
 
 /** The project as saved: the undoable project plus the export settings, which live outside the history. */
+/** Whether closing would lose work not saved to a file. */
+export function isDirty(s: Pick<AppState, 'history' | 'savedPresent'>): boolean {
+  return hasWork(s.history.present) && s.history.present !== s.savedPresent;
+}
+
 export function currentProject(s: Pick<AppState, 'history' | 'exportSettings'>): Project {
   return { ...s.history.present, export: s.exportSettings };
 }
@@ -121,7 +127,13 @@ export interface AppState {
   exportSettings: ExportSettings;
   setExportSettings(patch: Partial<ExportSettings>): void;
   /** Replaces the work with a saved project. Nothing changes when it has no image or the image cannot be decoded. */
-  loadProject(project: Project): Promise<void>;
+  loadProject(project: Project, opts?: { saved?: boolean }): Promise<void>;
+  /** The project as last saved to (or opened from) a file; null when it never was. */
+  savedPresent: Project | null;
+  /** Records that the current project has just been saved to a file. */
+  markSaved(): void;
+  /** Closes the image and its work, back to the empty start screen. */
+  closeImage(): void;
   loadImage(image: ProjectImage): Promise<void>;
   setViewSize(width: number, height: number): void;
   zoomAt(screen: Vec2, factor: number): void;
@@ -337,6 +349,7 @@ export function createAppStore(deps: StoreDeps): StoreApi<AppState> {
       snapEnabled: false,
       maskCount: null,
       helpOpen: false,
+      savedPresent: null,
       areaTool: 'rect',
       brushSize: BRUSH_DEFAULT,
       setHelpOpen(open) { set({ helpOpen: open }); },
@@ -464,7 +477,7 @@ export function createAppStore(deps: StoreDeps): StoreApi<AppState> {
         if (next.decimal === cur.decimal && next.digits === cur.digits && next.layout === cur.layout) return;
         set({ exportSettings: next });
       },
-      async loadProject(project) {
+      async loadProject(project, opts = {}) {
         if (!project.image) { set({ error: 'error.noProjectImage' }); return; }
         let decoded: DecodedImage;
         try {
@@ -477,6 +490,7 @@ export function createAppStore(deps: StoreDeps): StoreApi<AppState> {
         set({
           ...pixelState(decoded),
           history: createHistory(project),
+          savedPresent: opts.saved === false ? null : project,
           exportSettings: project.export,
           decoded,
           viewport: fitToView(decoded.width, decoded.height, width, height),
@@ -503,6 +517,7 @@ export function createAppStore(deps: StoreDeps): StoreApi<AppState> {
         set({
           ...pixelState(decoded),
           history: createHistory({ ...createProject(), image }),
+          savedPresent: null,
           decoded,
           viewport: fitToView(decoded.width, decoded.height, width, height),
           cursor: null,
@@ -529,6 +544,36 @@ export function createAppStore(deps: StoreDeps): StoreApi<AppState> {
         if (!d) return;
         const { width, height } = get().viewSize;
         set({ viewport: fitToView(d.width, d.height, width, height) });
+      },
+      markSaved() { set({ savedPresent: get().history.present }); },
+      closeImage() {
+        lastStroke = null;
+        lastNudge = null;
+        lastColor = null;
+        lastTolerance = null;
+        move = null;
+        drawingRedo = [];
+        set({
+          history: createHistory(createProject()),
+          exportSettings: DEFAULT_EXPORT,
+          decoded: null,
+          pixels: null,
+          background: null,
+          palette: [],
+          maskCount: null,
+          extractResult: null,
+          viewport: { scale: 1, offsetX: 0, offsetY: 0 },
+          cursor: null,
+          focus: null,
+          error: null,
+          tool: 'select',
+          calDraft: null,
+          selectedCal: null,
+          activeSeriesId: null,
+          selection: EMPTY_SELECTION,
+          drawing: null,
+          savedPresent: null,
+        });
       },
       setCursor(p) { set({ cursor: get().decoded ? p : null, focus: null }); },
       setError(key) { set({ error: key }); },
