@@ -1,6 +1,7 @@
 import { useEffect, useMemo, useRef, useState } from 'react';
 import { createPortal } from 'react-dom';
 import { useTranslation } from 'react-i18next';
+import { exportTextAtX, parseXList } from '../core/atX';
 import { exportFileName, exportText, seriesDataPoints } from '../core/export';
 import { currentProject, useApp, useAppStore } from '../state/store';
 import { downloadText } from './download';
@@ -16,6 +17,9 @@ export function ExportDialog(props: { onClose: () => void }) {
   const setSettings = useApp(s => s.setExportSettings);
   const ref = useRef<HTMLDivElement>(null);
   const [copied, setCopied] = useState(false);
+  /** Sampling: along each curve (N points per part) or at typed x values. Not saved with the project. */
+  const [mode, setMode] = useState<'curve' | 'x'>('curve');
+  const [xText, setXText] = useState('');
 
   useEffect(() => {
     ref.current?.focus();
@@ -34,12 +38,28 @@ export function ExportDialog(props: { onClose: () => void }) {
     () => project.calibration !== null && project.series.some(s => seriesDataPoints(project, s.id).length > 0),
     [project],
   );
-  const lines = useMemo(() => (hasPoints ? exportText(full, settings, 'clipboard').split('\r\n') : []), [hasPoints, full, settings]);
-  const issue = project.calibration === null ? 'export.needCalibration' : hasPoints ? null : 'export.noData';
+  const xs = useMemo(() => parseXList(xText), [xText]);
+  const atX = mode === 'x';
+  /** The text for a target in the chosen sampling, plus what the x reading found (null along curves). */
+  const build = (target: 'clipboard' | 'csv', p = full, s = settings) => {
+    if (!atX) return { text: exportText(p, s, target), stats: null };
+    if (!xs.ok) return { text: '', stats: null };
+    const r = exportTextAtX(p, s, target, xs.xs);
+    return { text: r.text, stats: r };
+  };
+  const preview = useMemo(
+    () => (project.calibration === null || (atX && !xs.ok) || (!atX && !hasPoints) ? null : build('clipboard')),
+    // eslint-disable-next-line react-hooks/exhaustive-deps
+    [project, atX, xs, hasPoints, full, settings],
+  );
+  const lines = preview ? preview.text.split('\r\n') : [];
+  const issue = project.calibration === null ? 'export.needCalibration'
+    : atX ? (xs.ok ? (project.series.length === 0 ? 'export.noData' : null) : `export.x.${xs.issue}`)
+    : hasPoints ? null : 'export.noData';
 
   const copy = async () => {
     try {
-      await navigator.clipboard.writeText(exportText(full, settings, 'clipboard'));
+      await navigator.clipboard.writeText(build('clipboard').text);
       setCopied(true);
     } catch {
       store.getState().setError('error.clipboardFailed');
@@ -47,7 +67,8 @@ export function ExportDialog(props: { onClose: () => void }) {
   };
   const csv = () => {
     const name = exportFileName(project.image?.name ?? null, 'csv');
-    downloadText(name, `﻿${exportText(currentProject(store.getState()), store.getState().exportSettings, 'csv')}`, 'text/csv;charset=utf-8');
+    const st = store.getState();
+    downloadText(name, `﻿${build('csv', currentProject(st), st.exportSettings).text}`, 'text/csv;charset=utf-8');
   };
 
   // Rendered in <body>: inside the top bar it would inherit the bar's light text and button styles.
@@ -55,6 +76,26 @@ export function ExportDialog(props: { onClose: () => void }) {
     <div className="modal-backdrop">
       <div ref={ref} className="modal" role="dialog" aria-modal="true" aria-label={t('export.title')} data-modal tabIndex={-1}>
         <h2>{t('export.title')}</h2>
+        <label className="value-row">
+          <span>{t('export.sampling')}</span>
+          <select value={mode} onChange={e => setMode(e.target.value as 'curve' | 'x')}>
+            <option value="curve">{t('export.samplingCurve')}</option>
+            <option value="x">{t('export.samplingX')}</option>
+          </select>
+        </label>
+        {atX && (
+          <label className="x-list">
+            <span>{t('export.xValues')}</span>
+            <textarea
+              rows={2}
+              value={xText}
+              placeholder={t('export.xPlaceholder')}
+              aria-label={t('export.xValues')}
+              onChange={e => setXText(e.target.value)}
+            />
+            <span className="muted hint">{t('export.xHelp')}</span>
+          </label>
+        )}
         <label className="value-row">
           <span>{t('export.layout')}</span>
           <select value={settings.layout} onChange={e => setSettings({ layout: e.target.value as 'wide' | 'long' })}>
@@ -70,10 +111,14 @@ export function ExportDialog(props: { onClose: () => void }) {
           </select>
         </label>
         <DigitsInput key={settings.digits} value={settings.digits} label={t('export.digits')} onCommit={d => setSettings({ digits: d })} />
-        {issue ? <p className="warn" role="status">{t(issue)}</p> : (
+        {issue ? <p className="warn" role="status">{t(issue, { token: !xs.ok ? xs.token : undefined })}</p> : (
           <>
-            <p className="panel-label">{t('export.preview')} · {t('export.rows', { count: lines.length })}</p>
+            <p className="panel-label">{t('export.preview')} · {t('export.rows', { count: atX ? lines.length - 1 : lines.length })}</p>
             <pre data-testid="export-preview">{lines.slice(0, PREVIEW_ROWS).join('\n')}</pre>
+            {preview?.stats && preview.stats.empty > 0 && <p className="muted" role="status">{t('export.xEmpty', { count: preview.stats.empty })}</p>}
+            {preview?.stats && preview.stats.multi > 0 && (
+              <p className="muted" role="status">{t(settings.layout === 'wide' ? 'export.xMultiWide' : 'export.xMultiLong', { count: preview.stats.multi })}</p>
+            )}
           </>
         )}
         <div className="modal-actions">

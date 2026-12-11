@@ -145,7 +145,22 @@
     "csv": "Download CSV",
     "close": "Close",
     "needCalibration": "Calibrate the axes before exporting.",
-    "noData": "There are no points to export."
+    "noData": "There are no points to export.",
+    "sampling": "Sampling",
+    "samplingCurve": "N points along the curve",
+    "samplingX": "At given x values",
+    "xValues": "x values",
+    "xPlaceholder": "0:5:100   or   1, 2, 5, 10",
+    "xHelp": "List: separate with spaces, new lines, ; or a comma plus a space (0,5 = one half). Range: start:step:end (0:5:100); geometric: 1:*10:10000.",
+    "xEmpty": "{{count}} cells have no curve (x is outside the drawn curve): left empty.",
+    "xMultiWide": "{{count}} cells cross x more than once: the first crossing is written. Choose the long table for all of them.",
+    "xMultiLong": "{{count}} cells cross x more than once: each gets its own row.",
+    "x": {
+      "empty": "Type the x values.",
+      "badNumber": "\"{{token}}\" is not a number.",
+      "badRange": "\"{{token}}\" is not a valid range (start:step:end).",
+      "tooMany": "Too many values (at most 10000)."
+    }
   },
   "freehand": {
     "title": "Freehand",
