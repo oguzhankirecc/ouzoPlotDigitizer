@@ -23,21 +23,34 @@ test('auto aracı seçilebilir', async () => {
   expect(s.getState().tool).toBe('auto');
 });
 
-test('setArea iki köşeden kırpılmış dikdörtgen, tek geçmiş girdisi; küçük alan yok sayılır', async () => {
+test('addRectArea iki köşeden kırpılmış dikdörtgen ekler, tek geçmiş girdisi; küçük alan yok sayılır', async () => {
   const s = await picked();
   const n = s.getState().history.past.length;
-  s.getState().setArea({ x: 150, y: 250 }, { x: -20, y: 30 });
-  expect(series(s).detect?.area).toEqual({ x: 0, y: 30, width: 150, height: 170 });
+  s.getState().addRectArea({ x: 150, y: 250 }, { x: -20, y: 30 });
+  expect(series(s).detect?.areas).toEqual([{ type: 'rect', x: 0, y: 30, width: 150, height: 170 }]);
   expect(s.getState().history.past).toHaveLength(n + 1);
-  s.getState().setArea({ x: 10, y: 10 }, { x: 12, y: 40 });
-  expect(series(s).detect?.area).toEqual({ x: 0, y: 30, width: 150, height: 170 });
-  s.getState().clearArea();
-  expect(series(s).detect?.area).toBeNull();
+  s.getState().addRectArea({ x: 10, y: 10 }, { x: 12, y: 40 });
+  expect(series(s).detect?.areas).toHaveLength(1);
+});
+
+test('birden çok alan: dikdörtgenler ve fırça birlikte; sonuncuyu sil, tümünü temizle', async () => {
+  const s = await picked();
+  s.getState().addRectArea({ x: 0, y: 0 }, { x: 40, y: 40 });
+  s.getState().addRectArea({ x: 100, y: 100 }, { x: 150, y: 150 });
+  s.getState().addBrushArea([{ x: 60, y: 60 }, { x: 80, y: 70 }], 6);
+  expect(series(s).detect?.areas?.map(a => a.type)).toEqual(['rect', 'rect', 'brush']);
+  s.getState().undo();
+  expect(series(s).detect?.areas).toHaveLength(2);
+  s.getState().redo();
+  s.getState().removeLastArea();
+  expect(series(s).detect?.areas?.map(a => a.type)).toEqual(['rect', 'rect']);
+  s.getState().clearAreas();
+  expect(series(s).detect?.areas).toBeUndefined();
 });
 
 test('renk yokken alan ve çıkarma uyarı verir', async () => {
   const s = await setup();
-  s.getState().setArea({ x: 0, y: 0 }, { x: 50, y: 50 });
+  s.getState().addRectArea({ x: 0, y: 0 }, { x: 50, y: 50 });
   expect(s.getState().error).toBe('error.noColor');
   s.getState().clearError();
   await s.getState().extract();
@@ -80,7 +93,7 @@ test('boş sonuç: model aynı, önceki sonuç kalır, count 0', async () => {
   const s = await picked();
   await s.getState().extract();
   expect(series(s).parts).toHaveLength(1);
-  s.getState().setArea({ x: 0, y: 0 }, { x: 200, y: 50 });
+  s.getState().addRectArea({ x: 0, y: 0 }, { x: 200, y: 50 });
   const h = s.getState().history;
   await s.getState().extract();
   expect(s.getState().history).toBe(h);

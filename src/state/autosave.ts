@@ -12,7 +12,7 @@ export async function restoreAutosave(store: StoreApi<AppState>, storage: Projec
   const text = await storage.load();
   if (text === null || store.getState().decoded) return false;   // the user may have opened an image meanwhile
   try {
-    await store.getState().loadProject(parseProject(text));
+    await store.getState().loadProject(parseProject(text), { saved: false });
   } catch {
     await storage.clear();
     return false;
@@ -41,6 +41,8 @@ export function startAutosave(store: StoreApi<AppState>, storage: ProjectStorage
     }
   };
   const unsubscribe = store.subscribe((s, prev) => {
+    // Closing the image ends the work: nothing is restored next time.
+    if (prev.decoded && !s.decoded) { clearTimeout(timer); void storage.clear().catch(() => {}); return; }
     if (s.history.present === prev.history.present && s.exportSettings === prev.exportSettings) return;
     if (!s.decoded) return;
     clearTimeout(timer);

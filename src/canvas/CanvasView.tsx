@@ -1,8 +1,8 @@
-import { useEffect, useRef, useState } from 'react';
+import { useEffect, useMemo, useRef, useState } from 'react';
 import { useTranslation } from 'react-i18next';
 import { draftFromCalibration, nextSlot, type CalDraft, type CalSlot } from '../core/calibrationDraft';
 import type { Calibration, Vec2 } from '../core/types';
-import { PALETTE, useApp, useAppStore } from '../state/store';
+import { PALETTE, SNAP_RADIUS, useApp, useAppStore } from '../state/store';
 import { isControl, isTextField } from '../ui/textField';
 import { vertexPosition } from '../core/vertices';
 import type { Selection } from '../state/selection';
@@ -14,11 +14,11 @@ import { imageToScreen, screenToImage, wheelFactor } from './viewport';
 
 const MIDDLE = 1;
 const DRAG_THRESHOLD = 3;
+/** A brush stroke keeps a point every this many screen px. */
+const BRUSH_STEP = 3;
 /** Freehand: a point is kept when it is this many screen px from the last one; a stroke shorter than STROKE_MIN_LENGTH makes nothing. */
 const STROKE_STEP = 2;
 const STROKE_MIN_LENGTH = 5;
-/** Snapping looks for a line this many screen px around the dropped point. */
-const SNAP_RADIUS = 10;
 
 type SnapStore = { snapAt(p: Vec2, radius: number, seriesId: string | null): Vec2; viewport: { scale: number } };
 const snap = (s: SnapStore, p: Vec2, seriesId: string | null) => s.snapAt(p, SNAP_RADIUS / s.viewport.scale, seriesId);
@@ -44,7 +44,16 @@ export function CanvasView() {
   /** Highlight of pixels matching the active series' line colour, while the eyedropper is on. */
   const [mask, setMask] = useState<{ key: string; pixels: unknown; canvas: CanvasImageSource | null } | null>(null);
   const showMask = (tool === 'eyedropper' || tool === 'auto') && pixels !== null && detectKey !== null;
-  const area = tool === 'auto' ? detect?.area ?? null : null;
+  const areaTool = useApp(s => s.areaTool);
+  const brushSize = useApp(s => s.brushSize);
+  /** The brush stroke being painted (image px), shown before it is added. */
+  const [brush, setBrush] = useState<Vec2[] | null>(null);
+  const savedAreas = tool === 'auto' ? detect?.areas ?? null : null;
+  const scale = viewport.scale;
+  const areas = useMemo(() => (brush
+    ? [...(savedAreas ?? []), { type: 'brush' as const, radius: brushSize / 2 / scale, points: brush }]
+    : savedAreas), [brush, savedAreas, brushSize, scale]);
+  const brushRadius = tool === 'auto' && areaTool === 'brush' ? brushSize / 2 : null;
   const overlay = showMask && mask?.key === detectKey && mask.pixels === pixels ? mask.canvas : null;
   /** Counts mask requests, so an answer that arrives after a newer request is dropped. */
   const maskRequest = useRef(0);
@@ -105,12 +114,12 @@ export function CanvasView() {
       if (ctx) {
         drawScene(ctx, {
           width: viewSize.width, height: viewSize.height, dpr, viewport, image: decoded, overlay, calibration,
-          project, selection, drawing, drawingColor, cursorScreen, box, area,
+          project, selection, drawing, drawingColor, cursorScreen, box, areas, brushRadius,
         });
       }
     });
     return () => cancelAnimationFrame(frame);
-  }, [viewport, decoded, viewSize, calDraft, selectedCal, project, selection, drawing, cursor, activeSeriesId, box, overlay, area, tool]);
+  }, [viewport, decoded, viewSize, calDraft, selectedCal, project, selection, drawing, cursor, activeSeriesId, box, overlay, areas, brushRadius, tool]);
 
   // Wheel zoom needs a non-passive listener to stop page scrolling.
   useEffect(() => {
@@ -189,9 +198,14 @@ export function CanvasView() {
     const img = screenToImage(s.viewport, screen);
     const tol = DRAG_THRESHOLD / s.viewport.scale;
     if (s.tool === 'eyedropper') { s.pickColor(img); return; }
+    // Alt+click on a curve's body adds a control point there (select tool, or the curve tool between curves).
+    if (e.altKey && (s.tool === 'select' || (s.tool === 'spline' && !s.drawing))) {
+      const hit = hitTest(s.history.present, s.viewport, screen);
+      if (hit?.kind === 'part') { s.insertControlAt(hit.key, img); return; }
+    }
     if (s.tool === 'auto') {
-      // Click picks the colour; a drag draws the search area.
-      gesture.current = { type: 'area', start: screen };
+      // Click picks the colour; a drag adds a rectangle or a brush stroke to the search area.
+      gesture.current = s.areaTool === 'brush' ? { type: 'brush', start: screen, points: [img] } : { type: 'area', start: screen };
       e.currentTarget.setPointerCapture?.(e.pointerId);
       return;
     }
@@ -247,6 +261,13 @@ export function CanvasView() {
     if (!g) return;
     if (g.type === 'freehand') { s.extendStroke(screenToImage(s.viewport, p), STROKE_STEP / s.viewport.scale); return; }
     if (g.type === 'box' || g.type === 'area') { setBox({ a: g.start, b: p }); return; }
+    if (g.type === 'brush') {
+      const img = screenToImage(s.viewport, p);
+      const last = g.points[g.points.length - 1];
+      if (Math.hypot(img.x - last.x, img.y - last.y) * s.viewport.scale >= BRUSH_STEP) g.points.push(img);
+      if (g.points.length > 1 || Math.hypot(p.x - g.start.x, p.y - g.start.y) > DRAG_THRESHOLD) setBrush([...g.points]);
+      return;
+    }
     if (g.type !== 'move') return;
     if (!g.moved) {
       if (Math.hypot(p.x - g.start.x, p.y - g.start.y) <= DRAG_THRESHOLD) return;
@@ -263,6 +284,7 @@ export function CanvasView() {
     const g = gesture.current;
     gesture.current = null;
     setBox(null);
+    setBrush(null);
     setDragging(false);
     if (!g) return;
     if (g.type === 'freehand') {
@@ -289,7 +311,13 @@ export function CanvasView() {
     if (g.type === 'area') {
       const a = screenToImage(s.viewport, g.start), b = screenToImage(s.viewport, p);
       if (Math.hypot(p.x - g.start.x, p.y - g.start.y) <= DRAG_THRESHOLD) s.pickColor(a);
-      else s.setArea(a, b);
+      else s.addRectArea(a, b);
+      return;
+    }
+    if (g.type === 'brush') {
+      const moved = g.points.length > 1 || Math.hypot(p.x - g.start.x, p.y - g.start.y) > DRAG_THRESHOLD;
+      if (!moved) { s.pickColor(g.points[0]); return; }
+      s.addBrushArea(g.points, s.brushSize / 2 / s.viewport.scale);
       return;
     }
     if (g.type === 'line') {
@@ -334,7 +362,8 @@ export function CanvasView() {
       onPointerCancel={() => endPointer(true)}
       onDoubleClick={e => {
         const s = store.getState();
-        if (s.tool !== 'select') return;
+        // The curve tool too, between curves (a double-click on the last control finishes a curve instead).
+        if (s.tool !== 'select' && !(s.tool === 'spline' && !s.drawing)) return;
         const screen = local(e.currentTarget, e);
         const hit = hitTest(s.history.present, s.viewport, screen);
         if (hit?.kind !== 'part') return;
@@ -358,6 +387,7 @@ type Gesture =
   | { type: 'line'; start: Vec2 }
   | { type: 'box'; start: Vec2; add: boolean }
   | { type: 'area'; start: Vec2 }
+  | { type: 'brush'; start: Vec2; points: Vec2[] }
   | { type: 'move'; start: Vec2; startImg: Vec2; anchor: Vec2 | null; seriesId: string; moved: boolean };
 
 function selectionOf(hit: NonNullable<Hit>): Selection {

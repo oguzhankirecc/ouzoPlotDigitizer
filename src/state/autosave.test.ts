@@ -120,3 +120,19 @@ test('kayıt başarısız olursa bir kez uyarı; sonraki başarılı kayıt uyar
   await vi.advanceTimersByTimeAsync(700);
   expect(store.getState().error).toBe('error.autosaveFailed');
 });
+
+test('görsel kapatılınca otomatik kayıt silinir; geri yüklenen proje "kaydedilmemiş" sayılır', async () => {
+  const storage = createMemoryStorage();
+  const s = mk();
+  startAutosave(s, storage, 10);
+  await s.getState().loadImage(image);
+  s.getState().addSeries('A');
+  await vi.advanceTimersByTimeAsync(20);
+  expect(storage.value).not.toBeNull();
+  const t = mk();
+  await restoreAutosave(t, storage);
+  expect(t.getState().savedPresent).toBeNull();
+  s.getState().closeImage();
+  await vi.advanceTimersByTimeAsync(20);
+  expect(storage.value).toBeNull();
+});

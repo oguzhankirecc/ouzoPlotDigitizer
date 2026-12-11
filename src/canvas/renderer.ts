@@ -1,8 +1,8 @@
 import type { CalDraft, CalSlot } from '../core/calibrationDraft';
-import type { Project, Rect, Vec2 } from '../core/types';
+import type { Project, Region, Vec2 } from '../core/types';
 import type { Drawing, Selection } from '../state/store';
 import { drawCalibration } from './calibrationView';
-import { drawArea, drawBox, drawDrawing, drawJoints, drawSeries } from './seriesView';
+import { drawAreas, drawBox, drawBrushCursor, drawDrawing, drawJoints, drawSeries } from './seriesView';
 import type { DecodedImage } from './imageInput';
 import type { Viewport } from './viewport';
 
@@ -28,8 +28,10 @@ export interface Scene {
   drawingColor?: string;
   /** Cursor in CSS pixels, for the shape being drawn. */
   cursorScreen?: Vec2 | null;
-  /** Auto extraction search area in image px. */
-  area?: Rect | null;
+  /** Auto extraction search regions in image px (their union is searched). */
+  areas?: Region[] | null;
+  /** Brush cursor: radius in CSS px, drawn around `cursorScreen`. */
+  brushRadius?: number | null;
   /** Box selection corners in CSS pixels. */
   box?: { a: Vec2; b: Vec2 } | null;
 }
@@ -52,7 +54,8 @@ export function drawScene(ctx: CanvasRenderingContext2D, scene: Scene): void {
     drawJoints(ctx, scene.project, v, dpr);
   }
   if (scene.drawing) drawDrawing(ctx, scene.drawing, scene.cursorScreen ?? null, scene.drawingColor ?? '#000', v, dpr);
-  if (scene.area) drawArea(ctx, scene.area, v, dpr);
+  if (scene.areas?.length) drawAreas(ctx, scene.areas, v, dpr);
+  if (scene.brushRadius && scene.cursorScreen) drawBrushCursor(ctx, scene.cursorScreen, scene.brushRadius, dpr);
   if (scene.box) drawBox(ctx, scene.box.a, scene.box.b, dpr);
   if (scene.calibration) drawCalibration(ctx, scene.calibration.draft, scene.calibration.selected, v, dpr);
 }

@@ -71,3 +71,13 @@ test('pikseller okunamazsa damlalık tıkı hata gösterir', async () => {
   act(() => r.store.getState().pickColor({ x: 50, y: 100 }));
   expect(screen.getByText('Görselin pikselleri okunamadı; renk araçları kullanılamaz.')).toBeInTheDocument();
 });
+
+test('görseldeki baskın renkler hazır kutu olarak gelir; tık rengi seçer', async () => {
+  const r = await setup();
+  act(() => r.store.getState().setTool('eyedropper'));
+  const swatch = screen.getByRole('button', { name: '#ff0000 rengini kullan' });
+  expect(swatch).toHaveAttribute('aria-pressed', 'false');
+  fireEvent.click(swatch);
+  expect(r.store.getState().history.present.series[0].detect?.color).toBe('#ff0000');
+  expect(swatch).toHaveAttribute('aria-pressed', 'true');
+});

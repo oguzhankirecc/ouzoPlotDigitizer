@@ -73,6 +73,54 @@ export function backgroundColor(img: RgbaImage): Rgb {
   return [best.r / best.n, best.g / best.n, best.b / best.n];
 }
 
+/** Pixels sampled at most when looking for the image's main colours. */
+const PALETTE_SAMPLES = 400_000;
+/** Colours closer than this (0–100) to the background, or to each other, are not listed apart. */
+const PALETTE_BG = 12;
+const PALETTE_APART = 15;
+/** A colour this close (0–100) to a mix of the background and a listed colour is that colour's anti-aliased edge. */
+const PALETTE_BLEND = 6;
+
+/** Distance (0–100) from `c` to the segment between the colours `a` and `b`. */
+function blendDistance(c: Rgb, a: Rgb, b: Rgb): number {
+  const d = [b[0] - a[0], b[1] - a[1], b[2] - a[2]];
+  const l2 = d[0] * d[0] + d[1] * d[1] + d[2] * d[2];
+  const t = l2 === 0 ? 0 : Math.max(0, Math.min(1, ((c[0] - a[0]) * d[0] + (c[1] - a[1]) * d[1] + (c[2] - a[2]) * d[2]) / l2));
+  return colorDistance(c, [a[0] + t * d[0], a[1] + t * d[1], a[2] + t * d[2]]);
+}
+
+/**
+ * The image's main colours other than the background, most common first (at most `count`):
+ * colours are grouped 5 bits per channel; groups near the background, near a colour already
+ * listed, or on the blend between the two (anti-aliased edges) are left out.
+ */
+export function dominantColors(img: RgbaImage, background: Rgb, count = 6): Rgb[] {
+  const step = Math.max(1, Math.ceil(Math.sqrt((img.width * img.height) / PALETTE_SAMPLES)));
+  const bins = new Map<number, { n: number; r: number; g: number; b: number }>();
+  let total = 0;
+  for (let j = 0; j < img.height; j += step) {
+    for (let i = 0; i < img.width; i += step) {
+      const k = (j * img.width + i) * 4;
+      const c: Rgb = [img.data[k], img.data[k + 1], img.data[k + 2]];
+      if (colorDistance(c, background) < PALETTE_BG) continue;
+      const key = ((c[0] >> 3) << 10) | ((c[1] >> 3) << 5) | (c[2] >> 3);
+      let e = bins.get(key);
+      if (!e) { e = { n: 0, r: 0, g: 0, b: 0 }; bins.set(key, e); }
+      e.n++; e.r += c[0]; e.g += c[1]; e.b += c[2];
+      total++;
+    }
+  }
+  const minCount = Math.max(3, total * 0.002);
+  const out: Rgb[] = [];
+  for (const e of [...bins.values()].sort((a, b) => b.n - a.n)) {
+    if (out.length >= count || e.n < minCount) break;
+    const c: Rgb = [Math.round(e.r / e.n), Math.round(e.g / e.n), Math.round(e.b / e.n)];
+    if (out.some(q => colorDistance(c, q) < PALETTE_APART || blendDistance(c, background, q) < PALETTE_BLEND)) continue;
+    out.push(c);
+  }
+  return out;
+}
+
 export interface SnapOptions {
   /** Colour of the line; null picks the pixel in reach that differs most from `background`. */
   target: Rgb | null;

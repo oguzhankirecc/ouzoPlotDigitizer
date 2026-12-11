@@ -66,6 +66,11 @@ Sol panelde seriler (ad, renk, görünür, kilit, sil) ve etkin serinin parçala
 **+ Yeni seri** yeni bir seri açar. Çizim, etkin seriye eklenir; hiç seri yoksa ilk çizimde
 "Seri 1" kendiliğinden oluşur. Kilitli veya gizli seriye çizilemez.
 
+Parça listesinde her parçanın yanında **◉** (gizle / göster) ve **×** (sil) düğmeleri vardır.
+Parçanın adına tıklamak onu seçer; seçili parça listede seri renginde bir şeritle, tuvalde
+çevresindeki geniş bir haleyle belirgin olur. Gizli parça çizilmez ve tıklanamaz, ama dışa
+aktarmaya girer (gizli seri gibi). Silme Ctrl+Z ile geri alınır.
+
 ## 5. Elle çizim araçları
 
 | Araç | Kullanım |
@@ -90,7 +95,8 @@ uzunluğunda N nokta. N, parça kartında veya `+` / `−` ile değişir.
 - Tepe noktasını (uç, kontrol noktası) sürükle; **Shift+tık** seçime ekler; boş alanda
   sürükleyerek **kutu seçimi** yapılır.
 - Ok tuşları seçimi 1 ekran pikseli kaydırır (**Shift** ile 10).
-- **Delete** seçileni siler. Eğrinin üstüne **çift tık** yeni kontrol noktası ekler.
+- **Delete** seçileni siler. Eğrinin üstüne **çift tık** ya da **Alt+tık** araya yeni kontrol
+  noktası ekler (Seç aracında ve, çizim yokken, Eğri aracında).
 - Bir parçanın ucunu başka bir parçanın ucuna bırakınca **eklem** kurulur: **köşe** veya
   **teğet** (yumuşak geçiş). Eklem kartta ayrılabilir veya tipi değiştirilebilir.
 - **Noktaları bağımsız yap**: parçanın örnek noktaları tek tek düzenlenebilir hale gelir.
@@ -101,14 +107,21 @@ uzunluğunda N nokta. N, parça kartında veya `+` / `−` ile değişir.
 
 ## 7. Renk, snap ve otomatik çıkarma
 
-- **Damlalık (I):** görselde çizgiye tıkla; renk etkin serinin "çizgi rengi" olur. **Tolerans**
+- **Damlalık (I):** görselde çizgiye tıkla ya da karttaki **Görseldeki renkler** kutularından
+  birini seç (görseldeki en baskın 6 renk, arka plan hariç); renk etkin serinin "çizgi rengi" olur. **Tolerans**
   kaydırıcısıyla ne kadar benzer rengin sayılacağını ayarla; eşleşen pikseller tuvalde mavi
   vurgulanır ve sayısı kartta yazar.
 - **Snap (G):** açıkken bıraktığın noktalar (nokta, doğru uçları, eğri kontrolleri, sürüklenen
   tepe noktası, kalibrasyon noktaları) en yakın çizginin **ortasına** oturur. Serinin çizgi
-  rengi varsa o renk aranır; yoksa arka plandan ayrışan çizgi.
-- **Otomatik (A):** görselde çizgiye **tıkla** (renk seçilir), istersen **sürükleyerek** bir
-  arama alanı çiz (eksenleri, ızgarayı, lejantı dışarıda bırakmak için), modu seç ve **Çıkar**:
+  rengi varsa o renk aranır; yoksa arka plandan ayrışan çizgi. Snap açıkken bitirdiğin **eğri** ve
+  **serbest çizim** de bütünüyle çizgiye oturur: kontrol noktaları çizgiye taşınır, eğri çizgiden
+  1 pikselden fazla ayrılan yerlere ara kontrol noktası eklenir (Eğri aracında bu ayrı bir geri
+  alma adımıdır).
+- **Otomatik (A):** görselde çizgiye **tıkla** (renk seçilir), istersen **sürükleyerek** arama
+  alanları ekle (eksenleri, ızgarayı, lejantı dışarıda bırakmak için). Kartta alan aracı
+  **Dikdörtgen** ya da **Fırça** (boyutu kaydırıcıyla) seçilir; her sürükleme yeni bir alan ekler ve
+  **tüm alanlar birlikte** aranır (ör. iki dikdörtgen + bir fırça). **Sonuncuyu sil** /
+  **Tümünü temizle**; alan yoksa tüm görselde aranır. Sonra modu seç ve **Çıkar**:
   - **Eğri:** her algılanan çizgi düzenlenebilir bir eğri parçası olur.
   - **Ham noktalar:** çizginin üstüne eşit aralıklı N nokta.
   - **İşaretçiler:** her işaretçinin (daire, kare…) merkezi bir nokta.
@@ -133,6 +146,10 @@ Dışa aktarma için kalibrasyon gerekir.
 **Kaydet** projeyi (görsel dahil) `.ouzoplot.json` dosyası olarak indirir; **Proje aç** geri
 yükler. Dosyada kalibrasyon, seriler, parçalar, eklemler, renk/tolerans/alan ayarları ve dışa
 aktarma ayarları bulunur.
+
+**Görseli kapat** işi bitirip boş ekrana döner. Kaydedilmemiş değişiklik varsa önce sorar:
+**Kaydet ve kapat**, **Kaydetmeden kapat** ya da **Vazgeç**. Kapatılan iş tarayıcıdaki otomatik
+kayıttan da silinir.
 
 ## 10. Kısayollar
 

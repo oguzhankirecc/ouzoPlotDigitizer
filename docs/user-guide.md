@@ -67,6 +67,11 @@ The left panel lists the series (name, colour, visible, locked, delete) and the 
 active series. **+ New series** adds one. Drawing goes into the active series; with no series,
 "Series 1" is created by the first drawing. Locked or hidden series cannot be drawn on.
 
+Each part in the part list has **◉** (hide / show) and **×** (delete) buttons. Clicking a part's
+name selects it; the selected part is marked in the list with a stripe in the series colour and on
+the canvas with a wide halo. A hidden part is not drawn and cannot be clicked, but it is still
+exported (like a hidden series). Ctrl+Z brings a deleted part back.
+
 ## 5. Manual drawing tools
 
 | Tool | Use |
@@ -91,7 +96,8 @@ With **Select (V)**:
 - Drag a vertex (end, control point); **Shift+click** adds to the selection; dragging on empty
   canvas makes a **box selection**.
 - Arrow keys nudge the selection by 1 screen pixel (**Shift**: 10).
-- **Delete** removes the selection. **Double-click** on a curve inserts a control point.
+- **Delete** removes the selection. **Double-click** or **Alt+click** on a curve inserts a control
+  point (in the Select tool and, between curves, in the Curve tool).
 - Dropping a part's end on another part's end makes a **joint**: **corner** or **tangent**
   (smooth). Split it or change its kind in the card.
 - **Detach points** lets you edit a part's sample points one by one.
@@ -102,14 +108,21 @@ With **Select (V)**:
 
 ## 7. Colour, snap and auto extraction
 
-- **Eyedropper (I):** click a line in the image; its colour becomes the active series' line
+- **Eyedropper (I):** click a line in the image, or one of the **Colours in the image** swatches in
+  the card (the 6 main colours besides the background); the colour becomes the active series' line
   colour. The **Tolerance** slider sets how similar a colour still counts; matching pixels are
   highlighted in blue and counted in the card.
 - **Snap (G):** while on, dropped points (points, line ends, curve controls, a dragged vertex,
   calibration points) land on the **centre** of the nearest line. The series' line colour is
-  used when set; otherwise the line standing out from the background.
-- **Auto (A):** **click** a line in the image (picks its colour), optionally **drag** a search
-  area (to leave out axes, grid, legend), choose the mode and press **Extract**:
+  used when set; otherwise the line standing out from the background. With snap on, a finished
+  **curve** or **freehand** stroke also follows the line all along: its controls move onto the
+  line and controls are added where the curve strays more than 1 pixel (in the Curve tool this is
+  one more undo step).
+- **Auto (A):** **click** a line in the image (picks its colour), optionally **drag** to add search
+  areas (to leave out axes, grid, legend). The card's area tool is **Rectangle** or **Brush** (with a
+  size slider); each drag adds an area and **all areas are searched together** (e.g. two rectangles
+  and a brush stroke). **Remove last** / **Clear all**; with no area the whole image is searched.
+  Then choose the mode and press **Extract**:
   - **Curve:** each detected line becomes an editable curve part.
   - **Raw points:** N evenly spaced points on the line.
   - **Markers:** the centre of each marker (circle, square…) becomes a point.
@@ -134,6 +147,10 @@ Export needs a calibration.
 **Save** downloads the project (image included) as a `.ouzoplot.json` file; **Open project**
 loads it back. The file holds the calibration, series, parts, joints, colour/tolerance/area
 settings and export settings.
+
+**Close image** ends the work and returns to the empty screen. With unsaved changes it asks first:
+**Save and close**, **Close without saving** or **Cancel**. The closed work is also removed from the
+browser's autosave.
 
 ## 10. Shortcuts
 

@@ -77,7 +77,7 @@ test('dispose: worker sonlanır, bekleyenler null', async () => {
   expect(await p2).toBeNull();
 });
 
-const opts = { color: [0, 0, 0] as [number, number, number], tolerance: 5, area: null, mode: 'markers' as const, n: 20 };
+const opts = { color: [0, 0, 0] as [number, number, number], tolerance: 5, areas: [], mode: 'markers' as const, n: 20 };
 
 test('yerel motor çıkarma sonucunu döndürür; görsel yoksa null', async () => {
   const e = createLocalColorEngine();

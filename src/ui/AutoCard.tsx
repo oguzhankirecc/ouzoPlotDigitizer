@@ -1,7 +1,7 @@
 import { useTranslation } from 'react-i18next';
 import { DEFAULT_EXTRACT_N } from '../core/detect';
 import type { ExtractMode } from '../core/types';
-import { useApp } from '../state/store';
+import { BRUSH_MAX, BRUSH_MIN, useApp } from '../state/store';
 import { NInput } from './PartCard';
 
 /** Auto extraction of the active series' line colour: mode, N, search area, run. */
@@ -12,12 +12,17 @@ export function AutoCard() {
   const result = useApp(s => (s.extractResult && s.extractResult.present === s.history.present ? s.extractResult : null));
   const setExtractMode = useApp(s => s.setExtractMode);
   const setExtractN = useApp(s => s.setExtractN);
-  const clearArea = useApp(s => s.clearArea);
+  const clearAreas = useApp(s => s.clearAreas);
+  const removeLastArea = useApp(s => s.removeLastArea);
+  const areaTool = useApp(s => s.areaTool);
+  const setAreaTool = useApp(s => s.setAreaTool);
+  const brushSize = useApp(s => s.brushSize);
+  const setBrushSize = useApp(s => s.setBrushSize);
   const extract = useApp(s => s.extract);
   if (tool !== 'auto') return null;
   const mode = detect?.mode ?? 'curve';
   const n = detect?.n ?? DEFAULT_EXTRACT_N;
-  const area = detect?.area ?? null;
+  const count = detect?.areas?.length ?? 0;
   return (
     <section className="part-card" data-testid="auto-card" aria-label={t('auto.title')}>
       <h2>{t('auto.title')}</h2>
@@ -37,10 +42,22 @@ export function AutoCard() {
       )}
       <div className="value-row">
         <span>{t('auto.area')}</span>
-        <span>
-          {area ? t('auto.areaSize', { w: Math.round(area.width), h: Math.round(area.height) }) : t('auto.areaAll')}
-          {area && <button type="button" className="link" onClick={clearArea}>{t('auto.clearArea')}</button>}
+        <span className="segmented" role="group" aria-label={t('auto.areaTool')}>
+          <button type="button" aria-pressed={areaTool === 'rect'} onClick={() => setAreaTool('rect')}>{t('auto.rect')}</button>
+          <button type="button" aria-pressed={areaTool === 'brush'} onClick={() => setAreaTool('brush')}>{t('auto.brush')}</button>
         </span>
+      </div>
+      {areaTool === 'brush' && (
+        <label className="slider-row">
+          <span>{t('auto.brushSize')}</span>
+          <input type="range" min={BRUSH_MIN} max={BRUSH_MAX} value={brushSize} aria-label={t('auto.brushSize')} onChange={e => setBrushSize(Number(e.target.value))} />
+          <output>{brushSize}</output>
+        </label>
+      )}
+      <div className="area-summary" data-testid="area-summary">
+        <span>{count > 0 ? t('auto.areaCount', { count }) : t('auto.areaAll')}</span>
+        {count > 0 && <button type="button" className="link" onClick={removeLastArea}>{t('auto.removeLastArea')}</button>}
+        {count > 0 && <button type="button" className="link" onClick={clearAreas}>{t('auto.clearAreas')}</button>}
       </div>
       <button type="button" className="primary" disabled={!detect} onClick={() => { void extract(); }}>{t('auto.run')}</button>
       {result && <p className="muted" role="status">{result.count > 0 ? t('auto.added', { count: result.count }) : t('auto.none')}</p>}

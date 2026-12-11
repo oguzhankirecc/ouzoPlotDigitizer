@@ -54,3 +54,11 @@ test('kutu seçimi: içteki tepe noktaları, gizli/kilitli dışarıda, ters kö
   expect(inBox).toEqual([{ seriesId: 'A', partId: 'L', kind: 'end', index: 0 }]);
   expect(verticesInBox(p, v, { x: 50, y: 50 }, { x: -5, y: -5 })).toEqual(inBox);
 });
+
+test('gizli parça tıklanmaz ve kutu seçimine girmez', () => {
+  const H = ser('H', { parts: [{ ...lineOf({ x: 0, y: 0 }, { x: 100, y: 0 }), id: 'L', hidden: true }] });
+  const p = proj(H);
+  expect(hitTest(p, v, { x: 100, y: 0 })).toBeNull();
+  expect(hitTest(p, v, { x: 50, y: 0 })).toBeNull();
+  expect(verticesInBox(p, v, { x: -10, y: -10 }, { x: 110, y: 10 })).toEqual([]);
+});

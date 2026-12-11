@@ -84,6 +84,7 @@ export function PartCard() {
         </select>
       </label>
       <button type="button" className="reverse" onClick={() => reverseParts([key])}>{t('part.reverse')}</button>
+      {part.type === 'spline' && !detached && <p className="muted hint">{t('part.insertHint')}</p>}
     </section>
   );
 }

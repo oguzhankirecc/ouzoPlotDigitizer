@@ -52,7 +52,7 @@ test('overlay görselden hemen sonra aynı dönüşümle çizilir', () => {
 
 test('arama alanı kesikli dikdörtgen olarak ekran koordinatında çizilir', () => {
   const ctx = createFakeContext();
-  drawScene(ctx, { width: 10, height: 10, dpr: 1, viewport: { scale: 2, offsetX: 5, offsetY: 7 }, image, area: { x: 10, y: 20, width: 30, height: 40 } });
+  drawScene(ctx, { width: 10, height: 10, dpr: 1, viewport: { scale: 2, offsetX: 5, offsetY: 7 }, image, areas: [{ type: 'rect', x: 10, y: 20, width: 30, height: 40 }] });
   expect(ctx.calls).toContainEqual(['strokeRect', 25, 47, 60, 80]);
   expect(ctx.calls.some(c => c[0] === 'setLineDash' && (c[1] as number[]).length > 0)).toBe(true);
 });

@@ -104,3 +104,41 @@ describe('Seç aracında kalibrasyon işaretleri', () => {
     expect(t.store.getState().selection.vertices).toHaveLength(1);
   });
 });
+
+describe('eğriye araya kontrol noktası ekleme', () => {
+  async function curve(tool: Tool) {
+    const t = await setup('spline');
+    for (const p of [{ x: 100, y: 500 }, { x: 500, y: 500 }, { x: 900, y: 500 }]) t.click(p);
+    act(() => t.store.getState().finishDrawing());
+    act(() => t.store.getState().setTool(tool));
+    return t;
+  }
+  const controls = (t: Awaited<ReturnType<typeof setup>>) => (t.parts()[0] as SplinePart).controls;
+
+  test('Eğri aracında Alt+tık gövdeye kontrol ekler', async () => {
+    const t = await curve('spline');
+    t.down({ x: 300, y: 500 }, { altKey: true });
+    t.up({ x: 300, y: 500 });
+    expect(controls(t)).toHaveLength(4);
+    expect(controls(t)[1]).toEqual(near({ x: 300, y: 500 }));
+    expect(t.store.getState().drawing).toBeNull();
+  });
+
+  test('Seç aracında Alt+tık da ekler', async () => {
+    const t = await curve('select');
+    t.down({ x: 700, y: 500 }, { altKey: true });
+    t.up({ x: 700, y: 500 });
+    expect(controls(t)).toHaveLength(4);
+  });
+
+  test('Eğri aracında çizim yokken gövdeye çift tık kontrol ekler', async () => {
+    const t = await curve('spline');
+    t.click({ x: 300, y: 500 });
+    t.click({ x: 300, y: 500 });
+    expect(t.store.getState().drawing).toBeNull();
+    const S = imageToScreen(t.store.getState().viewport, { x: 300, y: 500 });
+    fireEvent.doubleClick(t.canvas, { clientX: S.x, clientY: S.y });
+    expect(controls(t)).toHaveLength(4);
+    expect(t.parts()).toHaveLength(1);
+  });
+});

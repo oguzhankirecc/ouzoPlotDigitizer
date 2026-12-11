@@ -144,7 +144,7 @@ test('findMarkers: daireler bulunur, çizgi ve tek piksel atılır', () => {
 });
 
 describe('KABUL: üretilmiş grafiklerde ortalama hata ≤ 0,5 px', () => {
-  const opts = (mode: 'curve' | 'raw' | 'markers', color: Rgb = RED) => ({ color, tolerance: 25, area: null, mode, n: 20 });
+  const opts = (mode: 'curve' | 'raw' | 'markers', color: Rgb = RED) => ({ color, tolerance: 25, areas: [], mode, n: 20 });
   const sampled = (r: ReturnType<typeof extract>) =>
     r.kind === 'splines' ? r.parts.map(c => splineToPolyline(c)) : r.parts;
   const cases: Array<[string, (img: ReturnType<typeof blank>) => Vec2[]]> = [
@@ -186,7 +186,7 @@ describe('KABUL: üretilmiş grafiklerde ortalama hata ≤ 0,5 px', () => {
     drawPolyline(img, truth, 2, BLACK);
     const all = extract(img, { ...opts('curve', BLACK) });
     expect(all.parts.length).toBeGreaterThan(1);
-    const inner = extract(img, { ...opts('curve', BLACK), area: { x: 30, y: 10, width: 360, height: 260 } });
+    const inner = extract(img, { ...opts('curve', BLACK), areas: [{ type: 'rect', x: 30, y: 10, width: 360, height: 260 }] });
     expect(inner.parts).toHaveLength(1);
     expect(meanDistance(splineToPolyline(inner.parts[0]), truth)).toBeLessThanOrEqual(0.5);
   });
@@ -194,6 +194,6 @@ describe('KABUL: üretilmiş grafiklerde ortalama hata ≤ 0,5 px', () => {
     expect(extract(blank(50, 50), opts('curve')).parts).toEqual([]);
     expect(extract(blank(1, 1), opts('raw')).parts).toEqual([]);
     expect(extract(blank(1, 1), opts('markers')).parts).toEqual([]);
-    expect(extract(blank(50, 50), { ...opts('curve'), area: { x: 100, y: 100, width: 5, height: 5 } }).parts).toEqual([]);
+    expect(extract(blank(50, 50), { ...opts('curve'), areas: [{ type: 'rect', x: 100, y: 100, width: 5, height: 5 }] }).parts).toEqual([]);
   });
 });

@@ -58,8 +58,12 @@ button.primary { background: var(--ink); color: #fff; border-color: var(--ink); 
 .series-row button.icon { padding: 1px 4px; border: none; background: transparent; }
 .add-series { width: 100%; }
 .parts-label { margin-top: 12px; }
-.part-list button { width: 100%; text-align: left; border: none; background: transparent; padding: 3px 6px; border-radius: 4px; }
-.part-list button.selected { background: #e7f0fb; font-weight: 600; }
+.part-row { display: flex; align-items: center; gap: 2px; border-left: 3px solid transparent; border-radius: 4px; }
+.part-row.selected { background: #e7f0fb; }
+.part-row.hidden .part-name { color: var(--mute); text-decoration: line-through; }
+.part-list button.part-name { flex: 1; min-width: 0; text-align: left; border: none; background: transparent; padding: 3px 6px; border-radius: 4px; }
+.part-list button.part-name.selected { font-weight: 600; }
+.part-list button.part-name:disabled { cursor: default; }
 .side-cards { position: absolute; top: 60px; right: 10px; display: flex; flex-direction: column; gap: 8px; width: 220px; max-height: calc(100% - 70px); overflow-y: auto; }
 .part-card { width: 100%; background: var(--panel); border: 1px solid var(--line); border-radius: 8px; padding: 10px 12px; box-shadow: 0 4px 14px rgba(0,0,0,.12); font-size: 12px; }
 .part-card h2 { font-size: 13px; margin: 0 0 6px; }
@@ -110,3 +114,15 @@ canvas:focus-visible { outline-offset: -3px; }
 .tour-head h2 { margin: 0; font-size: 15px; flex: 1; }
 .tour-target { outline: 3px solid var(--acc) !important; outline-offset: 2px; }
 .leftpanel.tour-target { outline-offset: -3px; }
+.part-row button.icon { padding: 1px 4px; border: none; background: transparent; flex: none; }
+.segmented { display: inline-flex; }
+.segmented button { border-radius: 0; padding: 2px 8px; }
+.segmented button:first-child { border-radius: 4px 0 0 4px; }
+.segmented button:last-child { border-radius: 0 4px 4px 0; border-left: none; }
+.segmented button[aria-pressed="true"] { background: var(--ink); color: #fff; border-color: var(--ink); }
+.palette { display: flex; flex-direction: column; gap: 4px; margin: 0 0 8px; }
+.palette-swatches { display: flex; gap: 6px; flex-wrap: wrap; }
+.palette-swatch { width: 26px; height: 26px; padding: 0; border-radius: 50%; border: 2px solid #fff; box-shadow: 0 0 0 1px var(--line); }
+.palette-swatch[aria-pressed="true"] { box-shadow: 0 0 0 2px var(--ink); }
+.area-summary { display: flex; flex-wrap: wrap; align-items: baseline; gap: 2px 10px; margin: 0 0 8px; }
+.area-summary button.link { padding: 0; }

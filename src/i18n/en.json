@@ -33,7 +33,10 @@
     "unlock": "Unlock",
     "delete": "Delete series",
     "color": "Colour",
-    "rename": "Series name"
+    "rename": "Series name",
+    "hidePart": "Hide part {{name}}",
+    "showPart": "Show part {{name}}",
+    "deletePart": "Delete part {{name}}"
   },
   "empty": {
     "hint": "Drop an image here, paste with Ctrl+V, or open one"
@@ -103,7 +106,8 @@
     "reverse": "Reverse direction",
     "order": "Order",
     "orderX": "By x",
-    "orderPath": "Along the path"
+    "orderPath": "Along the path",
+    "insertHint": "Double-click or Alt+click on the curve: adds a control point there."
   },
   "joint": {
     "start": "Start joint",
@@ -122,7 +126,8 @@
   "file": {
     "save": "Save",
     "open": "Open project",
-    "export": "Export"
+    "export": "Export",
+    "close": "Close image"
   },
   "export": {
     "title": "Export",
@@ -153,7 +158,9 @@
     "pick": "Click the line's colour in the image",
     "tolerance": "Tolerance",
     "matches": "{{count}} matching pixels",
-    "swatch": "Picked colour"
+    "swatch": "Picked colour",
+    "palette": "Colours in the image",
+    "useSwatch": "Use colour {{hex}}"
   },
   "auto": {
     "title": "Auto extraction",
@@ -164,12 +171,18 @@
     "n": "Number of points (N)",
     "area": "Area",
     "areaAll": "Whole image",
-    "areaSize": "{{w}}×{{h}} px",
-    "clearArea": "Clear area",
     "run": "Extract",
     "added": "{{count}} parts added",
     "none": "No line of this colour found",
-    "hint": "Click: pick colour · Drag: search area"
+    "hint": "Click: pick the colour · Drag: add a search area (rectangle or brush; all areas are searched together)",
+    "areaTool": "Area tool",
+    "rect": "Rectangle",
+    "brush": "Brush",
+    "brushSize": "Brush size",
+    "areaCount_one": "{{count}} area",
+    "areaCount_other": "{{count}} areas",
+    "removeLastArea": "Remove last",
+    "clearAreas": "Clear all"
   },
   "crash": {
     "title": "Something went wrong",
@@ -260,7 +273,7 @@
       },
       "spline": {
         "title": "Curve (S)",
-        "text": "Click along the curve to place control points; finish with Enter, a double-click or another click on the last point."
+        "text": "Click along the curve to place control points; finish with Enter, a double-click or another click on the last point. Double-click or Alt+click on a finished curve adds a control point there."
       },
       "freehand": {
         "title": "Freehand (F)",
@@ -268,19 +281,19 @@
       },
       "eyedropper": {
         "title": "Eyedropper (I)",
-        "text": "Click a line in the chart to make its colour the active series' line colour. Matching pixels are highlighted; set the tolerance in the card."
+        "text": "Click a line in the chart, or one of the ready swatches in the card (the image's main colours), to make it the active series' line colour. Matching pixels are highlighted; set the tolerance in the card."
       },
       "auto": {
         "title": "Auto (A)",
-        "text": "Click the line's colour, optionally drag a search area, then press Extract in the card. The result can always be edited by hand."
+        "text": "Click the line's colour. Optionally drag to add search areas, rectangles or brush strokes; all of them are searched together. Then press Extract in the card. The result can always be edited by hand."
       },
       "snap": {
         "title": "Snap (G)",
-        "text": "When on, a point you place or move lands on the centre of the nearby line."
+        "text": "When on, a point you place or move lands on the centre of the nearby line, and a finished curve or freehand stroke follows the line all along."
       },
       "series": {
         "title": "Series",
-        "text": "Each curve is a series: rename it, change its colour, hide it or lock it. What you draw goes into the active series."
+        "text": "Each curve is a series: rename it, change its colour, hide it or lock it. In the part list below, select, hide (◉) or delete (×) each part; the selected part is highlighted on the canvas."
       },
       "undo": {
         "title": "Undo / redo",
@@ -292,12 +305,19 @@
       },
       "file": {
         "title": "Save and export",
-        "text": "Export copies the data to the clipboard or downloads a CSV. Save writes the project, image included, to a file. Your work is also kept in the browser automatically."
+        "text": "Export copies the data to the clipboard or downloads a CSV. Save writes the project, image included, to a file. Close image asks whether to save unsaved work first."
       },
       "done": {
         "title": "That's it",
         "text": "Press ? or Help for the shortcut list. You can restart the tour from there any time."
       }
     }
+  },
+  "close": {
+    "title": "You have unsaved changes",
+    "body": "Closing the image discards your work. Do you want to save the project before closing?",
+    "save": "Save and close",
+    "discard": "Close without saving",
+    "cancel": "Cancel"
   }
 }

@@ -275,11 +275,12 @@ describe('setSeriesDetect', () => {
 describe('setSeriesDetect yama ve çıkarma ayarları', () => {
   const d = { color: '#d6336c', tolerance: 30 };
   test('renk değişince alan, mod ve N korunur', () => {
-    let p = setSeriesDetect(base, 'A', { ...d, area: { x: 1, y: 2, width: 30, height: 40 }, mode: 'raw', n: 15 });
+    const areas = [{ type: 'rect' as const, x: 1, y: 2, width: 30, height: 40 }, { type: 'brush' as const, radius: 5, points: [{ x: 3, y: 4 }] }];
+    let p = setSeriesDetect(base, 'A', { ...d, areas, mode: 'raw', n: 15 });
     p = setSeriesDetect(p, 'A', { color: '#00FF00' });
-    expect(A(p).detect).toEqual({ color: '#00ff00', tolerance: 30, area: { x: 1, y: 2, width: 30, height: 40 }, mode: 'raw', n: 15 });
+    expect(A(p).detect).toEqual({ color: '#00ff00', tolerance: 30, areas, mode: 'raw', n: 15 });
     expect(setSeriesDetect(p, 'A', { mode: 'raw' })).toBe(p);
-    expect(A(setSeriesDetect(p, 'A', { area: null })).detect?.area).toBeNull();
+    expect(A(setSeriesDetect(p, 'A', { areas: [] })).detect?.areas).toBeUndefined();
   });
   test('renk/tolerans olmadan ilk yama ve geçersiz alanlar RangeError', () => {
     expect(() => setSeriesDetect(base, 'A', { mode: 'curve' })).toThrow(RangeError);
