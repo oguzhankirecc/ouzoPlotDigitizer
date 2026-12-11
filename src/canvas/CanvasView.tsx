@@ -129,6 +129,16 @@ export function CanvasView() {
     return () => cancelAnimationFrame(frame);
   }, [viewport, decoded, viewSize, calDraft, selectedCal, project, selection, drawing, cursor, activeSeriesId, box, overlay, areas, brushRadius, tool, guide]);
 
+  // A finger lifted from the canvas must not also "click" what appears there next (a point placed
+  // on lift opens a card under the finger): no compatibility mouse events or click for touches.
+  useEffect(() => {
+    const canvas = canvasRef.current;
+    if (!canvas) return;
+    const onTouchEnd = (e: TouchEvent) => { if (e.cancelable) e.preventDefault(); };
+    canvas.addEventListener('touchend', onTouchEnd, { passive: false });
+    return () => canvas.removeEventListener('touchend', onTouchEnd);
+  }, []);
+
   // Wheel zoom needs a non-passive listener to stop page scrolling.
   useEffect(() => {
     const canvas = canvasRef.current;

@@ -15,6 +15,7 @@ import { FreehandCard } from './FreehandCard';
 import { LeftPanel } from './LeftPanel';
 import { PartCard } from './PartCard';
 import { NudgePad } from './NudgePad';
+import { SheetHandle } from './SheetHandle';
 import { XReadCard } from './XReadCard';
 import { StatusBar } from './StatusBar';
 import { Toolbar } from './Toolbar';
@@ -29,6 +30,7 @@ export function AppShell() {
   const error = useApp(s => s.error);
   const clearError = useApp(s => s.clearError);
   const panelOpen = useApp(s => s.panelOpen);
+  const sheetsCollapsed = useApp(s => s.sheetsCollapsed);
   const setPanelOpen = useApp(s => s.setPanelOpen);
   const setHelpOpen = useApp(s => s.setHelpOpen);
   const store = useAppStore();
@@ -64,7 +66,7 @@ export function AppShell() {
       <div className="body">
         <LeftPanel />
         <main
-          className="canvas-area"
+          className={`canvas-area${sheetsCollapsed ? ' sheets-collapsed' : ''}`}
           data-testid="canvas-area"
         >
           <CanvasView />
@@ -72,6 +74,7 @@ export function AppShell() {
           <NudgePad />
           <CalibrationCard />
           <div className="side-cards">
+            <SheetHandle />
             <FreehandCard />
             <ColorCard />
             <AutoCard />

@@ -366,6 +366,11 @@
     "up": "Up",
     "down": "Down",
     "left": "Left",
-    "right": "Right"
+    "right": "Right",
+    "hint": "Select a point first"
+  },
+  "sheet": {
+    "collapse": "Fold cards",
+    "expand": "Show cards"
   }
 }
