@@ -13,7 +13,7 @@ import {
 } from '../core/commands';
 import { createTransform } from '../core/calibration';
 import {
-  backgroundColor, DEFAULT_TOLERANCE, dominantColors, parseHex, pixelAt, snapToLine, toHex, type Rgb, type RgbaImage,
+  backgroundColor, colorDistance, DEFAULT_TOLERANCE, dominantColors, parseHex, pixelAt, snapToLine, toHex, type Rgb, type RgbaImage,
 } from '../core/color';
 import { createLocalColorEngine, type ColorEngine } from '../worker/colorEngine';
 import { DEFAULT_EXTRACT_N, EXTRACT_N_MAX, EXTRACT_N_MIN } from '../core/detect';
@@ -213,6 +213,8 @@ const ZOOM_STEP = 1.25;
 export const SNAP_RADIUS = 10;
 /** A finished curve looks this far (screen px) for the line it should follow. */
 const HUG_RADIUS = 2 * SNAP_RADIUS;
+/** Snapped colours closer than this (0–100) count as the same line when choosing a curve's colour. */
+const TARGET_GROUP = 15;
 /** Search areas narrower than this (image px) are a slip of the mouse. */
 const MIN_AREA = 3;
 /** Brush diameter limits and default, screen px. */
@@ -316,14 +318,34 @@ export function createAppStore(deps: StoreDeps): StoreApi<AppState> {
         activeSeriesId: history.present.series.some(q => q.id === active) ? active : history.present.series[0]?.id ?? null,
       });
     };
+    /**
+     * The one line colour a whole curve snaps to: the series' picked colour, else the colour most of
+     * its controls snap to (so the curve cannot jump to another line where two lines cross).
+     */
+    const curveTarget = (controls: Vec2[], seriesId: string, radius: number): Rgb | null => {
+      const { pixels } = get();
+      const detect = get().history.present.series.find(q => q.id === seriesId)?.detect;
+      if (detect) return parseHex(detect.color);
+      if (!pixels) return null;
+      const groups: { c: Rgb; n: number }[] = [];
+      for (const p of controls) {
+        const q = get().snapAt(p, radius, null);
+        const c = q === p ? null : pixelAt(pixels, q.x, q.y);
+        if (!c) continue;
+        const g = groups.find(x => colorDistance(x.c, c) < TARGET_GROUP);
+        if (g) g.n++; else groups.push({ c, n: 1 });
+      }
+      return groups.sort((a, b) => b.n - a.n)[0]?.c ?? null;
+    };
     /** With snapping on, the controls moved onto the line and refined until the curve follows it. */
     const hugged = (controls: Vec2[], seriesId: string): Vec2[] => {
-      if (!get().snapEnabled || !get().pixels) return controls;
+      const { snapEnabled, pixels, background } = get();
+      if (!snapEnabled || !pixels || !background) return controls;
       const r = HUG_RADIUS / get().viewport.scale;
-      return hugLine(controls, p => {
-        const q = get().snapAt(p, r, seriesId);
-        return q === p ? null : q;
-      });
+      const target = curveTarget(controls, seriesId, SNAP_RADIUS / get().viewport.scale);
+      if (!target) return controls;
+      const tolerance = get().history.present.series.find(q => q.id === seriesId)?.detect?.tolerance ?? DEFAULT_TOLERANCE;
+      return hugLine(controls, (p, radius) => snapToLine(pixels, p, { target, tolerance, radius, background }), { reach: r });
     };
     const samePoints = (a: Vec2[], b: Vec2[]) => a.length === b.length && a.every((p, i) => p.x === b[i].x && p.y === b[i].y);
     const center = (): Vec2 => ({ x: get().viewSize.width / 2, y: get().viewSize.height / 2 });

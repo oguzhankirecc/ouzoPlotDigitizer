@@ -273,7 +273,7 @@
       },
       "spline": {
         "title": "Eğri (S)",
-        "text": "Eğri boyunca tıklayarak kontrol noktaları koy; Enter, çift tık ya da son noktaya yeniden tıklayarak bitir."
+        "text": "Eğri boyunca tıklayarak kontrol noktaları koy; Enter, çift tık ya da son noktaya yeniden tıklayarak bitir. Bitmiş eğrinin üzerine çift tık ya da Alt+tık araya kontrol noktası ekler."
       },
       "freehand": {
         "title": "Serbest çizim (F)",
@@ -281,19 +281,19 @@
       },
       "eyedropper": {
         "title": "Damlalık (I)",
-        "text": "Grafikteki çizgiye tıklayınca rengi etkin serinin çizgi rengi olur. Eşleşen pikseller vurgulanır; toleransı karttan ayarla."
+        "text": "Grafikteki çizgiye tıklayınca ya da karttaki hazır renk kutularından (görseldeki baskın renkler) birini seçince o renk etkin serinin çizgi rengi olur. Eşleşen pikseller vurgulanır; toleransı karttan ayarla."
       },
       "auto": {
         "title": "Otomatik (A)",
-        "text": "Çizginin rengine tıkla, istersen sürükleyerek bir arama alanı çiz, sonra karttaki Çıkar'a bas. Sonuç her zaman elle düzenlenebilir."
+        "text": "Çizginin rengine tıkla. İstersen sürükleyerek arama alanları ekle: dikdörtgen ya da fırça, birden çok alan birlikte aranır. Sonra karttaki Çıkar'a bas. Sonuç her zaman elle düzenlenebilir."
       },
       "snap": {
         "title": "Snap (G)",
-        "text": "Açıkken koyduğun ya da taşıdığın nokta yakındaki çizginin ortasına oturur."
+        "text": "Açıkken koyduğun ya da taşıdığın nokta yakındaki çizginin ortasına oturur; bitirdiğin eğri ve serbest çizim de bütünüyle çizgiyi izler."
       },
       "series": {
         "title": "Seriler",
-        "text": "Her eğri bir seridir: adını ve rengini değiştir, gizle ya da kilitle. Çizdiğin parçalar etkin seriye eklenir."
+        "text": "Her eğri bir seridir: adını ve rengini değiştir, gizle ya da kilitle. Altındaki parça listesinde her parçayı seçebilir, gizleyebilir (◉) ya da silebilirsin (×); seçili parça tuvalde vurgulanır."
       },
       "undo": {
         "title": "Geri al / yinele",
@@ -305,7 +305,7 @@
       },
       "file": {
         "title": "Kaydet ve dışa aktar",
-        "text": "Dışa aktar ile veriyi panoya kopyala ya da CSV indir. Kaydet, projeyi görseliyle birlikte dosyaya alır. Çalışman tarayıcıda da otomatik saklanır."
+        "text": "Dışa aktar ile veriyi panoya kopyala ya da CSV indir. Kaydet, projeyi görseliyle birlikte dosyaya alır. Görseli kapat, kaydedilmemiş iş varsa önce kaydetmek isteyip istemediğini sorar."
       },
       "done": {
         "title": "Hepsi bu",

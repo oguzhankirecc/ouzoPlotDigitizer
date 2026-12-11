@@ -54,15 +54,10 @@ export function AutoCard() {
           <output>{brushSize}</output>
         </label>
       )}
-      <div className="value-row" data-testid="area-summary">
+      <div className="area-summary" data-testid="area-summary">
         <span>{count > 0 ? t('auto.areaCount', { count }) : t('auto.areaAll')}</span>
-        {count > 0 && (
-          <span>
-            <button type="button" className="link" onClick={removeLastArea}>{t('auto.removeLastArea')}</button>
-            {' · '}
-            <button type="button" className="link" onClick={clearAreas}>{t('auto.clearAreas')}</button>
-          </span>
-        )}
+        {count > 0 && <button type="button" className="link" onClick={removeLastArea}>{t('auto.removeLastArea')}</button>}
+        {count > 0 && <button type="button" className="link" onClick={clearAreas}>{t('auto.clearAreas')}</button>}
       </div>
       <button type="button" className="primary" disabled={!detect} onClick={() => { void extract(); }}>{t('auto.run')}</button>
       {result && <p className="muted" role="status">{result.count > 0 ? t('auto.added', { count: result.count }) : t('auto.none')}</p>}

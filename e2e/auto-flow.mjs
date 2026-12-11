@@ -94,7 +94,7 @@ await run(async ({ browser }) => {
 
   // ── Arama alanı ──
   await drag([220, 100], [520, 220]);
-  ok('alan kartta görünür', /\d+×\d+ px/.test(await card.textContent()));
+  ok('alan kartta görünür', (await page.getByTestId('area-summary').textContent()).includes('1 alan'));
   await runExtract('1 parça eklendi');
   const fewer = (await saved()).series[2].parts;
   ok('alan daraltınca 5 işaretçi, eski sonucun yerine', fewer.length === 1 && fewer[0].points.length === 5, JSON.stringify(fewer.map(p => p.points?.length)));
@@ -103,8 +103,8 @@ await run(async ({ browser }) => {
   const back = (await saved()).series[2].parts;
   ok('Ctrl+Z önceki 10 işaretçiyi geri getirdi', back.length === 1 && back[0].points.length === 10, JSON.stringify(back.map(p => p.points?.length)));
 
-  // ── Alanı temizle; bulunamadı ──
-  await card.getByRole('button', { name: 'Alanı temizle' }).click();
+  // ── Tümünü temizle; bulunamadı ──
+  await card.getByRole('button', { name: 'Tümünü temizle' }).click();
   ok('alan temizlendi', (await card.textContent()).includes('Tüm görsel'));
   await drag([150, 300], [230, 330]);
   await runExtract('Bu renkte çizgi bulunamadı');

@@ -38,10 +38,10 @@
 
 ## Tasks
 
-- [ ] T1 Parçalar: `hidden` alanı, `setPartHidden`, sil ve gizle düğmeleri, seçim halesi, liste vurgusu
-- [ ] T2 Kontrol ekleme: Eğri aracında çift tık, Alt+tık, ipucu
-- [ ] T3 Snap eğri: `hugLine` (çekirdek), store'da eğri ve serbest çizim bitişi
-- [ ] T4 Çoklu alan: `Region`, birleşim maskesi, eski `area` dönüşümü, Worker protokolü, fırça hareketi, çizim, kart
-- [ ] T5 Baskın renkler: `dominantColors` (çekirdek), store `palette`, damlalık kartı
-- [ ] T6 Kapat: `savedPresent`, `closeImage`, onay penceresi, otomatik kaydın temizlenmesi
-- [ ] T7 Kılavuz (TR/EN), tur metinleri, yardım tablosu, `e2e/m11-flow.mjs`, yol haritası, sürüm 1.2.0
+- [x] T1 Parçalar: `hidden` alanı, `setPartHidden`, sil ve gizle düğmeleri, seçim halesi, liste vurgusu
+- [x] T2 Kontrol ekleme: Eğri aracında çift tık, Alt+tık, ipucu
+- [x] T3 Snap eğri: `hugLine` (çekirdek), store'da eğri ve serbest çizim bitişi
+- [x] T4 Çoklu alan: `Region`, birleşim maskesi, eski `area` dönüşümü, Worker protokolü, fırça hareketi, çizim, kart
+- [x] T5 Baskın renkler: `dominantColors` (çekirdek), store `palette`, damlalık kartı
+- [x] T6 Kapat: `savedPresent`, `closeImage`, onay penceresi, otomatik kaydın temizlenmesi
+- [x] T7 Kılavuz (TR/EN), tur metinleri, yardım tablosu, `e2e/m11-flow.mjs`, yol haritası, sürüm 1.2.0

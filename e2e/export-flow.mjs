@@ -79,7 +79,7 @@ await run(async ({ browser }) => {
   ok('yenileme sonrası ayarlar', await page.getByRole('button', { name: 'Dışa aktar' }).isEnabled());
   await page.getByRole('button', { name: 'Dışa aktar' }).click();
   ok('ayarlar saklandı (virgül, 3 basamak)', (await page.getByLabel('Ondalık ayırıcı').inputValue()) === ',' && (await page.getByLabel('Basamak').inputValue()) === '3');
-  await page.getByRole('button', { name: 'Kapat' }).click();
+  await page.getByRole('button', { name: 'Kapat', exact: true }).click();
 
   // ── Proje aç: temiz bağlamda (kayıt yok) dosyadan ──
   const fresh = await browser.newContext({ viewport: { width: 1280, height: 800 } });

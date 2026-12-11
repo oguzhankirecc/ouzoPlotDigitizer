@@ -273,7 +273,7 @@
       },
       "spline": {
         "title": "Curve (S)",
-        "text": "Click along the curve to place control points; finish with Enter, a double-click or another click on the last point."
+        "text": "Click along the curve to place control points; finish with Enter, a double-click or another click on the last point. Double-click or Alt+click on a finished curve adds a control point there."
       },
       "freehand": {
         "title": "Freehand (F)",
@@ -281,19 +281,19 @@
       },
       "eyedropper": {
         "title": "Eyedropper (I)",
-        "text": "Click a line in the chart to make its colour the active series' line colour. Matching pixels are highlighted; set the tolerance in the card."
+        "text": "Click a line in the chart, or one of the ready swatches in the card (the image's main colours), to make it the active series' line colour. Matching pixels are highlighted; set the tolerance in the card."
       },
       "auto": {
         "title": "Auto (A)",
-        "text": "Click the line's colour, optionally drag a search area, then press Extract in the card. The result can always be edited by hand."
+        "text": "Click the line's colour. Optionally drag to add search areas, rectangles or brush strokes; all of them are searched together. Then press Extract in the card. The result can always be edited by hand."
       },
       "snap": {
         "title": "Snap (G)",
-        "text": "When on, a point you place or move lands on the centre of the nearby line."
+        "text": "When on, a point you place or move lands on the centre of the nearby line, and a finished curve or freehand stroke follows the line all along."
       },
       "series": {
         "title": "Series",
-        "text": "Each curve is a series: rename it, change its colour, hide it or lock it. What you draw goes into the active series."
+        "text": "Each curve is a series: rename it, change its colour, hide it or lock it. In the part list below, select, hide (◉) or delete (×) each part; the selected part is highlighted on the canvas."
       },
       "undo": {
         "title": "Undo / redo",
@@ -305,7 +305,7 @@
       },
       "file": {
         "title": "Save and export",
-        "text": "Export copies the data to the clipboard or downloads a CSV. Save writes the project, image included, to a file. Your work is also kept in the browser automatically."
+        "text": "Export copies the data to the clipboard or downloads a CSV. Save writes the project, image included, to a file. Close image asks whether to save unsaved work first."
       },
       "done": {
         "title": "That's it",

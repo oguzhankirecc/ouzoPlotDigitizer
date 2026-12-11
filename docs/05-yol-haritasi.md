@@ -26,6 +26,8 @@ M0 Altyapı ─► M1 Çekirdek ─► M2 Tuval ─► M3 Kalibrasyon ─► M4 
                      M7 Renk altyapısı + Snap ─► M8 Otomatik çıkarma ─► M9 Cila + Yayın ★ v1.0
                                                                                     │
                                                     M10 Düzenleme iyileştirmeleri ★ v1.1
+                                                                                    │
+                                                    M11 Parçalar, alanlar, renkler ★ v1.2
 ```
 
 M6 ve M7 birbirinden bağımsızdır; sırası değişebilir.
@@ -193,6 +195,20 @@ taraması dahil); önceki tüm e2e akışları da geçiyor.
    noktayı geri alsın; çizim sürerken de adım adım geri gidilebilsin.
 5. **İsteğe bağlı eğitim (tutorial):** Tüm komutları ve araçları adım adım öğreten, kullanıcının
    isterse başlattığı (ve istediği an çıkabildiği) bir eğitim turu.
+
+## M11 — Parçalar, çoklu alan, snap, kapatma, baskın renkler ✔
+
+İkinci kullanıcı geri bildirimi (2026-12-11) → ★ v1.2
+
+1. Parça listesinde sil (×) ve gizle (◉) düğmeleri; seçili parça tuvalde hale, listede şeritle belirgin.
+2. Otomatik çıkarmada birden çok arama alanı: dikdörtgen ve fırça, birlikte aranır.
+3. Snap açıkken bitirilen eğri ve serbest çizim gövdesiyle çizgiye oturur (tek çizgi rengine kilitli).
+4. Eğriye araya kontrol noktası: çift tık ya da Alt+tık (Seç ve Eğri araçlarında), kartta ipucu.
+5. Görseli kapat; kaydedilmemiş işte "Kaydet ve kapat / Kaydetmeden kapat / Vazgeç".
+6. Damlalık kartında görseldeki baskın 6 renk.
+
+**Durum: tamam** (2026-12-11) — plan: [M11](plans/2026-12-11-m11-parcalar-alanlar-renkler.md).
+Birim testleri ve tarayıcıda `e2e/m11-flow.mjs` ile doğrulandı; önceki tüm e2e akışları da geçiyor.
 
 ---
 
