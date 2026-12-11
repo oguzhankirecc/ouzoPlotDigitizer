@@ -1,7 +1,7 @@
 import { partEnd } from '../core/joints';
 import { partSamples } from '../core/model';
 import { splineToPolyline } from '../core/spline';
-import type { PointRef, Project, Rect, Vec2 } from '../core/types';
+import type { PointRef, Project, Region, Vec2 } from '../core/types';
 import { sameRef, vertexPosition, vertexRefs } from '../core/vertices';
 import type { Drawing, Selection } from '../state/store';
 import { partPolyline } from './hitTest';
@@ -120,15 +120,51 @@ export function drawBox(ctx: CanvasRenderingContext2D, a: Vec2, b: Vec2, dpr: nu
   ctx.setLineDash([]);
 }
 
-/** The auto extraction search area (image px) as a dashed orange rectangle. */
-export function drawArea(ctx: CanvasRenderingContext2D, area: Rect, v: Viewport, dpr: number): void {
+const AREA_COLOR = '#f08c00';
+
+/** Auto extraction search regions (image px): rectangles dashed, brush strokes as a translucent band. */
+export function drawAreas(ctx: CanvasRenderingContext2D, areas: Region[], v: Viewport, dpr: number): void {
   ctx.setTransform(dpr, 0, 0, dpr, 0, 0);
-  const x = area.x * v.scale + v.offsetX, y = area.y * v.scale + v.offsetY;
-  ctx.strokeStyle = '#f08c00';
+  for (const r of areas) {
+    if (r.type === 'rect') {
+      const x = r.x * v.scale + v.offsetX, y = r.y * v.scale + v.offsetY;
+      ctx.fillStyle = 'rgba(240,140,0,0.08)';
+      ctx.fillRect(x, y, r.width * v.scale, r.height * v.scale);
+      ctx.strokeStyle = AREA_COLOR;
+      ctx.lineWidth = 1.5;
+      ctx.setLineDash([6, 4]);
+      ctx.strokeRect(x, y, r.width * v.scale, r.height * v.scale);
+      ctx.setLineDash([]);
+      continue;
+    }
+    const pts = r.points.map(q => imageToScreen(v, q));
+    ctx.globalAlpha = 0.25;
+    ctx.strokeStyle = AREA_COLOR;
+    ctx.fillStyle = AREA_COLOR;
+    ctx.lineWidth = 2 * r.radius * v.scale;
+    ctx.lineCap = 'round';
+    ctx.lineJoin = 'round';
+    if (pts.length === 1) {
+      ctx.beginPath();
+      ctx.arc(pts[0].x, pts[0].y, r.radius * v.scale, 0, Math.PI * 2);
+      ctx.fill();
+    } else {
+      strokePolyline(ctx, pts);
+    }
+    ctx.globalAlpha = 1;
+    ctx.lineCap = 'butt';
+    ctx.lineJoin = 'miter';
+  }
+}
+
+/** The brush outline around the cursor (CSS px). */
+export function drawBrushCursor(ctx: CanvasRenderingContext2D, at: Vec2, radius: number, dpr: number): void {
+  ctx.setTransform(dpr, 0, 0, dpr, 0, 0);
+  ctx.strokeStyle = AREA_COLOR;
   ctx.lineWidth = 1.5;
-  ctx.setLineDash([6, 4]);
-  ctx.strokeRect(x, y, area.width * v.scale, area.height * v.scale);
-  ctx.setLineDash([]);
+  ctx.beginPath();
+  ctx.arc(at.x, at.y, radius, 0, Math.PI * 2);
+  ctx.stroke();
 }
 
 const JOINT_R = 6;

@@ -1,7 +1,7 @@
 import { type Rgb, type RgbaImage } from './color';
 import { fitControls } from './freehand';
 import { splineToPolyline } from './spline';
-import type { ExtractMode, Rect, Vec2 } from './types';
+import type { ExtractMode, Rect, Region, Vec2 } from './types';
 
 const MAX_DIST = 255 * Math.sqrt(3);
 
@@ -13,8 +13,49 @@ export function areaBounds(area: Rect | null, width: number, height: number): { 
   return i0 > i1 || j0 > j1 ? null : { i0, i1, j0, j1 };
 }
 
-/** 1 for pixels within `tolerance` of `target` inside `area` (null = the whole image). */
-export function maskInArea(img: RgbaImage, target: Rgb, tolerance: number, area: Rect | null): { mask: Uint8Array; count: number } {
+/**
+ * Where the search may look: the union of `regions` as a pixel mask (1 = inside) and its bounding
+ * rectangle. No regions = the whole image (mask null); regions off the image = an empty bound.
+ */
+export function regionMask(regions: Region[] | undefined, width: number, height: number): { inside: Uint8Array | null; bounds: Rect | null } {
+  if (!regions || regions.length === 0) return { inside: null, bounds: { x: 0, y: 0, width, height } };
+  const inside = new Uint8Array(width * height);
+  let i0 = width, i1 = -1, j0 = height, j1 = -1;
+  const set = (i: number, j: number) => {
+    inside[j * width + i] = 1;
+    if (i < i0) i0 = i; if (i > i1) i1 = i; if (j < j0) j0 = j; if (j > j1) j1 = j;
+  };
+  for (const r of regions) {
+    if (r.type === 'rect') {
+      const b = areaBounds(r, width, height);
+      if (b) for (let j = b.j0; j <= b.j1; j++) for (let i = b.i0; i <= b.i1; i++) set(i, j);
+      continue;
+    }
+    // A brush stroke: every pixel centre within `radius` of the stroke's polyline.
+    const pts = r.points.length === 1 ? [r.points[0], r.points[0]] : r.points;
+    for (let k = 1; k < pts.length; k++) {
+      const a = pts[k - 1], c = pts[k];
+      const b = areaBounds({
+        x: Math.min(a.x, c.x) - r.radius, y: Math.min(a.y, c.y) - r.radius,
+        width: Math.abs(a.x - c.x) + 2 * r.radius, height: Math.abs(a.y - c.y) + 2 * r.radius,
+      }, width, height);
+      if (!b) continue;
+      const dx = c.x - a.x, dy = c.y - a.y, l2 = dx * dx + dy * dy, r2 = r.radius * r.radius;
+      for (let j = b.j0; j <= b.j1; j++) for (let i = b.i0; i <= b.i1; i++) {
+        const px = i + 0.5 - a.x, py = j + 0.5 - a.y;
+        const t = l2 === 0 ? 0 : Math.max(0, Math.min(1, (px * dx + py * dy) / l2));
+        const ex = px - t * dx, ey = py - t * dy;
+        if (ex * ex + ey * ey <= r2) set(i, j);
+      }
+    }
+  }
+  return { inside, bounds: i1 < 0 ? null : { x: i0, y: j0, width: i1 - i0 + 1, height: j1 - j0 + 1 } };
+}
+
+/** 1 for pixels within `tolerance` of `target` inside `area` (null = the whole image) and, when given, where `inside` is set. */
+export function maskInArea(
+  img: RgbaImage, target: Rgb, tolerance: number, area: Rect | null, inside: Uint8Array | null = null,
+): { mask: Uint8Array; count: number } {
   const mask = new Uint8Array(img.width * img.height);
   const b = areaBounds(area, img.width, img.height);
   if (!b) return { mask, count: 0 };
@@ -24,6 +65,7 @@ export function maskInArea(img: RgbaImage, target: Rgb, tolerance: number, area:
   for (let j = b.j0; j <= b.j1; j++) {
     for (let i = b.i0; i <= b.i1; i++) {
       const p = j * img.width + i, k = p * 4;
+      if (inside && !inside[p]) continue;
       const dr = d[k] - target[0], dg = d[k + 1] - target[1], db = d[k + 2] - target[2];
       if (dr * dr + dg * dg + db * db <= t2) { mask[p] = 1; count++; }
     }
@@ -244,23 +286,25 @@ export function findMarkers(mask: Uint8Array, width: number, height: number, are
   return out.sort((p, q) => p.x - q.x || p.y - q.y);
 }
 
-export interface ExtractOptions { color: Rgb; tolerance: number; area: Rect | null; mode: ExtractMode; n: number }
+export interface ExtractOptions { color: Rgb; tolerance: number; areas: Region[]; mode: ExtractMode; n: number }
 export interface ExtractResult { kind: 'splines' | 'points'; parts: Vec2[][] }
 
 /** Points each side the curve mode averages over before fitting (filters pixel steps). */
 const CURVE_SMOOTH = 2;
 
 /**
- * Detects the lines (or markers) of `opts.color` inside `opts.area`: curve mode gives each line's
+ * Detects the lines (or markers) of `opts.color` inside the union of `opts.areas` (none = the whole image): curve mode gives each line's
  * spline controls, raw mode `n` points along each line, marker mode one part of marker centres.
  */
 export function extract(img: RgbaImage, opts: ExtractOptions): ExtractResult {
-  const { mask } = maskInArea(img, opts.color, opts.tolerance, opts.area);
+  const { inside, bounds } = regionMask(opts.areas, img.width, img.height);
+  if (!bounds) return { kind: opts.mode === 'curve' ? 'splines' : 'points', parts: [] };
+  const { mask } = maskInArea(img, opts.color, opts.tolerance, bounds, inside);
   if (opts.mode === 'markers') {
-    const pts = findMarkers(mask, img.width, img.height, opts.area);
+    const pts = findMarkers(mask, img.width, img.height, bounds);
     return { kind: 'points', parts: pts.length ? [pts] : [] };
   }
-  const chains = traceChains(mask, img.width, img.height, opts.area);
+  const chains = traceChains(mask, img.width, img.height, bounds);
   if (opts.mode === 'raw') return { kind: 'points', parts: chains.map(c => resampleArc(c, opts.n)) };
   return { kind: 'splines', parts: chains.map(c => fitSpline(smooth(c, CURVE_SMOOTH))).filter(c => c.length >= 2) };
 }

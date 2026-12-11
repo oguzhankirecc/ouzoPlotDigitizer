@@ -49,12 +49,18 @@ test('mod seçimi, N yalnız ham modda, Çıkar parça ekler ve sonuç yazar', a
 test('alan satırı ve Alanı temizle; bulunamadı mesajı', async () => {
   const r = await setup();
   act(() => { r.store.getState().setTool('auto'); r.store.getState().pickColor({ x: 50, y: 100 }); });
-  act(() => r.store.getState().setArea({ x: 0, y: 0 }, { x: 120, y: 40 }));
-  expect(screen.getByTestId('auto-card')).toHaveTextContent('120×40 px');
+  act(() => r.store.getState().addRectArea({ x: 0, y: 0 }, { x: 120, y: 40 }));
+  act(() => r.store.getState().addRectArea({ x: 0, y: 0 }, { x: 30, y: 30 }));
+  expect(screen.getByTestId('area-summary')).toHaveTextContent('2 alan');
   fireEvent.click(screen.getByRole('button', { name: 'Çıkar' }));
   await screen.findByText('Bu renkte çizgi bulunamadı');
-  fireEvent.click(screen.getByRole('button', { name: 'Alanı temizle' }));
-  expect(detect(r)?.area).toBeNull();
+  fireEvent.click(screen.getByRole('button', { name: 'Sonuncuyu sil' }));
+  expect(screen.getByTestId('area-summary')).toHaveTextContent('1 alan');
+  fireEvent.click(screen.getByRole('button', { name: 'Fırça' }));
+  expect(r.store.getState().areaTool).toBe('brush');
+  expect(screen.getByRole('slider', { name: 'Fırça boyutu' })).toBeInTheDocument();
+  fireEvent.click(screen.getByRole('button', { name: 'Tümünü temizle' }));
+  expect(detect(r)?.areas).toBeUndefined();
   expect(screen.getByTestId('auto-card')).toHaveTextContent('Tüm görsel');
 });
 

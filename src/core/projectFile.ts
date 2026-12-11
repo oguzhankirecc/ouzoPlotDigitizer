@@ -1,4 +1,4 @@
-import { isValidDetect } from './detect';
+import { isValidDetect, migrateDetect } from './detect';
 import { MAX_DIGITS } from './export';
 import type { Calibration, Project, Series } from './types';
 
@@ -60,6 +60,7 @@ function checkSeries(s: unknown, i: number) {
     || typeof s.visible !== 'boolean' || typeof s.locked !== 'boolean' || (s.order !== 'x' && s.order !== 'path')
     || !Array.isArray(s.parts) || !Array.isArray(s.joints)) fail(where);
   if (s.detect !== undefined) {
+    s.detect = migrateDetect(s.detect);
     if (!isValidDetect(s.detect)) fail(`${where}.detect`);
   }
   s.parts.forEach((p, j) => checkPart(p, `${where}.parts[${j}]`));

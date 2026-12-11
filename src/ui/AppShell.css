@@ -115,3 +115,8 @@ canvas:focus-visible { outline-offset: -3px; }
 .tour-target { outline: 3px solid var(--acc) !important; outline-offset: 2px; }
 .leftpanel.tour-target { outline-offset: -3px; }
 .part-row button.icon { padding: 1px 4px; border: none; background: transparent; flex: none; }
+.segmented { display: inline-flex; }
+.segmented button { border-radius: 0; padding: 2px 8px; }
+.segmented button:first-child { border-radius: 4px 0 0 4px; }
+.segmented button:last-child { border-radius: 0 4px 4px 0; border-left: none; }
+.segmented button[aria-pressed="true"] { background: var(--ink); color: #fff; border-color: var(--ink); }

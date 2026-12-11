@@ -168,12 +168,18 @@
     "n": "Nokta sayısı (N)",
     "area": "Alan",
     "areaAll": "Tüm görsel",
-    "areaSize": "{{w}}×{{h}} px",
-    "clearArea": "Alanı temizle",
     "run": "Çıkar",
     "added": "{{count}} parça eklendi",
     "none": "Bu renkte çizgi bulunamadı",
-    "hint": "Tıkla: renk seç · Sürükle: arama alanı"
+    "hint": "Tıkla: renk seç · Sürükle: arama alanı ekle (dikdörtgen ya da fırça; birden çok alan birlikte aranır)",
+    "areaTool": "Alan aracı",
+    "rect": "Dikdörtgen",
+    "brush": "Fırça",
+    "brushSize": "Fırça boyutu",
+    "areaCount_one": "{{count}} alan",
+    "areaCount_other": "{{count}} alan",
+    "removeLastArea": "Sonuncuyu sil",
+    "clearAreas": "Tümünü temizle"
   },
   "crash": {
     "title": "Beklenmeyen bir hata oldu",

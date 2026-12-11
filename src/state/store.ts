@@ -89,9 +89,18 @@ export interface AppState {
   pickColor(p: Vec2): void;
   /** Tolerance (0–100) of the active series' line colour; a slider drag is one undo step. */
   setTolerance(t: number): void;
-  /** Auto extraction search area of the active series, from two corners (image px, clipped to the image). */
-  setArea(a: Vec2, b: Vec2): void;
-  clearArea(): void;
+  /** How a drag in the auto tool adds to the search area. */
+  areaTool: 'rect' | 'brush';
+  setAreaTool(tool: 'rect' | 'brush'): void;
+  /** Brush diameter in screen px. */
+  brushSize: number;
+  setBrushSize(size: number): void;
+  /** Adds a rectangle, from two corners (image px, clipped to the image), to the active series' search area. */
+  addRectArea(a: Vec2, b: Vec2): void;
+  /** Adds a brush stroke (image px; `radius` image px each side) to the active series' search area. */
+  addBrushArea(points: Vec2[], radius: number): void;
+  removeLastArea(): void;
+  clearAreas(): void;
   setExtractMode(mode: ExtractMode): void;
   setExtractN(n: number): void;
   /** Runs auto extraction for the active series; its parts replace the previous extraction's, as one undo step. */
@@ -190,6 +199,10 @@ export const SNAP_RADIUS = 10;
 const HUG_RADIUS = 2 * SNAP_RADIUS;
 /** Search areas narrower than this (image px) are a slip of the mouse. */
 const MIN_AREA = 3;
+/** Brush diameter limits and default, screen px. */
+export const BRUSH_MIN = 4;
+export const BRUSH_MAX = 80;
+const BRUSH_DEFAULT = 24;
 
 const sameText = (a: string, b: string) => {
   const x = parseNumber(a), y = parseNumber(b);
@@ -318,6 +331,8 @@ export function createAppStore(deps: StoreDeps): StoreApi<AppState> {
       snapEnabled: false,
       maskCount: null,
       helpOpen: false,
+      areaTool: 'rect',
+      brushSize: BRUSH_DEFAULT,
       setHelpOpen(open) { set({ helpOpen: open }); },
       tourStep: null,
       setTourStep(step) { set({ tourStep: step }); },
@@ -360,18 +375,34 @@ export function createAppStore(deps: StoreDeps): StoreApi<AppState> {
         commit(p => setSeriesDetect(p, id, detect));
         lastTolerance = get().history === history ? null : { id, present: get().history.present };
       },
-      setArea(a, b) {
+      setAreaTool(tool) { set({ areaTool: tool }); },
+      setBrushSize(size) {
+        if (Number.isFinite(size)) set({ brushSize: Math.min(BRUSH_MAX, Math.max(BRUSH_MIN, Math.round(size))) });
+      },
+      addRectArea(a, b) {
         const { decoded } = get();
         const s = withDetect();
-        if (!decoded || !s) return;
+        if (!decoded || !s?.detect) return;
         const x0 = Math.max(0, Math.min(a.x, b.x)), x1 = Math.min(decoded.width, Math.max(a.x, b.x));
         const y0 = Math.max(0, Math.min(a.y, b.y)), y1 = Math.min(decoded.height, Math.max(a.y, b.y));
         if (x1 - x0 < MIN_AREA || y1 - y0 < MIN_AREA) return;
-        commit(p => setSeriesDetect(p, s.id, { area: { x: x0, y: y0, width: x1 - x0, height: y1 - y0 } }));
+        const areas = [...(s.detect.areas ?? []), { type: 'rect' as const, x: x0, y: y0, width: x1 - x0, height: y1 - y0 }];
+        commit(p => setSeriesDetect(p, s.id, { areas }));
       },
-      clearArea() {
+      addBrushArea(points, radius) {
         const s = withDetect();
-        if (s?.detect?.area) commit(p => setSeriesDetect(p, s.id, { area: null }));
+        if (!get().decoded || !s?.detect || points.length === 0 || !(radius > 0)) return;
+        const areas = [...(s.detect.areas ?? []), { type: 'brush' as const, radius, points: points.map(q => ({ x: q.x, y: q.y })) }];
+        commit(p => setSeriesDetect(p, s.id, { areas }));
+      },
+      removeLastArea() {
+        const s = withDetect();
+        const areas = s?.detect?.areas;
+        if (s && areas?.length) commit(p => setSeriesDetect(p, s.id, { areas: areas.slice(0, -1) }));
+      },
+      clearAreas() {
+        const s = withDetect();
+        if (s?.detect?.areas?.length) commit(p => setSeriesDetect(p, s.id, { areas: [] }));
       },
       setExtractMode(mode) {
         const s = withDetect();
@@ -391,7 +422,7 @@ export function createAppStore(deps: StoreDeps): StoreApi<AppState> {
         if (!s.visible) { set({ error: 'error.seriesHidden' }); return; }
         const d = s.detect;
         const r = await engine.extract({
-          color: parseHex(d.color)!, tolerance: d.tolerance, area: d.area ?? null, mode: d.mode ?? 'curve', n: d.n ?? DEFAULT_EXTRACT_N,
+          color: parseHex(d.color)!, tolerance: d.tolerance, areas: d.areas ?? [], mode: d.mode ?? 'curve', n: d.n ?? DEFAULT_EXTRACT_N,
         });
         // Drop the answer if the image or the settings changed while it was computed.
         const now = get().history.present.series.find(q => q.id === s.id);

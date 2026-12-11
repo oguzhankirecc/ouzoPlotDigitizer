@@ -168,12 +168,18 @@
     "n": "Number of points (N)",
     "area": "Area",
     "areaAll": "Whole image",
-    "areaSize": "{{w}}×{{h}} px",
-    "clearArea": "Clear area",
     "run": "Extract",
     "added": "{{count}} parts added",
     "none": "No line of this colour found",
-    "hint": "Click: pick colour · Drag: search area"
+    "hint": "Click: pick the colour · Drag: add a search area (rectangle or brush; all areas are searched together)",
+    "areaTool": "Area tool",
+    "rect": "Rectangle",
+    "brush": "Brush",
+    "brushSize": "Brush size",
+    "areaCount_one": "{{count}} area",
+    "areaCount_other": "{{count}} areas",
+    "removeLastArea": "Remove last",
+    "clearAreas": "Clear all"
   },
   "crash": {
     "title": "Something went wrong",

@@ -74,11 +74,19 @@ describe('detect alanı', () => {
     expect(parseProject(serializeProject(sample)).series[0].detect).toBeUndefined();
     const p = { ...sample, series: [{ ...sample.series[0], detect: { color: '#d6336c', tolerance: 30 } }, sample.series[1]] };
     expect(parseProject(serializeProject(p))).toEqual(p);
-    const full = { color: '#d6336c', tolerance: 30, area: { x: 1, y: 2, width: 3, height: 4 }, mode: 'markers' as const, n: 50, parts: ['a'] };
+    const areas = [{ type: 'rect' as const, x: 1, y: 2, width: 3, height: 4 }, { type: 'brush' as const, radius: 4, points: [{ x: 5, y: 6 }, { x: 7, y: 8 }] }];
+    const full = { color: '#d6336c', tolerance: 30, areas, mode: 'markers' as const, n: 50, parts: ['a'] };
     const q = { ...sample, series: [{ ...sample.series[0], detect: full }, sample.series[1]] };
     expect(parseProject(serializeProject(q))).toEqual(q);
-    const nullArea = { ...sample, series: [{ ...sample.series[0], detect: { color: '#d6336c', tolerance: 30, area: null } }, sample.series[1]] };
-    expect(parseProject(serializeProject(nullArea))).toEqual(nullArea);
+  });
+  test('eski dosyadaki tek "area" bir dikdörtgen alana çevrilir; null alan yok sayılır', () => {
+    const old = (area: unknown) => {
+      const raw = JSON.parse(serializeProject(sample));
+      raw.series[0].detect = { color: '#d6336c', tolerance: 30, area };
+      return parseProject(JSON.stringify(raw)).series[0].detect;
+    };
+    expect(old({ x: 1, y: 2, width: 3, height: 4 })).toEqual({ color: '#d6336c', tolerance: 30, areas: [{ type: 'rect', x: 1, y: 2, width: 3, height: 4 }] });
+    expect(old(null)).toEqual({ color: '#d6336c', tolerance: 30 });
   });
   test.each([
     [{ color: 'red', tolerance: 20 }],
@@ -88,6 +96,8 @@ describe('detect alanı', () => {
     ['#000000'],
     [{ color: '#000000', tolerance: 20, area: { x: 0, y: 0, width: -1, height: 5 } }],
     [{ color: '#000000', tolerance: 20, mode: 'blob' }],
+    [{ color: '#000000', tolerance: 20, areas: [{ type: 'brush', radius: 0, points: [{ x: 1, y: 1 }] }] }],
+    [{ color: '#000000', tolerance: 20, areas: [{ type: 'circle' }] }],
     [{ color: '#000000', tolerance: 20, n: 0 }],
     [{ color: '#000000', tolerance: 20, parts: 'P1' }],
   ])('geçersiz detect %j reddedilir', d => {

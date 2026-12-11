@@ -4,6 +4,8 @@ export interface Vec2 { x: number; y: number }
 export type ExtractMode = 'curve' | 'raw' | 'markers';
 /** Axis-aligned rectangle in image px. */
 export interface Rect { x: number; y: number; width: number; height: number }
+/** Part of an auto extraction search area (image px): a rectangle, or a brush stroke `radius` px wide each side. */
+export type Region = ({ type: 'rect' } & Rect) | { type: 'brush'; radius: number; points: Vec2[] };
 
 export type AxisScale = 'linear' | 'log';
 export interface AxisCalibration { p1: Vec2; v1: number; p2: Vec2; v2: number; scale: AxisScale }
@@ -30,8 +32,8 @@ export interface Series {
 export interface SeriesDetect {
   color: string;
   tolerance: number;
-  /** Auto extraction search area; absent or null = the whole image. */
-  area?: Rect | null;
+  /** Auto extraction search area: the union of these regions; absent or empty = the whole image. */
+  areas?: Region[];
   /** Auto extraction mode; absent = 'curve'. */
   mode?: ExtractMode;
   /** Points per line in raw mode; absent = DEFAULT_EXTRACT_N. */

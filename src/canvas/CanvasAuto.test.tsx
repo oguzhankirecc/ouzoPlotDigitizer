@@ -39,9 +39,10 @@ test('tık rengi seçer; sürükleme alanı ayarlar, rengi değiştirmez', async
   expect(t.detect()?.color).toBe('#ff0000');
   t.drag({ x: 20, y: 20 }, { x: 120, y: 150 });
   expect(t.detect()?.color).toBe('#ff0000');
-  expect(t.detect()?.area?.x).toBeCloseTo(20, 0);
-  expect(t.detect()?.area?.width).toBeCloseTo(100, 0);
-  await waitFor(() => expect(scenes.at(-1)?.area?.height).toBeCloseTo(130, 0));
+  const r = t.detect()?.areas?.[0];
+  expect(r?.type === 'rect' && r.x).toBeCloseTo(20, 0);
+  expect(r?.type === 'rect' && r.width).toBeCloseTo(100, 0);
+  await waitFor(() => { const q = scenes.at(-1)?.areas?.[0]; expect(q?.type === 'rect' && q.height).toBeCloseTo(130, 0); });
 });
 
 test('vurgu Otomatik araçta da çizilir; alan yalnız Otomatik araçta görünür', async () => {
@@ -50,5 +51,23 @@ test('vurgu Otomatik araçta da çizilir; alan yalnız Otomatik araçta görün�
   t.drag({ x: 20, y: 20 }, { x: 120, y: 150 });
   await waitFor(() => expect((scenes.at(-1)?.overlay as unknown as { mask?: Uint8Array } | undefined)?.mask).toBeDefined());
   act(() => t.store.getState().setTool('select'));
-  await waitFor(() => expect(scenes.at(-1)?.area ?? null).toBeNull());
+  await waitFor(() => expect(scenes.at(-1)?.areas ?? null).toBeNull());
+});
+
+test('fırça: sürükleme fırça alanı ekler (önizleme çizilir); ikinci dikdörtgen öncekine eklenir', async () => {
+  const t = await setup();
+  t.click({ x: 50, y: 100 });
+  t.drag({ x: 20, y: 20 }, { x: 60, y: 60 });
+  act(() => t.store.getState().setAreaTool('brush'));
+  t.drag({ x: 100, y: 30 }, { x: 180, y: 30 });
+  const areas = t.detect()?.areas ?? [];
+  expect(areas.map(a => a.type)).toEqual(['rect', 'brush']);
+  const b = areas[1];
+  const scale = t.store.getState().viewport.scale;
+  expect(b.type === 'brush' && b.radius).toBeCloseTo(t.store.getState().brushSize / 2 / scale, 6);
+  expect(b.type === 'brush' && b.points.length).toBeGreaterThanOrEqual(2);
+  await waitFor(() => expect(scenes.at(-1)?.brushRadius).toBe(t.store.getState().brushSize / 2));
+  // Fırça modunda kısa tık yine renk seçer, alan eklemez.
+  t.click({ x: 50, y: 100 });
+  expect(t.detect()?.areas).toHaveLength(2);
 });
