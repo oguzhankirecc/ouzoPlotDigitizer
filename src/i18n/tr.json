@@ -19,7 +19,8 @@
     "freehand": "Serbest (F)",
     "eyedropper": "Damlalık (I)",
     "snap": "Snap (G)",
-    "auto": "Otomatik (A)"
+    "auto": "Otomatik (A)",
+    "readX": "X'te oku"
   },
   "panel": {
     "series": "Seriler",
@@ -334,5 +335,12 @@
     "save": "Kaydet ve kapat",
     "discard": "Kaydetmeden kapat",
     "cancel": "Vazgeç"
+  },
+  "readx": {
+    "title": "X'te oku",
+    "x": "x değeri",
+    "placeholder": "x = …",
+    "single": "Tek bir x yaz (çok değer için Dışa aktar)",
+    "none": "— (eğri yok)"
   }
 }

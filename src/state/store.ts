@@ -68,6 +68,11 @@ export interface AppState {
   error: string | null;
   /** The help dialog is open. */
   helpOpen: boolean;
+  /** "Read at x" card open, and the x (data units) whose vertical guide line is drawn on the canvas. */
+  readXOpen: boolean;
+  setReadXOpen(open: boolean): void;
+  guideX: number | null;
+  setGuideX(x: number | null): void;
   setHelpOpen(open: boolean): void;
   /** Index of the tutorial step on screen; null when the tutorial is closed. */
   tourStep: number | null;
@@ -371,10 +376,14 @@ export function createAppStore(deps: StoreDeps): StoreApi<AppState> {
       snapEnabled: false,
       maskCount: null,
       helpOpen: false,
+      readXOpen: false,
+      guideX: null,
       savedPresent: null,
       areaTool: 'rect',
       brushSize: BRUSH_DEFAULT,
       setHelpOpen(open) { set({ helpOpen: open }); },
+      setReadXOpen(open) { set(open ? { readXOpen: true } : { readXOpen: false, guideX: null }); },
+      setGuideX(x) { set({ guideX: x }); },
       tourStep: null,
       setTourStep(step) { set({ tourStep: step }); },
       extractResult: null,

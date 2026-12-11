@@ -145,3 +145,11 @@ export function exportTextAtX(p: Project, s: ExportSettings, target: 'clipboard'
   const delimiter = target === 'clipboard' ? '\t' : s.decimal === ',' ? ';' : ',';
   return formatTableAtX(p, xs, { layout: s.layout, decimal: s.decimal, digits: s.digits, delimiter });
 }
+
+/** Two image-pixel points on the vertical data line `x` (for drawing the guide); null when `x` is not valid on this axis. */
+export function guideLine(p: Project, x: number): [Vec2, Vec2] | null {
+  const cal = p.calibration;
+  if (!cal || !Number.isFinite(x) || (cal.x.scale === 'log' && x <= 0)) return null;
+  const t = createTransform(cal);
+  return [t.toPixel({ x, y: cal.y.v1 }), t.toPixel({ x, y: cal.y.v2 })];
+}

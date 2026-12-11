@@ -128,3 +128,7 @@ canvas:focus-visible { outline-offset: -3px; }
 .area-summary button.link { padding: 0; }
 .x-list { display: flex; flex-direction: column; gap: 4px; margin: 6px 0; }
 .x-list textarea { font: inherit; padding: 4px 6px; border: 1px solid var(--line); border-radius: 4px; resize: vertical; }
+.readx-list { list-style: none; margin: 6px 0; padding: 0; display: flex; flex-direction: column; gap: 4px; }
+.readx-list li { display: flex; gap: 6px; align-items: center; }
+.readx-list .series-name { flex: 1; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+.readx-list .swatch { width: 12px; height: 12px; border-radius: 3px; flex: none; }

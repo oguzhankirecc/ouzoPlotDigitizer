@@ -119,3 +119,20 @@ test('İngilizce', async () => {
   expect(screen.getByRole('button', { name: 'Copy to clipboard' })).toBeInTheDocument();
   expect(screen.getByRole('button', { name: 'Download CSV' })).toBeInTheDocument();
 });
+
+test('belirli x değerlerinde örnekleme: liste ve önizleme', async () => {
+  await setup();
+  fireEvent.change(screen.getByLabelText('Örnekleme'), { target: { value: 'x' } });
+  expect(screen.getByRole('status')).toHaveTextContent('x değerlerini yaz');
+  fireEvent.change(screen.getByLabelText('x değerleri'), { target: { value: '0:0.5:1' } });
+  expect(preview()).toBe('x\tA\n0.000000\t0.000000\n0.500000\t0.833333\n1.000000\t1.666667');
+});
+
+test('belirli x: geçersiz sayı uyarısı ve eğri dışı boş hücre', async () => {
+  await setup();
+  fireEvent.change(screen.getByLabelText('Örnekleme'), { target: { value: 'x' } });
+  fireEvent.change(screen.getByLabelText('x değerleri'), { target: { value: '0.5 abc' } });
+  expect(screen.getByRole('status')).toHaveTextContent('"abc" sayı değil');
+  fireEvent.change(screen.getByLabelText('x değerleri'), { target: { value: '0.5 9' } });
+  expect(screen.getByText(/1 hücrede eğri yok/)).toBeInTheDocument();
+});

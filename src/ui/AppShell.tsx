@@ -14,6 +14,7 @@ import { ColorCard } from './ColorCard';
 import { FreehandCard } from './FreehandCard';
 import { LeftPanel } from './LeftPanel';
 import { PartCard } from './PartCard';
+import { XReadCard } from './XReadCard';
 import { StatusBar } from './StatusBar';
 import { Toolbar } from './Toolbar';
 import { VertexCard } from './VertexCard';
@@ -69,6 +70,7 @@ export function AppShell() {
             <FreehandCard />
             <ColorCard />
             <AutoCard />
+            <XReadCard />
             <PartCard />
             <VertexCard />
           </div>

@@ -19,7 +19,8 @@
     "freehand": "Freehand (F)",
     "eyedropper": "Eyedropper (I)",
     "snap": "Snap (G)",
-    "auto": "Auto (A)"
+    "auto": "Auto (A)",
+    "readX": "Read at x"
   },
   "panel": {
     "series": "Series",
@@ -334,5 +335,12 @@
     "save": "Save and close",
     "discard": "Close without saving",
     "cancel": "Cancel"
+  },
+  "readx": {
+    "title": "Read at x",
+    "x": "x value",
+    "placeholder": "x = …",
+    "single": "Type one x (use Export for many values)",
+    "none": "— (no curve)"
   }
 }

@@ -1,5 +1,6 @@
 import { useEffect, useMemo, useRef, useState } from 'react';
 import { useTranslation } from 'react-i18next';
+import { guideLine } from '../core/atX';
 import { draftFromCalibration, nextSlot, type CalDraft, type CalSlot } from '../core/calibrationDraft';
 import type { Calibration, Vec2 } from '../core/types';
 import { PALETTE, SNAP_RADIUS, useApp, useAppStore } from '../state/store';
@@ -94,6 +95,9 @@ export function CanvasView() {
     });
   }, [store, showMask, pixels, detectKey]);
 
+  const guideX = useApp(s => s.guideX);
+  const guide = useMemo(() => (guideX === null ? null : guideLine(project, guideX)), [project, guideX]);
+
   // Backing store size and redraw on any change.
   useEffect(() => {
     const canvas = canvasRef.current;
@@ -114,12 +118,12 @@ export function CanvasView() {
       if (ctx) {
         drawScene(ctx, {
           width: viewSize.width, height: viewSize.height, dpr, viewport, image: decoded, overlay, calibration,
-          project, selection, drawing, drawingColor, cursorScreen, box, areas, brushRadius,
+          project, selection, drawing, drawingColor, cursorScreen, box, areas, brushRadius, guide,
         });
       }
     });
     return () => cancelAnimationFrame(frame);
-  }, [viewport, decoded, viewSize, calDraft, selectedCal, project, selection, drawing, cursor, activeSeriesId, box, overlay, areas, brushRadius, tool]);
+  }, [viewport, decoded, viewSize, calDraft, selectedCal, project, selection, drawing, cursor, activeSeriesId, box, overlay, areas, brushRadius, tool, guide]);
 
   // Wheel zoom needs a non-passive listener to stop page scrolling.
   useEffect(() => {
