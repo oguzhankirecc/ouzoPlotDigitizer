@@ -9,7 +9,7 @@ import {
 import {
   addPart, addSeries as addSeriesCmd, appendPoint, deletePart, deleteSeries as deleteSeriesCmd, deleteVertices,
   insertControl, joinEnds, movePoints, replaceControls, reversePart, setDetached, setSeriesDetect, replaceExtracted, setJointKind, setOrder, setPointPosition, splitJoint, sameCalibration, setCalibration, setN, setSeriesLocked as setSeriesLockedCmd,
-  setSeriesProps as setSeriesPropsCmd,
+  setSeriesProps as setSeriesPropsCmd, setPartHidden as setPartHiddenCmd,
 } from '../core/commands';
 import { createTransform } from '../core/calibration';
 import {
@@ -164,6 +164,10 @@ export interface AppState {
   /** Moves the selection by image pixels; consecutive nudges of the same selection make one undo step. */
   nudgeSelection(dx: number, dy: number): void;
   deleteSelection(): void;
+  /** Deletes one part (and its joints) as one undo step. */
+  deletePartAt(key: PartKey): void;
+  /** Hides or shows one part; a hidden part leaves the selection. */
+  setPartHidden(key: PartKey, hidden: boolean): void;
   splitJointAt(key: PartKey, end: EndName): void;
   setJointKindAt(key: PartKey, end: EndName, kind: JointKind): void;
   /** Adds a control to the spline at the curve point nearest `p` (image px) and selects it. */
@@ -712,6 +716,17 @@ export function createAppStore(deps: StoreDeps): StoreApi<AppState> {
         if (sel.parts.length === 0 && sel.vertices.length === 0) return;
         commit(p => sel.parts.reduce((q, k) => deletePart(q, k.seriesId, k.partId), deleteVertices(p, sel.vertices)));
         set({ selection: EMPTY_SELECTION });
+      },
+      deletePartAt(key) {
+        const s = get().history.present.series.find(q => q.id === key.seriesId);
+        if (!s?.parts.some(q => q.id === key.partId)) return;
+        if (s.locked) { set({ error: 'error.seriesLocked' }); return; }
+        commit(p => deletePart(p, key.seriesId, key.partId));
+      },
+      setPartHidden(key, hidden) {
+        const s = get().history.present.series.find(q => q.id === key.seriesId);
+        if (!s?.parts.some(q => q.id === key.partId)) return;
+        commit(p => setPartHiddenCmd(p, key.seriesId, key.partId, hidden));
       },
       splitJointAt(key, end) {
         const s = get().history.present.series.find(q => q.id === key.seriesId);

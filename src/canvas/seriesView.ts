@@ -19,6 +19,8 @@ function strokePolyline(ctx: CanvasRenderingContext2D, pts: Vec2[]): void {
   ctx.stroke();
 }
 
+/** Width of the halo under a selected part, CSS px. */
+const HALO = 10;
 /** Marks beyond the visible area by more than this (CSS px) are skipped. */
 const CULL_MARGIN = 10;
 
@@ -56,13 +58,25 @@ export function drawSeries(
   for (const s of p.series) {
     if (!s.visible) continue;
     for (const part of s.parts) {
+      if (part.hidden) continue;
       const partSelected = sel.parts.some(k => k.seriesId === s.id && k.partId === part.id);
       const selVertices = sel.vertices.filter(r => r.seriesId === s.id && r.partId === part.id);
       const isSel = (r: PointRef) => partSelected || selVertices.some(q => sameRef(q, r));
+      const line = partPolyline(s, part).map(toS);
+      if (partSelected) {
+        // A wide translucent halo makes the selected part stand out from the others.
+        ctx.strokeStyle = `${s.color}59`;
+        ctx.lineWidth = HALO;
+        ctx.lineJoin = 'round';
+        ctx.lineCap = 'round';
+        if (part.type === 'points') { ctx.fillStyle = `${s.color}59`; dots(ctx, part.points, HALO / 2, v, view); }
+        else strokePolyline(ctx, line);
+        ctx.lineCap = 'butt';
+      }
       ctx.strokeStyle = s.color;
       ctx.fillStyle = s.color;
       ctx.lineWidth = partSelected ? 3.5 : 2;
-      strokePolyline(ctx, partPolyline(s, part).map(toS));
+      strokePolyline(ctx, line);
       if (part.type === 'points') dots(ctx, part.points, POINT_R, v, view);
       else dots(ctx, partSamples(s, part.id), SAMPLE_R, v, view);
       if (!partSelected && selVertices.length === 0) continue;
@@ -128,7 +142,7 @@ export function drawJoints(ctx: CanvasRenderingContext2D, p: Project, v: Viewpor
     for (const j of s.joints) {
       const a = s.parts.find(q => q.id === j.a[0]);
       const b = s.parts.find(q => q.id === j.b[0]);
-      if (!a || !b || a.type === 'points') continue;
+      if (!a || !b || a.type === 'points' || a.hidden || b.hidden) continue;
       const q = imageToScreen(v, partEnd(a, j.a[1]));
       const locked = a.detached !== null || (b.type !== 'points' && b.detached !== null);
       ctx.globalAlpha = locked ? 0.5 : 1;

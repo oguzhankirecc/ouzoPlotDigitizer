@@ -87,6 +87,8 @@ export function LeftPanel() {
   const selection = useApp(s => s.selection);
   const addSeries = useApp(s => s.addSeries);
   const select = useApp(s => s.select);
+  const deletePartAt = useApp(s => s.deletePartAt);
+  const setPartHidden = useApp(s => s.setPartHidden);
   const active = series.find(s => s.id === activeId);
 
   return (
@@ -104,15 +106,38 @@ export function LeftPanel() {
           <h2 className="panel-label parts-label">{t('panel.parts')}</h2>
           <ul className="part-list">
             {active.parts.map(p => {
+              const key = { seriesId: active.id, partId: p.id };
               const on = selection.parts.some(k => k.seriesId === active.id && k.partId === p.id);
+              const summary = partSummary(t, p);
               return (
-                <li key={p.id}>
+                <li key={p.id} className={`part-row${on ? ' selected' : ''}${p.hidden ? ' hidden' : ''}`} style={on ? { borderLeftColor: active.color } : undefined}>
                   <button
                     type="button"
-                    className={on ? 'selected' : undefined}
-                    onClick={() => select({ parts: [{ seriesId: active.id, partId: p.id }], vertices: [] }, 'replace')}
+                    className={`part-name${on ? ' selected' : ''}`}
+                    aria-pressed={on}
+                    disabled={!!p.hidden}
+                    onClick={() => select({ parts: [key], vertices: [] }, 'replace')}
                   >
-                    {partSummary(t, p)}
+                    {summary}
+                  </button>
+                  <button
+                    type="button"
+                    className="icon"
+                    aria-label={t(p.hidden ? 'panel.showPart' : 'panel.hidePart', { name: summary })}
+                    title={t(p.hidden ? 'panel.showPart' : 'panel.hidePart', { name: summary })}
+                    aria-pressed={!!p.hidden}
+                    onClick={() => setPartHidden(key, !p.hidden)}
+                  >
+                    {p.hidden ? '○' : '◉'}
+                  </button>
+                  <button
+                    type="button"
+                    className="icon"
+                    aria-label={t('panel.deletePart', { name: summary })}
+                    title={t('panel.deletePart', { name: summary })}
+                    onClick={() => deletePartAt(key)}
+                  >
+                    ×
                   </button>
                 </li>
               );

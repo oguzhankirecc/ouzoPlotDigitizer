@@ -9,12 +9,12 @@ export const EMPTY_SELECTION: Selection = { parts: [], vertices: [] };
 const samePart = (a: PartKey, b: PartKey) => a.seriesId === b.seriesId && a.partId === b.partId;
 const editable = (p: Project, seriesId: string): Series | undefined =>
   p.series.find(s => s.id === seriesId && s.visible && !s.locked);
-const partExists = (p: Project, k: PartKey) => !!editable(p, k.seriesId)?.parts.some(q => q.id === k.partId);
+const partExists = (p: Project, k: PartKey) => !!editable(p, k.seriesId)?.parts.some(q => q.id === k.partId && !q.hidden);
 
 /** Drops what no longer exists or sits in a hidden or locked series. */
 export function pruneSelection(p: Project, sel: Selection): Selection {
   const parts = sel.parts.filter(k => partExists(p, k));
-  const vertices = sel.vertices.filter(r => editable(p, r.seriesId) && refExists(p, r));
+  const vertices = sel.vertices.filter(r => partExists(p, r) && refExists(p, r));
   if (parts.length === sel.parts.length && vertices.length === sel.vertices.length) return sel;
   return { parts, vertices };
 }

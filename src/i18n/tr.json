@@ -33,7 +33,10 @@
     "unlock": "Kilidi aç",
     "delete": "Seriyi sil",
     "color": "Renk",
-    "rename": "Seri adı"
+    "rename": "Seri adı",
+    "hidePart": "{{name}} parçasını gizle",
+    "showPart": "{{name}} parçasını göster",
+    "deletePart": "{{name}} parçasını sil"
   },
   "empty": {
     "hint": "Görseli buraya sürükle, Ctrl+V ile yapıştır veya aç"
@@ -103,7 +106,8 @@
     "reverse": "Yönü ters çevir",
     "order": "Sıralama",
     "orderX": "x'e göre",
-    "orderPath": "Eğri boyunca"
+    "orderPath": "Eğri boyunca",
+    "insertHint": "Eğrinin üzerine çift tık ya da Alt+tık: araya kontrol noktası ekler."
   },
   "joint": {
     "start": "Başlangıç eklemi",

@@ -114,6 +114,17 @@ export function deletePart(p: Project, seriesId: string, partId: string): Projec
   }));
 }
 
+/** Hides or shows a part; the field is dropped when shown, so untouched parts stay as they were. */
+export function setPartHidden(p: Project, seriesId: string, partId: string, hidden: boolean): Project {
+  const s = p.series.find(q => q.id === seriesId);
+  const part = s?.parts.find(q => q.id === partId);
+  if (!part) throw new Error(`part ${partId} not found`);
+  if (!!part.hidden === hidden) return p;
+  const next = { ...part };
+  if (hidden) next.hidden = true; else delete next.hidden;
+  return updateSeries(p, seriesId, q => ({ ...q, parts: q.parts.map(x => (x.id === partId ? next : x)) }));
+}
+
 export function movePoints(p: Project, refs: PointRef[], delta: Vec2): Project {
   const bySeries = new Map<string, Vertex[]>();
   for (const r of refs) {

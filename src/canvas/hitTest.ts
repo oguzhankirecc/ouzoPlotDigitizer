@@ -31,6 +31,7 @@ export function hitTest(p: Project, v: Viewport, screen: Vec2): Hit {
   let bestD = Infinity;
   for (const s of series) {
     for (const part of s.parts) {
+      if (part.hidden) continue;
       for (const ref of vertexRefs(s.id, part)) {
         const q = imageToScreen(v, vertexPosition(p, ref)!);
         const d = Math.hypot(q.x - screen.x, q.y - screen.y);
@@ -41,6 +42,7 @@ export function hitTest(p: Project, v: Viewport, screen: Vec2): Hit {
   if (best) return best;
   for (const s of series) {
     for (const part of s.parts) {
+      if (part.hidden) continue;
       const poly = partPolyline(s, part).map(q => imageToScreen(v, q));
       for (let i = 1; i < poly.length; i++) {
         const d = segmentDistance(screen, poly[i - 1], poly[i]);
@@ -57,6 +59,7 @@ export function verticesInBox(p: Project, v: Viewport, a: Vec2, b: Vec2): PointR
   const out: PointRef[] = [];
   for (const s of editableSeries(p)) {
     for (const part of s.parts) {
+      if (part.hidden) continue;
       for (const ref of vertexRefs(s.id, part)) {
         const q = imageToScreen(v, vertexPosition(p, ref)!);
         if (q.x >= x0 && q.x <= x1 && q.y >= y0 && q.y <= y1) out.push(ref);

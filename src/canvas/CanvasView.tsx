@@ -189,6 +189,11 @@ export function CanvasView() {
     const img = screenToImage(s.viewport, screen);
     const tol = DRAG_THRESHOLD / s.viewport.scale;
     if (s.tool === 'eyedropper') { s.pickColor(img); return; }
+    // Alt+click on a curve's body adds a control point there (select tool, or the curve tool between curves).
+    if (e.altKey && (s.tool === 'select' || (s.tool === 'spline' && !s.drawing))) {
+      const hit = hitTest(s.history.present, s.viewport, screen);
+      if (hit?.kind === 'part') { s.insertControlAt(hit.key, img); return; }
+    }
     if (s.tool === 'auto') {
       // Click picks the colour; a drag draws the search area.
       gesture.current = { type: 'area', start: screen };
@@ -334,7 +339,8 @@ export function CanvasView() {
       onPointerCancel={() => endPointer(true)}
       onDoubleClick={e => {
         const s = store.getState();
-        if (s.tool !== 'select') return;
+        // The curve tool too, between curves (a double-click on the last control finishes a curve instead).
+        if (s.tool !== 'select' && !(s.tool === 'spline' && !s.drawing)) return;
         const screen = local(e.currentTarget, e);
         const hit = hitTest(s.history.present, s.viewport, screen);
         if (hit?.kind !== 'part') return;

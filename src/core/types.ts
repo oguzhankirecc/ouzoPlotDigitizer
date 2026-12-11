@@ -9,9 +9,10 @@ export type AxisScale = 'linear' | 'log';
 export interface AxisCalibration { p1: Vec2; v1: number; p2: Vec2; v2: number; scale: AxisScale }
 export interface Calibration { x: AxisCalibration; y: AxisCalibration }
 
-export interface LinePart { id: string; type: 'line'; ends: [Vec2, Vec2]; n: number; detached: Vec2[] | null }
-export interface SplinePart { id: string; type: 'spline'; controls: Vec2[]; n: number; detached: Vec2[] | null }
-export interface PointsPart { id: string; type: 'points'; points: Vec2[] }
+/** `hidden`: not drawn, picked or selected (still exported, like a hidden series); absent = shown. */
+export interface LinePart { id: string; type: 'line'; ends: [Vec2, Vec2]; n: number; detached: Vec2[] | null; hidden?: boolean }
+export interface SplinePart { id: string; type: 'spline'; controls: Vec2[]; n: number; detached: Vec2[] | null; hidden?: boolean }
+export interface PointsPart { id: string; type: 'points'; points: Vec2[]; hidden?: boolean }
 export type Part = LinePart | SplinePart | PointsPart;
 
 export type EndName = 'start' | 'end';

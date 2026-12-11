@@ -33,7 +33,10 @@
     "unlock": "Unlock",
     "delete": "Delete series",
     "color": "Colour",
-    "rename": "Series name"
+    "rename": "Series name",
+    "hidePart": "Hide part {{name}}",
+    "showPart": "Show part {{name}}",
+    "deletePart": "Delete part {{name}}"
   },
   "empty": {
     "hint": "Drop an image here, paste with Ctrl+V, or open one"
@@ -103,7 +106,8 @@
     "reverse": "Reverse direction",
     "order": "Order",
     "orderX": "By x",
-    "orderPath": "Along the path"
+    "orderPath": "Along the path",
+    "insertHint": "Double-click or Alt+click on the curve: adds a control point there."
   },
   "joint": {
     "start": "Start joint",

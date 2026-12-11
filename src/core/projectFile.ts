@@ -36,6 +36,7 @@ function checkAxis(a: unknown, name: string) {
 function checkPart(p: unknown, where: string) {
   if (!isObj(p) || typeof p.id !== 'string') fail(where);
   const detachedOk = p.detached === null || isVecArr(p.detached);
+  if (p.hidden !== undefined && typeof p.hidden !== 'boolean') fail(where);
   switch (p.type) {
     case 'line':
       if (!Array.isArray(p.ends) || p.ends.length !== 2 || !isVecArr(p.ends) || !isN(p.n) || !detachedOk) fail(where);

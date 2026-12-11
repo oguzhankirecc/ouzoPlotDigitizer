@@ -78,3 +78,48 @@ test('parça listesi satırına tık parçayı seçer', async () => {
   fireEvent.click(screen.getByRole('button', { name: 'Doğru · N=10' }));
   expect(r.store.getState().selection.parts).toHaveLength(1);
 });
+
+describe('parça satırı: gizle, sil, vurgu', () => {
+  async function twoParts() {
+    const r = await setup();
+    act(() => {
+      const s = r.store.getState();
+      s.setTool('line');
+      s.drawClick({ x: 0, y: 0 }, 1);
+      s.drawClick({ x: 100, y: 0 }, 1);
+      s.setTool('point');
+      s.drawClick({ x: 50, y: 50 }, 1);
+      s.clearSelection();
+    });
+    return r;
+  }
+  const parts = (r: Awaited<ReturnType<typeof setup>>) => series(r)[0].parts;
+
+  test('gizle düğmesi parçayı gizler ve seçimden çıkarır; tekrar basınca gösterir', async () => {
+    const r = await twoParts();
+    fireEvent.click(screen.getByRole('button', { name: 'Doğru · N=10' }));
+    expect(r.store.getState().selection.parts).toHaveLength(1);
+    fireEvent.click(screen.getByRole('button', { name: 'Doğru · N=10 parçasını gizle' }));
+    expect(parts(r)[0].hidden).toBe(true);
+    expect(r.store.getState().selection.parts).toHaveLength(0);
+    expect(screen.getByRole('button', { name: 'Doğru · N=10' })).toBeDisabled();
+    fireEvent.click(screen.getByRole('button', { name: 'Doğru · N=10 parçasını göster' }));
+    expect(parts(r)[0].hidden).toBeUndefined();
+  });
+
+  test('sil düğmesi yalnız o parçayı siler; Ctrl+Z geri getirir', async () => {
+    const r = await twoParts();
+    fireEvent.click(screen.getByRole('button', { name: 'Doğru · N=10 parçasını sil' }));
+    expect(parts(r).map(p => p.type)).toEqual(['points']);
+    act(() => r.store.getState().undo());
+    expect(parts(r).map(p => p.type)).toEqual(['line', 'points']);
+  });
+
+  test('seçili parça satırı işaretlenir', async () => {
+    await twoParts();
+    const btn = screen.getByRole('button', { name: 'Noktalar · 1' });
+    fireEvent.click(btn);
+    expect(btn).toHaveAttribute('aria-pressed', 'true');
+    expect(btn.closest('li')).toHaveClass('selected');
+  });
+});
