@@ -13,7 +13,7 @@ import {
 } from '../core/commands';
 import { createTransform } from '../core/calibration';
 import {
-  backgroundColor, DEFAULT_TOLERANCE, parseHex, pixelAt, snapToLine, toHex, type Rgb, type RgbaImage,
+  backgroundColor, DEFAULT_TOLERANCE, dominantColors, parseHex, pixelAt, snapToLine, toHex, type Rgb, type RgbaImage,
 } from '../core/color';
 import { createLocalColorEngine, type ColorEngine } from '../worker/colorEngine';
 import { DEFAULT_EXTRACT_N, EXTRACT_N_MAX, EXTRACT_N_MIN } from '../core/detect';
@@ -77,6 +77,10 @@ export interface AppState {
   pixels: RgbaImage | null;
   /** Most common colour of the image, for snapping without a picked colour. */
   background: Rgb | null;
+  /** The image's main colours besides the background (at most 6), offered by the eyedropper. */
+  palette: Rgb[];
+  /** Makes `c` the active series' line colour, as the eyedropper does. */
+  pickSwatch(c: Rgb): void;
   snapEnabled: boolean;
   toggleSnap(): void;
   /**
@@ -232,12 +236,13 @@ export function createAppStore(deps: StoreDeps): StoreApi<AppState> {
   const seriesName = deps.seriesName ?? (n => `Seri ${n}`);
   const engine = deps.colorEngine ?? createLocalColorEngine();
   /** Pixels and background of a freshly decoded image; also hands them to the colour engine. */
-  const pixelState = (d: DecodedImage): { pixels: RgbaImage | null; background: Rgb | null; maskCount: null } => {
+  const pixelState = (d: DecodedImage): { pixels: RgbaImage | null; background: Rgb | null; palette: Rgb[]; maskCount: null } => {
     let pixels: RgbaImage | null = null;
     try { pixels = deps.readPixels?.(d) ?? null; } catch { pixels = null; }
-    if (!pixels) return { pixels: null, background: null, maskCount: null };
+    if (!pixels) return { pixels: null, background: null, palette: [], maskCount: null };
     engine.setImage(pixels);
-    return { pixels, background: backgroundColor(pixels), maskCount: null };
+    const background = backgroundColor(pixels);
+    return { pixels, background, palette: dominantColors(pixels, background), maskCount: null };
   };
   return createStore<AppState>()((set, get) => {
     /** Undo base and moved vertices of a drag in progress. */
@@ -328,6 +333,7 @@ export function createAppStore(deps: StoreDeps): StoreApi<AppState> {
       smoothing: DEFAULT_SMOOTHING,
       pixels: null,
       background: null,
+      palette: [],
       snapEnabled: false,
       maskCount: null,
       helpOpen: false,
@@ -351,7 +357,9 @@ export function createAppStore(deps: StoreDeps): StoreApi<AppState> {
         const pixels = get().pixels;
         if (!pixels) { set({ error: 'error.noPixels' }); return; }
         const c = pixelAt(pixels, pt.x, pt.y);
-        if (!c) return;
+        if (c) get().pickSwatch(c);
+      },
+      pickSwatch(c) {
         const t = drawTarget();
         if (!t) return;
         const detect = { color: toHex(c), tolerance: t.s.detect?.tolerance ?? DEFAULT_TOLERANCE };

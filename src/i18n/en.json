@@ -157,7 +157,9 @@
     "pick": "Click the line's colour in the image",
     "tolerance": "Tolerance",
     "matches": "{{count}} matching pixels",
-    "swatch": "Picked colour"
+    "swatch": "Picked colour",
+    "palette": "Colours in the image",
+    "useSwatch": "Use colour {{hex}}"
   },
   "auto": {
     "title": "Auto extraction",

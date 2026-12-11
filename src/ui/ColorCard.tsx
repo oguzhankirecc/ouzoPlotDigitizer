@@ -1,4 +1,5 @@
 import { useTranslation } from 'react-i18next';
+import { toHex } from '../core/color';
 import { useApp } from '../state/store';
 
 /** The active series' line colour picked with the eyedropper, and how loosely it matches. */
@@ -8,10 +9,34 @@ export function ColorCard() {
   const detect = useApp(s => s.history.present.series.find(q => q.id === s.activeSeriesId)?.detect);
   const maskCount = useApp(s => s.maskCount);
   const setTolerance = useApp(s => s.setTolerance);
+  const palette = useApp(s => s.palette);
+  const pickSwatch = useApp(s => s.pickSwatch);
   if (tool !== 'eyedropper' && tool !== 'auto') return null;
   return (
     <section className="part-card" data-testid="color-card" aria-label={t('color.title')}>
       <h2>{t('color.title')}</h2>
+      {palette.length > 0 && (
+        <div className="palette" role="group" aria-label={t('color.palette')}>
+          <span className="muted">{t('color.palette')}</span>
+          <span className="palette-swatches">
+            {palette.map(c => {
+              const hex = toHex(c);
+              return (
+                <button
+                  key={hex}
+                  type="button"
+                  className="palette-swatch"
+                  style={{ background: hex }}
+                  aria-label={t('color.useSwatch', { hex })}
+                  title={hex}
+                  aria-pressed={detect?.color === hex}
+                  onClick={() => pickSwatch(c)}
+                />
+              );
+            })}
+          </span>
+        </div>
+      )}
       {!detect ? (
         <p className="muted hint">{t('color.pick')}</p>
       ) : (

@@ -157,7 +157,9 @@
     "pick": "Görselde çizginin rengine tıkla",
     "tolerance": "Tolerans",
     "matches": "{{count}} piksel eşleşiyor",
-    "swatch": "Seçilen renk"
+    "swatch": "Seçilen renk",
+    "palette": "Görseldeki renkler",
+    "useSwatch": "{{hex}} rengini kullan"
   },
   "auto": {
     "title": "Otomatik çıkarma",

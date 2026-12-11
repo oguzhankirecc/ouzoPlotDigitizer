@@ -1,4 +1,4 @@
-import { useEffect, useRef, useState } from 'react';
+import { useEffect, useMemo, useRef, useState } from 'react';
 import { useTranslation } from 'react-i18next';
 import { draftFromCalibration, nextSlot, type CalDraft, type CalSlot } from '../core/calibrationDraft';
 import type { Calibration, Vec2 } from '../core/types';
@@ -49,9 +49,10 @@ export function CanvasView() {
   /** The brush stroke being painted (image px), shown before it is added. */
   const [brush, setBrush] = useState<Vec2[] | null>(null);
   const savedAreas = tool === 'auto' ? detect?.areas ?? null : null;
-  const areas = brush && decoded
-    ? [...(savedAreas ?? []), { type: 'brush' as const, radius: brushSize / 2 / viewport.scale, points: brush }]
-    : savedAreas;
+  const scale = viewport.scale;
+  const areas = useMemo(() => (brush
+    ? [...(savedAreas ?? []), { type: 'brush' as const, radius: brushSize / 2 / scale, points: brush }]
+    : savedAreas), [brush, savedAreas, brushSize, scale]);
   const brushRadius = tool === 'auto' && areaTool === 'brush' ? brushSize / 2 : null;
   const overlay = showMask && mask?.key === detectKey && mask.pixels === pixels ? mask.canvas : null;
   /** Counts mask requests, so an answer that arrives after a newer request is dropped. */

@@ -120,3 +120,7 @@ canvas:focus-visible { outline-offset: -3px; }
 .segmented button:first-child { border-radius: 4px 0 0 4px; }
 .segmented button:last-child { border-radius: 0 4px 4px 0; border-left: none; }
 .segmented button[aria-pressed="true"] { background: var(--ink); color: #fff; border-color: var(--ink); }
+.palette { display: flex; flex-direction: column; gap: 4px; margin: 0 0 8px; }
+.palette-swatches { display: flex; gap: 6px; flex-wrap: wrap; }
+.palette-swatch { width: 26px; height: 26px; padding: 0; border-radius: 50%; border: 2px solid #fff; box-shadow: 0 0 0 1px var(--line); }
+.palette-swatch[aria-pressed="true"] { box-shadow: 0 0 0 2px var(--ink); }
