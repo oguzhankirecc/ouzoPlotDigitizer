@@ -1,10 +1,10 @@
 import type { CalDraft, CalSlot } from '../core/calibrationDraft';
 import type { Project, Region, Vec2 } from '../core/types';
 import type { Drawing, Selection } from '../state/store';
+import { imageToScreen, type Viewport } from './viewport';
 import { drawCalibration } from './calibrationView';
 import { drawAreas, drawBox, drawBrushCursor, drawDrawing, drawJoints, drawSeries } from './seriesView';
 import type { DecodedImage } from './imageInput';
-import type { Viewport } from './viewport';
 
 export const BACKGROUND = '#e9ebef';
 export const SHARP_PIXELS_FROM = 4;
@@ -32,6 +32,8 @@ export interface Scene {
   areas?: Region[] | null;
   /** Brush cursor: radius in CSS px, drawn around `cursorScreen`. */
   brushRadius?: number | null;
+  /** The x-reading guide: two image-px points on a vertical data line. */
+  guide?: [Vec2, Vec2] | null;
   /** Box selection corners in CSS pixels. */
   box?: { a: Vec2; b: Vec2 } | null;
 }
@@ -56,6 +58,7 @@ export function drawScene(ctx: CanvasRenderingContext2D, scene: Scene): void {
   if (scene.drawing) drawDrawing(ctx, scene.drawing, scene.cursorScreen ?? null, scene.drawingColor ?? '#000', v, dpr);
   if (scene.areas?.length) drawAreas(ctx, scene.areas, v, dpr);
   if (scene.brushRadius && scene.cursorScreen) drawBrushCursor(ctx, scene.cursorScreen, scene.brushRadius, dpr);
+  if (scene.guide) drawGuide(ctx, scene.guide, v, dpr, width, height);
   if (scene.box) drawBox(ctx, scene.box.a, scene.box.b, dpr);
   if (scene.calibration) drawCalibration(ctx, scene.calibration.draft, scene.calibration.selected, v, dpr);
 }
@@ -81,4 +84,24 @@ function drawPixelGrid(ctx: CanvasRenderingContext2D, scene: Scene, image: Decod
   ctx.beginPath();
   for (let j = y0; j <= y1; j++) { const Y = dev(j, v.offsetY); ctx.moveTo(left, Y); ctx.lineTo(right, Y); }
   ctx.stroke();
+}
+
+/** Dashed vertical data line, extended to the whole canvas (it is straight on log and skewed axes too). */
+function drawGuide(ctx: CanvasRenderingContext2D, g: [Vec2, Vec2], v: Viewport, dpr: number, width: number, height: number): void {
+  const a = imageToScreen(v, g[0]);
+  const b = imageToScreen(v, g[1]);
+  const dx = b.x - a.x, dy = b.y - a.y;
+  const d = Math.hypot(dx, dy);
+  if (d < 1e-6) return;
+  const reach = (Math.hypot(width, height) + d) / d;
+  ctx.setTransform(dpr, 0, 0, dpr, 0, 0);
+  ctx.save();
+  ctx.setLineDash([6, 4]);
+  ctx.lineWidth = 1.5;
+  ctx.strokeStyle = '#d6336c';
+  ctx.beginPath();
+  ctx.moveTo(a.x - dx * reach, a.y - dy * reach);
+  ctx.lineTo(a.x + dx * reach, a.y + dy * reach);
+  ctx.stroke();
+  ctx.restore();
 }

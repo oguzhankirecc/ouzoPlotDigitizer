@@ -28,6 +28,9 @@ M0 Altyapı ─► M1 Çekirdek ─► M2 Tuval ─► M3 Kalibrasyon ─► M4 
                                                     M10 Düzenleme iyileştirmeleri ★ v1.1
                                                                                     │
                                                     M11 Parçalar, alanlar, renkler ★ v1.2
+                                                                                    │
+                                  M12 Dokunmatik/x'te okuma/hepsini çıkar ★ v1.3 ─► M13 Koyu tema ★ v1.4
+                                                          ─► M14 Maske ★ v1.5 ─► M15 Eğik görsel ★ v1.6
 ```
 
 M6 ve M7 birbirinden bağımsızdır; sırası değişebilir.
@@ -210,12 +213,37 @@ taraması dahil); önceki tüm e2e akışları da geçiyor.
 **Durum: tamam** (2026-12-11) — plan: [M11](plans/2026-12-11-m11-parcalar-alanlar-renkler.md).
 Birim testleri ve tarayıcıda `e2e/m11-flow.mjs` ile doğrulandı; önceki tüm e2e akışları da geçiyor.
 
+## M12 — Dokunmatik kullanım, x'te okuma, tüm serileri çıkar → ★ v1.3 ✔
+
+**Plan:** [M12](plans/2026-12-11-m12-dokunmatik-x-okuma-hepsini-cikar.md).
+
+1. Telefon/tablet: iki parmakla yakınlaştır-kaydır, parmak üstü büyüteç, ekranda yön tuşları, duyarlı yerleşim.
+2. İstenen x değerlerinde y okuma ve bunu (tüm seriler ortak x ile) dışa aktarma.
+3. Damlalıktaki renklerin her biri için ayrı seri açıp hepsini tek adımda çıkarma.
+
+**Durum: tamam** (2026-12-11) — telefonda iki parmak, parmak üstü büyüteç, ok tuşları, duyarlı yerleşim; x'te oku kartı ve belirli x'te dışa aktarma; Tüm renkleri çıkar. Birim testleri ve `e2e/m12-flow.mjs` ile doğrulandı.
+
+## M13 — Koyu tema → ★ v1.4
+
+**Durum: planlandı** — plan: [M13–M15](plans/2026-12-11-m13-m15-tema-maske-duzeltme.md).
+Açık / Koyu / Sistem; kalıcı; tuval ve arayüz iki temada erişilebilir.
+
+## M14 — Fırçayla maske → ★ v1.5
+
+**Durum: planlandı** — plan: [M13–M15](plans/2026-12-11-m13-m15-tema-maske-duzeltme.md).
+Yazı, lejant, ızgarayı fırçayla boyayıp renk eşleşmesi, çıkarma, snap ve baskın renklerden hariç tutma; silgi.
+
+## M15 — Eğik görsel düzeltme → ★ v1.6
+
+**Durum: planlandı** — plan: [M13–M15](plans/2026-12-11-m13-m15-tema-maske-duzeltme.md).
+Dört köşeyle perspektif + döndürme düzeltmesi; orijinale dönüş.
+
 ---
 
 ## Sonraki sürümlere bırakılanlar
 
-Koyu tema · fırçayla maske · x'te eşit aralık örnekleme · tarih/zaman eksenleri
-· polar / üçgen / bar grafikler · PDF içe aktarma.
+Tarih/zaman eksenleri · polar / üçgen / bar grafikler · PDF içe aktarma · hata çubukları
+· eğri uydurma ve ölçümler (alan, eğim, tepe) · Excel dışa aktarma.
 
 ## Riskler
 

@@ -1,3 +1,4 @@
+import { COARSE } from './coarse';
 import { partPolyline } from '../core/model';
 import type { PointRef, Project, Series, Vec2 } from '../core/types';
 import { vertexPosition, vertexRefs } from '../core/vertices';
@@ -5,7 +6,7 @@ import type { PartKey } from '../state/selection';
 import { imageToScreen, type Viewport } from './viewport';
 
 /** Pick radii in CSS pixels. */
-export const VERTEX_HIT = 8;
+export const VERTEX_HIT = COARSE ? 16 : 8;
 export const BODY_HIT = 6;
 
 export type Hit = { kind: 'vertex'; ref: PointRef } | { kind: 'part'; key: PartKey } | null;

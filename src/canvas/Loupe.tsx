@@ -3,6 +3,9 @@ import { useApp } from '../state/store';
 import { LOUPE_MARGIN, LOUPE_SIZE, loupeCorner, loupeScale, loupeSource } from './loupeMath';
 import { imageToScreen } from './viewport';
 
+/** Gap between a finger's contact point and the loupe floating above it, CSS px. */
+const TOUCH_GAP = 56;
+
 /** Magnified view around the cursor (or the point just nudged), shown while that is over the image. */
 export function Loupe() {
   const pointer = useApp(s => s.cursor);
@@ -12,6 +15,8 @@ export function Loupe() {
   const decoded = useApp(s => s.decoded);
   const viewport = useApp(s => s.viewport);
   const viewHeight = useApp(s => s.viewSize.height);
+  const viewWidth = useApp(s => s.viewSize.width);
+  const touchDown = useApp(s => s.touchDown);
   const scale = viewport.scale;
   const ref = useRef<HTMLCanvasElement>(null);
   const inside = !!cursor && !!decoded
@@ -41,7 +46,19 @@ export function Loupe() {
   }, [inside, cursor, decoded, scale]);
 
   if (!inside || !cursor) return null;
-  const corner = loupeCorner(imageToScreen(viewport, cursor), viewHeight);
+  const at = imageToScreen(viewport, cursor);
+  if (touchDown) {
+    // A finger hides what is under it: the loupe floats above it (below when there is no room above).
+    const left = Math.min(Math.max(at.x - LOUPE_SIZE / 2, LOUPE_MARGIN / 2), Math.max(LOUPE_MARGIN / 2, viewWidth - LOUPE_SIZE - LOUPE_MARGIN / 2));
+    const above = at.y - LOUPE_SIZE - TOUCH_GAP;
+    const top = above >= LOUPE_MARGIN / 2 ? above : at.y + TOUCH_GAP;
+    return (
+      <div className="loupe-slot" data-corner="finger" style={{ left, top }}>
+        <canvas ref={ref} data-testid="loupe" className="loupe" style={{ width: LOUPE_SIZE, height: LOUPE_SIZE }} aria-hidden="true" />
+      </div>
+    );
+  }
+  const corner = loupeCorner(at, viewHeight);
   return (
     <div className="loupe-slot" data-corner={corner} style={{ bottom: LOUPE_MARGIN, [corner]: LOUPE_MARGIN }}>
       <canvas

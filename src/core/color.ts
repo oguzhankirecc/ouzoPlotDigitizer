@@ -94,6 +94,17 @@ function blendDistance(c: Rgb, a: Rgb, b: Rgb): number {
  * colours are grouped 5 bits per channel; groups near the background, near a colour already
  * listed, or on the blend between the two (anti-aliased edges) are left out.
  */
+/**
+ * The palette colour that is most likely the axes and grid rather than a data curve: the darkest one,
+ * when it is dark enough to be near-black. Null when none is.
+ */
+export function likelyAxisColor(palette: Rgb[]): Rgb | null {
+  const lum = (c: Rgb) => 0.2126 * c[0] + 0.7152 * c[1] + 0.0722 * c[2];
+  let best: Rgb | null = null;
+  for (const c of palette) if (lum(c) < 70 && (!best || lum(c) < lum(best))) best = c;
+  return best;
+}
+
 export function dominantColors(img: RgbaImage, background: Rgb, count = 6): Rgb[] {
   const step = Math.max(1, Math.ceil(Math.sqrt((img.width * img.height) / PALETTE_SAMPLES)));
   const bins = new Map<number, { n: number; r: number; g: number; b: number }>();

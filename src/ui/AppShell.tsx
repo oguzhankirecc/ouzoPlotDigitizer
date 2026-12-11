@@ -14,6 +14,8 @@ import { ColorCard } from './ColorCard';
 import { FreehandCard } from './FreehandCard';
 import { LeftPanel } from './LeftPanel';
 import { PartCard } from './PartCard';
+import { NudgePad } from './NudgePad';
+import { XReadCard } from './XReadCard';
 import { StatusBar } from './StatusBar';
 import { Toolbar } from './Toolbar';
 import { VertexCard } from './VertexCard';
@@ -26,6 +28,8 @@ export function AppShell() {
   const hasImage = useApp(s => s.decoded !== null);
   const error = useApp(s => s.error);
   const clearError = useApp(s => s.clearError);
+  const panelOpen = useApp(s => s.panelOpen);
+  const setPanelOpen = useApp(s => s.setPanelOpen);
   const setHelpOpen = useApp(s => s.setHelpOpen);
   const store = useAppStore();
   const openExample = () => loadExample(store);
@@ -37,6 +41,7 @@ export function AppShell() {
   return (
     <div className="shell">
       <header className="topbar">
+        <button type="button" className="menu-btn" aria-label={t('panel.toggle')} aria-expanded={panelOpen} onClick={() => setPanelOpen(!panelOpen)}>☰</button>
         <h1>ouzoPlotDigitizer</h1>
         <span className="tagline">{t('app.tagline')}</span>
         <span className="spacer" />
@@ -64,11 +69,13 @@ export function AppShell() {
         >
           <CanvasView />
           <Toolbar onOpen={openPicker} />
+          <NudgePad />
           <CalibrationCard />
           <div className="side-cards">
             <FreehandCard />
             <ColorCard />
             <AutoCard />
+            <XReadCard />
             <PartCard />
             <VertexCard />
           </div>

@@ -102,6 +102,15 @@ export function addSeries(p: Project, s: Series): Project {
   return { ...p, series: [...p.series, s] };
 }
 
+/**
+ * Adds a series together with the parts an auto extraction found for it, and records their ids in its
+ * detect settings (so a later extraction replaces them). One command, so one undo step.
+ */
+export function addSeriesWithParts(p: Project, s: Series, parts: Part[]): Project {
+  if (!s.detect) throw new RangeError('series has no detect settings');
+  return { ...p, series: [...p.series, { ...s, parts: [...s.parts, ...parts], detect: { ...s.detect, parts: parts.map(q => q.id) } }] };
+}
+
 export function addPart(p: Project, seriesId: string, part: Part): Project {
   return updateSeries(p, seriesId, s => ({ ...s, parts: [...s.parts, part] }));
 }

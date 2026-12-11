@@ -18,6 +18,7 @@ in the browser; nothing to install, and your image is never uploaded anywhere.
 9. [Saving projects](#9-saving-projects)
 10. [Shortcuts](#10-shortcuts)
 11. [Limitations and tips](#11-limitations-and-tips)
+12. [Using it on a phone](#12-using-it-on-a-phone)
 
 ## 1. Getting started
 
@@ -129,6 +130,11 @@ With **Select (V)**:
 
   Extracting again replaces the previous automatic result; what you drew by hand stays. Dashed
   lines come out as one part; where two lines of the same colour cross, each goes straight on.
+- **Extract all colours…:** this button on the card asks which of the **Colours in the image** to
+  use (the colour most likely to be the axes, near-black, is off by default) and extracts each
+  into a series of its own; search area, mode and N come from the active series. Progress shows as
+  "3 / 5" and **Cancel** stops it. A colour with no result gets no series and is named in the
+  summary. The whole thing is **one undo step**.
 
 ## 8. Export
 
@@ -139,6 +145,15 @@ The **Export** window shows every series as a table:
 - **Copy to clipboard** (paste into Excel/Sheets) or **download CSV**.
 - A series' order is set in the part card: **by x** (default) or **along the path** (for loops,
   hysteresis).
+
+- **Sampling:** *N points along the curve* (default) or **At given x values**. For the latter type
+  the x values as a range (`0:5:100`, geometric `1:*10:10000`) or a list (`1, 2, 5, 10`; spaces,
+  `;` or a comma followed by a space separate, a lone comma is a decimal mark); all series go into
+  one table with the shared x values. An x outside the drawn curve is left empty; where the curve
+  crosses x more than once, the wide layout writes the first crossing and the **long** layout gives
+  each its own row. Values are **read off the curve**, never extrapolated.
+- **Read at x:** the toolbar button opens a small card; type an x and each series' y there shows,
+  with a vertical guide line on the canvas.
 
 Export needs a calibration.
 
@@ -177,3 +192,14 @@ browser's autosave.
 - If the browser cannot read the image's pixels (rare), the colour tools are off; the manual
   tools still work.
 - If browser storage is full, an "Autosave failed" warning appears: **Save** the project to a file.
+
+## 12. Using it on a phone
+
+- **Two fingers** zoom and pan; a second finger cancels any drawing or drag that had just begun.
+- With **Point, Line and Curve**, the point is placed **where you lift your finger**. The loupe
+  floats **above your finger**, so you can slide to adjust before lifting.
+- The **Arrow pad** button (on by default on touch screens) shows ▲▼◀▶: 1 pixel per press for the
+  selected point or calibration point; **×10** makes it 10.
+- Below 800 px wide, the series panel opens as a drawer with **☰**, cards open at the bottom and the
+  toolbar scrolls sideways. Buttons and handles are larger on touch screens.
+- Use the browser's "Add to home screen" to install it like an app; it works offline.

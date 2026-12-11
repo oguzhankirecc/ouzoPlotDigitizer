@@ -18,6 +18,7 @@ ouzoPlotDigitizer, bir grafik görselinden (makale, rapor, ekran görüntüsü) 
 9. [Proje kaydı](#9-proje-kaydı)
 10. [Kısayollar](#10-kısayollar)
 11. [Sınırlamalar ve ipuçları](#11-sınırlamalar-ve-ipuçları)
+12. [Telefonda kullanım](#12-telefonda-kullanım)
 
 ## 1. Başlarken
 
@@ -128,6 +129,11 @@ uzunluğunda N nokta. N, parça kartında veya `+` / `−` ile değişir.
 
   Tekrar **Çıkar** önceki otomatik sonucun yerine geçer; elle çizdiklerin kalır. Kesik çizgiler
   tek parça olarak bulunur; aynı renkteki iki çizgi kesişirse her biri düz devam eder.
+- **Tüm renkleri çıkar…:** karttaki bu düğme, **Görseldeki renkler**den istediklerini işaretlemeni
+  ister (eksen/ızgara olması en olası siyah renk varsayılan olarak kapalıdır) ve her rengi kendi
+  serisine çıkarır; arama alanı, mod ve N etkin serininkilerden alınır. İlerleme "3 / 5" diye
+  görünür, **İptal** ile durdurulur. Sonuç vermeyen renk için seri açılmaz, özette adı geçer.
+  Hepsi **tek geri alma adımıdır**.
 
 ## 8. Dışa aktarma
 
@@ -138,6 +144,15 @@ uzunluğunda N nokta. N, parça kartında veya `+` / `−` ile değişir.
 - **Panoya kopyala** (Excel/Sheets'e yapıştırılır) veya **CSV indir**.
 - Serinin sıralaması parça kartında: **x'e göre** (varsayılan) veya **yol boyunca** (döngüler,
   histerezis için).
+
+- **Örnekleme:** *Eğri boyunca N nokta* (varsayılan) ya da **Belirli x değerlerinde**. İkincisinde
+  x'leri aralık (`0:5:100`, çarpanla `1:*10:10000`) ya da liste (`1, 2, 5, 10`; boşluk, `;` ya da
+  boşluklu virgül ayırır, tek virgül ondalık işaretidir) olarak yaz; tüm seriler ortak x'lerle tek
+  tabloya girer. Eğrinin çizilmediği x'ler boş kalır; eğri x'i birden çok kez kesiyorsa geniş
+  düzende ilk kesişim yazılır, **uzun** düzende hepsi ayrı satır olur. Değerler **eğriden okunur**,
+  dışarı uzatılmaz.
+- **X'te oku:** araç çubuğundaki düğme küçük bir kart açar; bir x yaz, her serinin o x'teki y'si
+  görünür ve tuvalde dikey bir kılavuz çizgisi çıkar.
 
 Dışa aktarma için kalibrasyon gerekir.
 
@@ -174,3 +189,15 @@ kayıttan da silinir.
 - Çakışan işaretçiler tek nokta olarak algılanır.
 - Görsel tarayıcı tarafından okunamıyorsa (nadiren) renk araçları kapanır; elle araçlar çalışır.
 - Tarayıcı depolaması dolarsa "Otomatik kayıt yapılamadı" uyarısı çıkar: projeyi **Kaydet** ile al.
+
+## 12. Telefonda kullanım
+
+- **İki parmak** yakınlaştırır ve kaydırır; ikinci parmak değince o an başlamış çizim/sürükleme
+  iptal olur.
+- **Nokta, Doğru ve Eğri** araçlarında nokta **parmağını kaldırdığın yerde** konur. Parmağın
+  altındaki yer büyüteçte **parmağının üstünde** görünür; kaldırmadan önce kaydırarak ayarla.
+- **Ok tuşları** düğmesi (dokunmatik ekranda açık gelir) ▲▼◀▶ düğmelerini gösterir: seçili nokta ya
+  da kalibrasyon noktası için 1 piksel; **×10** ile 10 piksel.
+- Ekran 800 px'ten darsa seri paneli **☰** düğmesiyle çekmece olarak açılır, kartlar altta açılır,
+  araç çubuğu yana kaydırılır. Dokunmatikte düğmeler ve tutamaklar büyür.
+- Tarayıcının "Ana ekrana ekle" seçeneğiyle uygulama gibi kurulur ve internetsiz çalışır.

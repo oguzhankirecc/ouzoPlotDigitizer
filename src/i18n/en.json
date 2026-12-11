@@ -19,7 +19,9 @@
     "freehand": "Freehand (F)",
     "eyedropper": "Eyedropper (I)",
     "snap": "Snap (G)",
-    "auto": "Auto (A)"
+    "auto": "Auto (A)",
+    "readX": "Read at x",
+    "nudgePad": "Arrow pad"
   },
   "panel": {
     "series": "Series",
@@ -36,7 +38,8 @@
     "rename": "Series name",
     "hidePart": "Hide part {{name}}",
     "showPart": "Show part {{name}}",
-    "deletePart": "Delete part {{name}}"
+    "deletePart": "Delete part {{name}}",
+    "toggle": "Series panel"
   },
   "empty": {
     "hint": "Drop an image here, paste with Ctrl+V, or open one"
@@ -145,7 +148,22 @@
     "csv": "Download CSV",
     "close": "Close",
     "needCalibration": "Calibrate the axes before exporting.",
-    "noData": "There are no points to export."
+    "noData": "There are no points to export.",
+    "sampling": "Sampling",
+    "samplingCurve": "N points along the curve",
+    "samplingX": "At given x values",
+    "xValues": "x values",
+    "xPlaceholder": "0:5:100   or   1, 2, 5, 10",
+    "xHelp": "List: separate with spaces, new lines, ; or a comma plus a space (0,5 = one half). Range: start:step:end (0:5:100); geometric: 1:*10:10000.",
+    "xEmpty": "{{count}} cells have no curve (x is outside the drawn curve): left empty.",
+    "xMultiWide": "{{count}} cells cross x more than once: the first crossing is written. Choose the long table for all of them.",
+    "xMultiLong": "{{count}} cells cross x more than once: each gets its own row.",
+    "x": {
+      "empty": "Type the x values.",
+      "badNumber": "\"{{token}}\" is not a number.",
+      "badRange": "\"{{token}}\" is not a valid range (start:step:end).",
+      "tooMany": "Too many values (at most 10000)."
+    }
   },
   "freehand": {
     "title": "Freehand",
@@ -182,7 +200,8 @@
     "areaCount_one": "{{count}} area",
     "areaCount_other": "{{count}} areas",
     "removeLastArea": "Remove last",
-    "clearAreas": "Clear all"
+    "clearAreas": "Clear all",
+    "runAll": "Extract all colours…"
   },
   "crash": {
     "title": "Something went wrong",
@@ -285,7 +304,7 @@
       },
       "auto": {
         "title": "Auto (A)",
-        "text": "Click the line's colour. Optionally drag to add search areas, rectangles or brush strokes; all of them are searched together. Then press Extract in the card. The result can always be edited by hand."
+        "text": "Click the line's colour. Optionally drag to add search areas: rectangle or brush, several areas are searched together. Then press Extract on the card; \"Extract all colours…\" turns every palette colour into its own series. The result can always be edited by hand."
       },
       "snap": {
         "title": "Snap (G)",
@@ -310,6 +329,10 @@
       "done": {
         "title": "That's it",
         "text": "Press ? or Help for the shortcut list. You can restart the tour from there any time."
+      },
+      "readx": {
+        "title": "Read at x",
+        "text": "Type an x value to see each series' y there, with a vertical guide line on the canvas. For many x values, choose \"At given x values\" sampling in Export (a range like 0:5:100 or a list)."
       }
     }
   },
@@ -319,5 +342,30 @@
     "save": "Save and close",
     "discard": "Close without saving",
     "cancel": "Cancel"
+  },
+  "readx": {
+    "title": "Read at x",
+    "x": "x value",
+    "placeholder": "x = …",
+    "single": "Type one x (use Export for many values)",
+    "none": "— (no curve)"
+  },
+  "extractAll": {
+    "title": "Extract all colours",
+    "body": "Each chosen colour is extracted into a series of its own (search area and mode come from the active series). All of it undoes in one step.",
+    "axisHint": "· may be the axes/grid",
+    "run": "Extract {{count}} colours",
+    "cancel": "Cancel",
+    "progress": "{{done}} / {{total}}",
+    "parts": "{{count}} parts",
+    "missed": "No result for this colour: no series made",
+    "noneFound": "No colour gave a result."
+  },
+  "nudge": {
+    "title": "Arrow pad",
+    "up": "Up",
+    "down": "Down",
+    "left": "Left",
+    "right": "Right"
   }
 }

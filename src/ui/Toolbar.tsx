@@ -11,6 +11,10 @@ export function Toolbar(props: { onOpen: () => void }) {
   const setTool = useApp(s => s.setTool);
   const snapEnabled = useApp(s => s.snapEnabled);
   const toggleSnap = useApp(s => s.toggleSnap);
+  const nudgePad = useApp(s => s.nudgePad);
+  const setNudgePad = useApp(s => s.setNudgePad);
+  const readXOpen = useApp(s => s.readXOpen);
+  const setReadXOpen = useApp(s => s.setReadXOpen);
   return (
     <div className="toolbar" role="toolbar">
       <button type="button" disabled={!hasImage} data-tour="select" aria-pressed={tool === 'select'} onClick={() => setTool('select')}>{t('toolbar.select')}</button>
@@ -23,6 +27,8 @@ export function Toolbar(props: { onOpen: () => void }) {
       <button type="button" disabled={!hasImage} data-tour="eyedropper" aria-pressed={tool === 'eyedropper'} onClick={() => setTool('eyedropper')}>{t('toolbar.eyedropper')}</button>
       <button type="button" disabled={!hasImage} data-tour="auto" aria-pressed={tool === 'auto'} onClick={() => setTool('auto')}>{t('toolbar.auto')}</button>
       <button type="button" disabled={!hasImage} data-tour="snap" aria-pressed={snapEnabled} onClick={toggleSnap}>{t('toolbar.snap')}</button>
+      <button type="button" disabled={!hasImage} data-tour="readx" aria-pressed={readXOpen} onClick={() => setReadXOpen(!readXOpen)}>{t('toolbar.readX')}</button>
+      <button type="button" disabled={!hasImage} aria-pressed={nudgePad} onClick={() => setNudgePad(!nudgePad)}>{t('toolbar.nudgePad')}</button>
       <span className="toolbar-sep" />
       <button type="button" data-tour="open" onClick={props.onOpen}>{t('toolbar.open')}</button>
       <span className="toolbar-sep" />

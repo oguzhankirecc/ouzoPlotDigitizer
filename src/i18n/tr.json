@@ -19,7 +19,9 @@
     "freehand": "Serbest (F)",
     "eyedropper": "Damlalık (I)",
     "snap": "Snap (G)",
-    "auto": "Otomatik (A)"
+    "auto": "Otomatik (A)",
+    "readX": "X'te oku",
+    "nudgePad": "Ok tuşları"
   },
   "panel": {
     "series": "Seriler",
@@ -36,7 +38,8 @@
     "rename": "Seri adı",
     "hidePart": "{{name}} parçasını gizle",
     "showPart": "{{name}} parçasını göster",
-    "deletePart": "{{name}} parçasını sil"
+    "deletePart": "{{name}} parçasını sil",
+    "toggle": "Seri paneli"
   },
   "empty": {
     "hint": "Görseli buraya sürükle, Ctrl+V ile yapıştır veya aç"
@@ -145,7 +148,22 @@
     "csv": "CSV indir",
     "close": "Kapat",
     "needCalibration": "Dışa aktarmak için önce eksenleri kalibre et.",
-    "noData": "Dışa aktarılacak nokta yok."
+    "noData": "Dışa aktarılacak nokta yok.",
+    "sampling": "Örnekleme",
+    "samplingCurve": "Eğri boyunca N nokta",
+    "samplingX": "Belirli x değerlerinde",
+    "xValues": "x değerleri",
+    "xPlaceholder": "0:5:100   ya da   1, 2, 5, 10",
+    "xHelp": "Liste: boşluk, satır, ; ya da boşluklu virgülle ayır (0,5 = yarım). Aralık: başlangıç:adım:bitiş (0:5:100); çarpanla: 1:*10:10000.",
+    "xEmpty": "{{count}} hücrede eğri yok (x çizilen eğrinin dışında): boş bırakıldı.",
+    "xMultiWide": "{{count}} hücrede eğri x'i birden çok kez kesiyor: ilk kesişim yazıldı. Hepsi için Uzun tabloyu seç.",
+    "xMultiLong": "{{count}} hücrede eğri x'i birden çok kez kesiyor: hepsi ayrı satır.",
+    "x": {
+      "empty": "x değerlerini yaz.",
+      "badNumber": "\"{{token}}\" sayı değil.",
+      "badRange": "\"{{token}}\" geçerli bir aralık değil (başlangıç:adım:bitiş).",
+      "tooMany": "Çok fazla değer (en çok 10000)."
+    }
   },
   "freehand": {
     "title": "Serbest çizim",
@@ -182,7 +200,8 @@
     "areaCount_one": "{{count}} alan",
     "areaCount_other": "{{count}} alan",
     "removeLastArea": "Sonuncuyu sil",
-    "clearAreas": "Tümünü temizle"
+    "clearAreas": "Tümünü temizle",
+    "runAll": "Tüm renkleri çıkar…"
   },
   "crash": {
     "title": "Beklenmeyen bir hata oldu",
@@ -285,7 +304,7 @@
       },
       "auto": {
         "title": "Otomatik (A)",
-        "text": "Çizginin rengine tıkla. İstersen sürükleyerek arama alanları ekle: dikdörtgen ya da fırça, birden çok alan birlikte aranır. Sonra karttaki Çıkar'a bas. Sonuç her zaman elle düzenlenebilir."
+        "text": "Çizginin rengine tıkla. İstersen sürükleyerek arama alanları ekle: dikdörtgen ya da fırça, birden çok alan birlikte aranır. Sonra karttaki Çıkar'a bas; \"Tüm renkleri çıkar…\" damlalıktaki her rengi ayrı seriye çıkarır. Sonuç her zaman elle düzenlenebilir."
       },
       "snap": {
         "title": "Snap (G)",
@@ -310,6 +329,10 @@
       "done": {
         "title": "Hepsi bu",
         "text": "Kısayol listesi için ? tuşuna ya da Yardım'a bas. Turu oradan istediğin zaman yeniden başlatabilirsin."
+      },
+      "readx": {
+        "title": "X'te oku",
+        "text": "Bir x değeri yaz; her serinin o x'teki y'sini görürsün, tuvalde de dikey bir kılavuz çizgisi çıkar. Çok sayıda x için Dışa aktar'da \"Belirli x değerlerinde\" örneklemeyi seç (0:5:100 gibi aralık ya da liste)."
       }
     }
   },
@@ -319,5 +342,30 @@
     "save": "Kaydet ve kapat",
     "discard": "Kaydetmeden kapat",
     "cancel": "Vazgeç"
+  },
+  "readx": {
+    "title": "X'te oku",
+    "x": "x değeri",
+    "placeholder": "x = …",
+    "single": "Tek bir x yaz (çok değer için Dışa aktar)",
+    "none": "— (eğri yok)"
+  },
+  "extractAll": {
+    "title": "Tüm renkleri çıkar",
+    "body": "Seçili renklerin her biri kendi serisine çıkarılır (arama alanı ve mod, etkin serinin ayarlarından). Hepsi tek adımda geri alınır.",
+    "axisHint": "· eksen/ızgara olabilir",
+    "run": "{{count}} rengi çıkar",
+    "cancel": "İptal",
+    "progress": "{{done}} / {{total}}",
+    "parts": "{{count}} parça",
+    "missed": "Bu renkte sonuç yok: seri açılmadı",
+    "noneFound": "Hiçbir renkte sonuç çıkmadı."
+  },
+  "nudge": {
+    "title": "Ok tuşları",
+    "up": "Yukarı",
+    "down": "Aşağı",
+    "left": "Sola",
+    "right": "Sağa"
   }
 }

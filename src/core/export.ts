@@ -77,13 +77,13 @@ export function seriesDataPoints(p: Project, seriesId: string): Vec2[] {
   return data;
 }
 
-function formatNumber(v: number, digits: number, decimal: '.' | ','): string {
+export function formatNumber(v: number, digits: number, decimal: '.' | ','): string {
   let s = v.toFixed(digits);
   if (Number(s) === 0) s = s.replace('-', '');
   return decimal === '.' ? s : s.replace('.', ',');
 }
 
-function quote(cell: string, delimiter: string): string {
+export function quote(cell: string, delimiter: string): string {
   return cell.includes(delimiter) || cell.includes('"') || /[\r\n]/.test(cell)
     ? `"${cell.replace(/"/g, '""')}"`
     : cell;
