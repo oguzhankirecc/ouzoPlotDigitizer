@@ -1,7 +1,9 @@
+import { useState } from 'react';
 import { useTranslation } from 'react-i18next';
 import { DEFAULT_EXTRACT_N } from '../core/detect';
 import type { ExtractMode } from '../core/types';
 import { BRUSH_MAX, BRUSH_MIN, useApp } from '../state/store';
+import { ExtractAllDialog } from './ExtractAllDialog';
 import { NInput } from './PartCard';
 
 /** Auto extraction of the active series' line colour: mode, N, search area, run. */
@@ -19,6 +21,8 @@ export function AutoCard() {
   const brushSize = useApp(s => s.brushSize);
   const setBrushSize = useApp(s => s.setBrushSize);
   const extract = useApp(s => s.extract);
+  const hasPalette = useApp(s => s.palette.length > 0);
+  const [allOpen, setAllOpen] = useState(false);
   if (tool !== 'auto') return null;
   const mode = detect?.mode ?? 'curve';
   const n = detect?.n ?? DEFAULT_EXTRACT_N;
@@ -60,6 +64,8 @@ export function AutoCard() {
         {count > 0 && <button type="button" className="link" onClick={clearAreas}>{t('auto.clearAreas')}</button>}
       </div>
       <button type="button" className="primary" disabled={!detect} onClick={() => { void extract(); }}>{t('auto.run')}</button>
+      <button type="button" disabled={!hasPalette} onClick={() => setAllOpen(true)}>{t('auto.runAll')}</button>
+      {allOpen && <ExtractAllDialog onClose={() => setAllOpen(false)} />}
       {result && <p className="muted" role="status">{result.count > 0 ? t('auto.added', { count: result.count }) : t('auto.none')}</p>}
       <p className="muted hint">{t('auto.hint')}</p>
     </section>

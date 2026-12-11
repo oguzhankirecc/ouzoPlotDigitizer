@@ -198,7 +198,8 @@
     "areaCount_one": "{{count}} alan",
     "areaCount_other": "{{count}} alan",
     "removeLastArea": "Sonuncuyu sil",
-    "clearAreas": "Tümünü temizle"
+    "clearAreas": "Tümünü temizle",
+    "runAll": "Tüm renkleri çıkar…"
   },
   "crash": {
     "title": "Beklenmeyen bir hata oldu",
@@ -342,5 +343,16 @@
     "placeholder": "x = …",
     "single": "Tek bir x yaz (çok değer için Dışa aktar)",
     "none": "— (eğri yok)"
+  },
+  "extractAll": {
+    "title": "Tüm renkleri çıkar",
+    "body": "Seçili renklerin her biri kendi serisine çıkarılır (arama alanı ve mod, etkin serinin ayarlarından). Hepsi tek adımda geri alınır.",
+    "axisHint": "· eksen/ızgara olabilir",
+    "run": "{{count}} rengi çıkar",
+    "cancel": "İptal",
+    "progress": "{{done}} / {{total}}",
+    "parts": "{{count}} parça",
+    "missed": "Bu renkte sonuç yok: seri açılmadı",
+    "noneFound": "Hiçbir renkte sonuç çıkmadı."
   }
 }

@@ -198,7 +198,8 @@
     "areaCount_one": "{{count}} area",
     "areaCount_other": "{{count}} areas",
     "removeLastArea": "Remove last",
-    "clearAreas": "Clear all"
+    "clearAreas": "Clear all",
+    "runAll": "Extract all colours…"
   },
   "crash": {
     "title": "Something went wrong",
@@ -342,5 +343,16 @@
     "placeholder": "x = …",
     "single": "Type one x (use Export for many values)",
     "none": "— (no curve)"
+  },
+  "extractAll": {
+    "title": "Extract all colours",
+    "body": "Each chosen colour is extracted into a series of its own (search area and mode come from the active series). All of it undoes in one step.",
+    "axisHint": "· may be the axes/grid",
+    "run": "Extract {{count}} colours",
+    "cancel": "Cancel",
+    "progress": "{{done}} / {{total}}",
+    "parts": "{{count}} parts",
+    "missed": "No result for this colour: no series made",
+    "noneFound": "No colour gave a result."
   }
 }

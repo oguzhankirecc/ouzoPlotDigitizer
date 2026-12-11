@@ -7,7 +7,7 @@ import {
   CAL_SLOTS, draftFromCalibration, parseNumber, draftToCalibration, emptyDraft, nextSlot, type CalDraft, type CalSlot,
 } from '../core/calibrationDraft';
 import {
-  addPart, addSeries as addSeriesCmd, appendPoint, deletePart, deleteSeries as deleteSeriesCmd, deleteVertices,
+  addPart, addSeries as addSeriesCmd, addSeriesWithParts, appendPoint, deletePart, deleteSeries as deleteSeriesCmd, deleteVertices,
   insertControl, joinEnds, movePoints, replaceControls, reversePart, setDetached, setSeriesDetect, replaceExtracted, setJointKind, setOrder, setPointPosition, splitJoint, sameCalibration, setCalibration, setN, setSeriesLocked as setSeriesLockedCmd,
   setSeriesProps as setSeriesPropsCmd, setPartHidden as setPartHiddenCmd,
 } from '../core/commands';
@@ -27,7 +27,7 @@ import { vertexPosition } from '../core/vertices';
 import { MAX_DIGITS } from '../core/export';
 import { hasWork } from '../core/project';
 import { createProject, createSeries, lineOf, pointsOf, splineOf } from '../core/model';
-import type { AxisScale, EndName, ExportSettings, ExtractMode, JointKind, PointRef, Project, ProjectImage, Series, SortOrder, Vec2 } from '../core/types';
+import type { AxisScale, EndName, ExportSettings, ExtractMode, JointKind, PointRef, Project, Part, ProjectImage, Series, SortOrder, Vec2 } from '../core/types';
 import {
   combineSelection, EMPTY_SELECTION, pruneSelection, selectionParts, selectionRefs, type PartKey, type Selection,
 } from './selection';
@@ -122,6 +122,17 @@ export interface AppState {
   extract(): Promise<void>;
   /** Parts the last extraction made, and the project it left (the message shows while that is current). */
   extractResult: { count: number; present: Project } | null;
+  /**
+   * Extracts every colour in `colors` into a series of its own (search area, mode and N from the active
+   * series, else the defaults), one after another; all of them are one undo step. Colours that find
+   * nothing get no series.
+   */
+  extractAll(colors: Rgb[]): Promise<void>;
+  /** Progress of a running extractAll (null when none runs), and what the last one made or missed. */
+  extractAllProgress: { done: number; total: number } | null;
+  cancelExtractAll(): void;
+  extractAllResult: { added: { name: string; color: string; count: number }[]; missed: string[] } | null;
+  clearExtractAllResult(): void;
   /** How many pixels the last mask answer matched; null before the first one. */
   maskCount: number | null;
   /** Pixels matching the active series' line colour, or null when there is none. */
@@ -282,6 +293,7 @@ export function createAppStore(deps: StoreDeps): StoreApi<AppState> {
     let lastStroke: { points: Vec2[]; key: PartKey; present: Project } | null = null;
     /** Points of the half-drawn line or curve taken back with undo, newest last; redo puts them back. */
     let drawingRedo: Vec2[] = [];
+    let allRun: { cancelled: boolean } | null = null;
 
     const commit = (fn: (p: Project) => Project) => {
       const history = apply(get().history, fn);
@@ -387,6 +399,8 @@ export function createAppStore(deps: StoreDeps): StoreApi<AppState> {
       tourStep: null,
       setTourStep(step) { set({ tourStep: step }); },
       extractResult: null,
+      extractAllProgress: null,
+      extractAllResult: null,
 
       toggleSnap() { set({ snapEnabled: !get().snapEnabled }); },
       snapAt(pt, radius, seriesId) {
@@ -489,6 +503,44 @@ export function createAppStore(deps: StoreDeps): StoreApi<AppState> {
           extractResult: { count: parts.length, present: get().history.present },
         });
       },
+      async extractAll(colors) {
+        const pixels = get().pixels;
+        if (!pixels) { set({ error: 'error.noPixels' }); return; }
+        if (colors.length === 0 || get().extractAllProgress) return;
+        const base = get().history.present.series.find(q => q.id === get().activeSeriesId)?.detect;
+        const shared = {
+          tolerance: base?.tolerance ?? DEFAULT_TOLERANCE, areas: base?.areas ?? [], mode: base?.mode ?? ('curve' as const), n: base?.n ?? DEFAULT_EXTRACT_N,
+        };
+        const run = { cancelled: false };
+        allRun = run;
+        set({ extractAllProgress: { done: 0, total: colors.length }, extractAllResult: null });
+        const found: { color: string; parts: Part[] }[] = [];
+        const missed: string[] = [];
+        for (const c of colors) {
+          const r = await engine.extract({ color: c, tolerance: shared.tolerance, areas: shared.areas, mode: shared.mode, n: shared.n });
+          if (run.cancelled || get().pixels !== pixels) break;
+          const parts = r ? r.parts.map(pts => (r.kind === 'splines' ? splineOf(pts) : pointsOf(pts))) : [];
+          if (parts.length === 0) missed.push(toHex(c)); else found.push({ color: toHex(c), parts });
+          set({ extractAllProgress: { done: found.length + missed.length, total: colors.length } });
+        }
+        allRun = null;
+        set({ extractAllProgress: null });
+        if (run.cancelled || get().pixels !== pixels) return;
+        const added: { name: string; color: string; count: number }[] = [];
+        if (found.length > 0) {
+          commit(p => found.reduce((acc, f) => {
+            const idx = acc.series.length;
+            const s = createSeries(seriesName(idx + 1), PALETTE[idx % PALETTE.length]);
+            added.push({ name: s.name, color: f.color, count: f.parts.length });
+            return addSeriesWithParts(acc, { ...s, detect: { color: f.color, tolerance: shared.tolerance, areas: shared.areas, mode: shared.mode, n: shared.n } }, f.parts);
+          }, p));
+          const last = get().history.present.series[get().history.present.series.length - 1];
+          set({ activeSeriesId: last.id, selection: { parts: last.parts.map(q => ({ seriesId: last.id, partId: q.id })), vertices: [] } });
+        }
+        set({ extractAllResult: { added, missed } });
+      },
+      cancelExtractAll() { if (allRun) allRun.cancelled = true; },
+      clearExtractAllResult() { set({ extractAllResult: null }); },
       async requestMask() {
         const { pixels, activeSeriesId } = get();
         const detect = get().history.present.series.find(q => q.id === activeSeriesId)?.detect;
@@ -593,6 +645,8 @@ export function createAppStore(deps: StoreDeps): StoreApi<AppState> {
           palette: [],
           maskCount: null,
           extractResult: null,
+          extractAllProgress: null,
+          extractAllResult: null,
           viewport: { scale: 1, offsetX: 0, offsetY: 0 },
           cursor: null,
           focus: null,
