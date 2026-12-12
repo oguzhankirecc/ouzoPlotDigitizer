@@ -287,7 +287,7 @@
       },
       "point": {
         "title": "Nokta (P)",
-        "text": "Her tık bir veri noktası koyar. Var olan bir noktaya tıklarsan yenisi konmaz, o nokta seçilir; sürükleyerek ya da ok tuşlarıyla düzeltebilirsin."
+        "text": "Her tık bir veri noktası koyar; yeni nokta seçili gelir, ok tuşlarıyla hemen düzeltebilirsin. Var olan noktaları seçip sürüklemek için Seç (V) aracına geç."
       },
       "line": {
         "title": "Doğru (L)",

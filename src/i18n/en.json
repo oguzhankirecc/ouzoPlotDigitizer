@@ -287,7 +287,7 @@
       },
       "point": {
         "title": "Point (P)",
-        "text": "Each click adds a data point. Clicking an existing point selects it instead of adding a new one, so you can drag it or nudge it with the arrow keys."
+        "text": "Each click adds a data point; the new point is selected, so the arrow keys can fine-tune it right away. To select and drag existing points, switch to Select (V)."
       },
       "line": {
         "title": "Line (L)",

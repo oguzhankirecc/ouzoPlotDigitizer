@@ -77,13 +77,14 @@ aktarmaya girer (gizli seri gibi). Silme Ctrl+Z ile geri alınır.
 
 | Araç | Kullanım |
 |---|---|
-| **Nokta (P)** | Her tık bir nokta ekler ve yalnız onu seçer (ok tuşları onu kaydırır). Var olan bir noktaya tıklamak yeni nokta koymaz, onu seçer; sürükleyerek taşırsın. |
+| **Nokta (P)** | Her tık bir nokta ekler ve yalnız onu seçer (ok tuşları onu kaydırır). |
 | **Doğru (L)** | İki tık (veya bas-sürükle-bırak) bir doğru parçası çizer. |
 | **Eğri (S)** | Tıklarla kontrol noktaları; son noktaya tekrar tıkla veya **Enter** ile bitir, **Esc** iptal. Çizim sürerken **Ctrl+Z** son tıkı geri alır. |
 | **Serbest (F)** | Basılı tutup çiz; bırakınca eğriye oturtulur. **Yumuşatma** kaydırıcısı kontrol noktası sayısını belirler ve son çizimi yeniden oturtur. |
 
-Doğru ve Eğri araçlarında, çizim başlamamışken var olan bir noktaya basmak da onu seçer ve
-sürüklemeyi sağlar; çizim sürerken her tık çizime aittir.
+Çizim araçları var olan bir noktanın üstünde de çizer: doğru ya da eğri başka bir parçanın
+noktasından başlatılabilir (Snap açıkken oraya oturur). Var olan noktaları ve kontrolleri seçmek,
+sürüklemek, ok tuşlarıyla kaydırmak için **Seç (V)** aracına geç.
 
 Doğru ve eğri parçalarının veri noktaları **N** ile belirlenir: parça boyunca eşit yay
 uzunluğunda N nokta. N, parça kartında veya `+` / `−` ile değişir.

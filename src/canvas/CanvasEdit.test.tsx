@@ -21,47 +21,41 @@ async function setup(tool: Tool) {
 
 const near = (p: Vec2) => expect.objectContaining({ x: expect.closeTo(p.x, 6), y: expect.closeTo(p.y, 6) });
 
-describe('çizim araçlarında var olan noktayı düzenleme', () => {
-  test('nokta aracı: var olan noktaya tıklama yeni nokta koymaz, onu seçer', async () => {
-    const t = await setup('point');
-    t.click({ x: 100, y: 100 });
-    t.click({ x: 500, y: 300 });
-    const n = t.store.getState().history.past.length;
-    t.click({ x: 101, y: 101 });
-    expect((t.parts()[0] as PointsPart).points).toHaveLength(2);
-    expect(t.store.getState().history.past).toHaveLength(n);
-    expect(t.store.getState().selection.vertices).toEqual([expect.objectContaining({ kind: 'point', index: 0 })]);
-  });
-
-  test('nokta aracı: var olan noktayı sürüklemek onu taşır (tek adım); sonra tık aynı parçaya ekler', async () => {
-    const t = await setup('point');
-    t.click({ x: 100, y: 100 });
-    t.click({ x: 500, y: 300 });
-    const n = t.store.getState().history.past.length;
-    t.down({ x: 100, y: 100 });
-    t.move({ x: 150, y: 140 });
-    t.up({ x: 200, y: 180 });
-    expect((t.parts()[0] as PointsPart).points).toEqual([near({ x: 200, y: 180 }), near({ x: 500, y: 300 })]);
-    expect(t.store.getState().history.past).toHaveLength(n + 1);
-    t.click({ x: 800, y: 600 });
-    expect(t.parts()).toHaveLength(1);
-    expect((t.parts()[0] as PointsPart).points).toHaveLength(3);
-  });
-
-  test('eğri aracı: boştayken kontrol noktasına basmak onu düzenler; çizim sürerken tık çizime gider', async () => {
+describe('çizim araçları var olan noktanın üstünde de çizer (düzenleme Seç aracında)', () => {
+  test('eğri aracı: başka bir eğrinin kontrol noktasına basmak yeni eğriyi oradan başlatır', async () => {
     const t = await setup('spline');
     for (const p of [{ x: 100, y: 700 }, { x: 500, y: 300 }, { x: 900, y: 600 }]) t.click(p);
     t.click({ x: 901, y: 601 });
-    expect((t.parts()[0] as SplinePart).controls).toHaveLength(3);
-    t.down({ x: 500, y: 300 });
-    t.move({ x: 520, y: 250 });
-    t.up({ x: 520, y: 200 });
-    expect((t.parts()[0] as SplinePart).controls[1]).toEqual(near({ x: 520, y: 200 }));
     expect(t.store.getState().drawing).toBeNull();
-    // Yeni çizim başlayınca var olan noktaya tık da çizime eklenir.
+    const before = (t.parts()[0] as SplinePart).controls;
+    t.click({ x: 900, y: 600 });
+    expect(t.store.getState().drawing).toEqual({ tool: 'spline', points: [near({ x: 900, y: 600 })] });
+    expect((t.parts()[0] as SplinePart).controls).toEqual(before);
+    expect(t.store.getState().selection.vertices).toEqual([]);
+  });
+
+  test('doğru aracı: bir eğrinin noktasından doğru başlar', async () => {
+    const t = await setup('spline');
+    for (const p of [{ x: 100, y: 700 }, { x: 500, y: 300 }, { x: 900, y: 600 }]) t.click(p);
+    t.click({ x: 901, y: 601 });
+    act(() => t.store.getState().setTool('line'));
+    t.click({ x: 500, y: 300 });
+    t.click({ x: 700, y: 100 });
+    expect(t.parts()).toHaveLength(2);
+    expect(t.parts()[1]).toMatchObject({ type: 'line', ends: [near({ x: 500, y: 300 }), near({ x: 700, y: 100 })] });
+  });
+
+  test('nokta aracı: var olan noktanın üstüne tık yine nokta koyar; seçip sürüklemek Seç aracında', async () => {
+    const t = await setup('point');
     t.click({ x: 100, y: 100 });
-    t.click({ x: 520, y: 200 });
-    expect(t.store.getState().drawing).toEqual({ tool: 'spline', points: [near({ x: 100, y: 100 }), near({ x: 520, y: 200 })] });
+    t.click({ x: 500, y: 300 });
+    t.click({ x: 140, y: 100 });
+    expect((t.parts()[0] as PointsPart).points).toHaveLength(3);
+    act(() => t.store.getState().setTool('select'));
+    t.down({ x: 500, y: 300 });
+    t.move({ x: 520, y: 320 });
+    t.up({ x: 600, y: 400 });
+    expect((t.parts()[0] as PointsPart).points[1]).toEqual(near({ x: 600, y: 400 }));
   });
 });
 

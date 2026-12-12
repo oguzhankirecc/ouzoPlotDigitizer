@@ -249,12 +249,8 @@ export function CanvasView() {
       e.currentTarget.setPointerCapture?.(e.pointerId);
       return;
     }
-    // A drawing tool pressed on an existing point edits it instead of adding one (lines and curves
-    // only between shapes: while one is being drawn, every click belongs to it).
-    if (s.tool === 'point' || ((s.tool === 'line' || s.tool === 'spline') && !s.drawing)) {
-      const hit = hitTest(s.history.present, s.viewport, screen);
-      if (hit?.kind === 'vertex') { startMove(e, hit, screen, img); return; }
-    }
+    // Drawing tools always draw, even on an existing point (a line or curve can start on another
+    // one's end); points are selected and edited in the select tool.
     // A finger can still turn into a pinch, so on touch the point is placed when it lifts.
     if (e.pointerType === 'touch' && (s.tool === 'point' || s.tool === 'spline' || s.tool === 'line')) {
       gesture.current = { type: 'tap', start: screen };

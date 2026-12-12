@@ -78,13 +78,14 @@ exported (like a hidden series). Ctrl+Z brings a deleted part back.
 
 | Tool | Use |
 |---|---|
-| **Point (P)** | Each click adds a point and selects only that point (the arrow keys move it). Clicking an existing point selects it instead of adding one; drag it to move it. |
+| **Point (P)** | Each click adds a point and selects only that point (the arrow keys move it). |
 | **Line (L)** | Two clicks (or press-drag-release) draw a line segment. |
 | **Curve (S)** | Clicks place control points; click the last one again or press **Enter** to finish, **Esc** cancels. While drawing, **Ctrl+Z** takes back the last click. |
 | **Freehand (F)** | Hold and draw; on release it becomes a curve. The **Smoothing** slider sets how many control points it keeps and refits the last stroke. |
 
-In the Line and Curve tools, pressing an existing point before a shape is started also selects
-and drags it; while a shape is being drawn, every click belongs to it.
+Drawing tools always draw, also on top of an existing point: a line or curve can start on another
+part's point (it snaps there when Snap is on). To select, drag or nudge existing points and
+controls, switch to **Select (V)**.
 
 Lines and curves give **N** data points, evenly spaced by arc length. Change N in the part card
 or with `+` / `−`.
