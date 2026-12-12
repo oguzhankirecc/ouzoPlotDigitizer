@@ -48,22 +48,30 @@ await run(async ({ browser }) => {
   await page.keyboard.press('Control+z');
   ok('sürükleme tek adımda geri alındı', Math.abs((await saved()).calibration.y.p2.y - 100) < 0.01);
 
-  // ── Nokta aracında var olan nokta ──
+  // ── Çizim araçları hep çizer; düzenleme Seç aracında ──
   await t.tool('Nokta (P)');
   await t.click(300, 300);
   await t.click(500, 400);
-  await t.click(300, 300);
   const pts = () => saved().then(p => p.series[0].parts[0].points);
-  ok('var olan noktaya tıklama yeni nokta koymadı', (await pts()).length === 2);
   await page.keyboard.press('ArrowDown');
   await page.keyboard.press('ArrowDown');
-  const after = await pts();
-  ok('ok tuşu yalnız tıklanan noktayı kaydırdı', after[0].y > 300.5 && Math.abs(after[1].y - 400) < 0.5, JSON.stringify(after));
-  await t.drag([500, 400], [600, 450]);
+  let after = await pts();
+  ok('yeni konan nokta seçili: ok tuşu onu kaydırdı', after[1].y > 400.5 && Math.abs(after[0].y - 300) < 0.5, JSON.stringify(after));
+  await t.click(300, 300);
+  ok('nokta aracında var olan noktanın üstüne tık yeni nokta koydu', (await pts()).length === 3);
+  await page.keyboard.press('Control+z');
+  await t.tool('Seç (V)');
+  await t.drag([300, 300], [350, 320]);
   const moved = await pts();
-  ok('nokta aracıyla nokta sürüklenerek taşındı', Math.abs(moved[1].x - 600) < 1.5 && moved.length === 2, JSON.stringify(moved));
+  ok('Seç aracında nokta sürüklenerek taşındı', Math.abs(moved[0].x - 350) < 1.5 && moved.length === 2, JSON.stringify(moved));
+  await t.tool('Doğru (L)');
+  await t.click(350, 320);
   await t.click(700, 200);
-  ok('sonraki tık aynı parçaya eklendi', (await pts()).length === 3);
+  const parts = (await saved()).series[0].parts;
+  ok('doğru var olan noktanın üstünden başladı', parts.length === 2 && parts[1].type === 'line' && Math.abs(parts[1].ends[0].x - 350) < 3, JSON.stringify(parts[1]));
+  await page.keyboard.press('Control+z');
+  await t.tool('Seç (V)');
+  await page.keyboard.press('Escape');
 
   // ── Nokta nokta geri alma: eğri ──
   await t.tool('Eğri (S)');
