@@ -366,6 +366,11 @@
     "up": "Yukarı",
     "down": "Aşağı",
     "left": "Sola",
-    "right": "Sağa"
+    "right": "Sağa",
+    "hint": "Önce bir nokta seç"
+  },
+  "sheet": {
+    "collapse": "Kartları küçült",
+    "expand": "Kartları aç"
   }
 }

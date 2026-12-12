@@ -1,3 +1,4 @@
+import { SheetHandle } from './SheetHandle';
 import { useTranslation } from 'react-i18next';
 import {
   draftToCalibration, nextSlot, type CalDraft, type CalIssue, type CalSlot,
@@ -65,6 +66,7 @@ export function CalibrationCard() {
 
   return (
     <section className="cal-card" data-testid="cal-card" aria-label={t('cal.title')}>
+      <SheetHandle />
       <h2>{t('cal.title')}</h2>
       <p className="cal-hint">{next ? t('cal.place', { slot: label(next) }) : t('cal.adjust')}</p>
       {axis('x')}

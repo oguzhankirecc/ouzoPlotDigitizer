@@ -196,8 +196,11 @@ kayıttan da silinir.
   iptal olur.
 - **Nokta, Doğru ve Eğri** araçlarında nokta **parmağını kaldırdığın yerde** konur. Parmağın
   altındaki yer büyüteçte **parmağının üstünde** görünür; kaldırmadan önce kaydırarak ayarla.
-- **Ok tuşları** düğmesi (dokunmatik ekranda açık gelir) ▲▼◀▶ düğmelerini gösterir: seçili nokta ya
-  da kalibrasyon noktası için 1 piksel; **×10** ile 10 piksel.
+- **Ok tuşları** (dokunmatik ekranda hep açık; araç çubuğundaki **Ok tuşları** düğmesiyle kapatılır)
+  sağ üstte ▲▼◀▶ olarak durur: seçili nokta ya da kalibrasyon noktası için 1 piksel, **×10** ile 10
+  piksel. Yeni koyduğun nokta kendiliğinden seçilir; seçim yokken tuşlar soluktur.
 - Ekran 800 px'ten darsa seri paneli **☰** düğmesiyle çekmece olarak açılır, kartlar altta açılır,
-  araç çubuğu yana kaydırılır. Dokunmatikte düğmeler ve tutamaklar büyür.
+  araç çubuğu yana kaydırılır (sağa doğru kaydır: Damlalık, Otomatik, X'te oku…). Kartların üstündeki
+  **Kartları küçült** yalnız başlıklarını bırakır, görsel ortaya çıkar. Dokunmatikte düğmeler ve
+  tutamaklar büyür, kısayol harfleri gizlenir.
 - Tarayıcının "Ana ekrana ekle" seçeneğiyle uygulama gibi kurulur ve internetsiz çalışır.

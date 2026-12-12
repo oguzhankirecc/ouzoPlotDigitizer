@@ -138,18 +138,22 @@ canvas:focus-visible { outline-offset: -3px; }
 .xall-color .swatch, .xall-list .swatch { width: 16px; height: 16px; border-radius: 3px; flex: none; border: 1px solid rgba(0,0,0,.2); }
 
 /* On-screen arrow pad (touch). */
-.nudge-pad { position: absolute; right: 12px; bottom: 16px; display: grid; grid-template-columns: repeat(3, 44px); grid-template-rows: repeat(3, 44px); gap: 4px; z-index: 5; }
+.nudge-pad { position: absolute; right: 12px; bottom: 16px; display: grid; grid-template-columns: repeat(3, 44px); grid-template-rows: repeat(3, 44px) auto; gap: 4px; z-index: 5; }
 .nudge-pad button { padding: 0; font-size: 18px; }
 .nudge-up { grid-column: 2; grid-row: 1; }
 .nudge-left { grid-column: 1; grid-row: 2; }
 .nudge-right { grid-column: 3; grid-row: 2; }
 .nudge-down { grid-column: 2; grid-row: 3; }
 .nudge-fast { grid-column: 2; grid-row: 2; font-size: 13px; }
+.nudge-pad button:not(:disabled) { box-shadow: 0 2px 8px rgba(0,0,0,.18); }
+.nudge-hint { grid-column: 1 / -1; grid-row: 4; font-size: 11px; text-align: center; background: rgba(255,255,255,.92); border-radius: 4px; padding: 2px 4px; color: var(--mute); }
+.sheet-handle { display: none; }
 .nudge-fast[aria-pressed="true"] { background: var(--accent, #1971c2); color: #fff; }
 
 /* Touch screens: bigger targets. */
 .menu-btn { display: none; }
 @media (pointer: coarse) {
+  .toolbar .key { display: none; }
   button, select, input[type="text"], input[type="number"] { min-height: 40px; }
   .series-row button.icon, .toolbar button { min-width: 40px; }
   .palette-swatch { width: 32px; height: 32px; }
@@ -160,7 +164,25 @@ canvas:focus-visible { outline-offset: -3px; }
   .shell { grid-template-columns: minmax(0, 1fr); width: 100vw; overflow: hidden; }
   .topbar { overflow-x: auto; gap: 6px; padding: 0 6px; }
   .topbar > * { flex: none; white-space: nowrap; }
-  .tagline { display: none; }
+  .tagline, .topbar h1 { display: none; }
+  .toolbar .key { display: none; }
+  .toolbar { -webkit-mask-image: linear-gradient(90deg, #000 85%, transparent); mask-image: linear-gradient(90deg, #000 85%, transparent); padding-right: 24px; }
+  /* Bottom cards: a handle folds them to their titles so the image stays visible. */
+  .sheet-handle { display: block; width: 100%; min-height: 32px; padding: 2px; margin: 0 0 4px; font-size: 12px; color: var(--mute); background: var(--panel); border-style: dashed; }
+  .side-cards:not(:has(> section)) > .sheet-handle { display: none; }
+  .sheets-collapsed .cal-card > :not(h2):not(.sheet-handle):not(.cal-hint),
+  .sheets-collapsed .side-cards > section > :not(h2) { display: none; }
+  .sheets-collapsed .side-cards { flex-direction: row; flex-wrap: wrap; }
+  .sheets-collapsed .side-cards > .sheet-handle { flex-basis: 100%; }
+  .sheets-collapsed .side-cards > section { width: auto; flex: 1 1 auto; padding: 4px 10px; }
+  .sheets-collapsed .side-cards > section h2, .sheets-collapsed .cal-card h2 { margin: 0; }
+  /* Compact calibration: the two axes side by side, without the placed/not placed text. */
+  .cal-card { display: grid; grid-template-columns: 1fr 1fr; column-gap: 8px; padding: 8px 10px; }
+  .cal-card > :not(fieldset) { grid-column: 1 / -1; }
+  .cal-card .cal-placed { display: none; }
+  .cal-card fieldset { min-width: 0; margin: 0; padding: 4px 6px; }
+  .cal-card .cal-row input { min-width: 0; width: 100%; }
+  .cal-card .cal-row { gap: 4px; }
   .menu-btn { display: inline-block; }
   .leftpanel { position: absolute; z-index: 20; top: 44px; bottom: 26px; left: 0; width: min(280px, 86vw); transform: translateX(-100%); transition: transform .15s; box-shadow: 4px 0 14px rgba(0,0,0,.2); }
   .leftpanel.open { transform: none; }
@@ -169,6 +191,6 @@ canvas:focus-visible { outline-offset: -3px; }
   .toolbar button { flex: none; }
   .side-cards { top: auto; right: 0; left: 0; bottom: 0; width: auto; max-height: 45%; padding: 0 6px 6px; z-index: 10; }
   .cal-card { left: 0; right: 0; bottom: 0; top: auto; width: auto; max-width: none; border-radius: 12px 12px 0 0; z-index: 10; max-height: 55%; overflow-y: auto; }
-  .nudge-pad { bottom: auto; top: 56px; }
+  .nudge-pad { bottom: auto; top: 64px; right: 6px; grid-template-columns: repeat(3, 40px); grid-template-rows: repeat(3, 40px) auto; }
   .alert { top: 60px; }
 }

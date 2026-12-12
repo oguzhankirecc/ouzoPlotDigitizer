@@ -109,6 +109,14 @@ await run(async ({ browser }) => {
     await touch('touchEnd', []);
     p = await saved(page);
     ok('parmak kalkınca nokta eklendi', p?.series[0]?.parts[0]?.points?.length === 1, JSON.stringify(p?.series?.[0]?.parts));
+    ok('ok tuşları ekranda ve seçili noktayla etkin', await page.getByRole('button', { name: 'Sağa' }).isEnabled());
+    const before = (await saved(page)).series[0].parts[0].points[0].x;
+    await page.getByRole('button', { name: 'Sağa' }).click();
+    ok('ok tuşu noktayı kaydırdı', (await saved(page)).series[0].parts[0].points[0].x > before);
+    await page.locator('.sheet-handle:visible').first().tap();
+    ok('kartlar küçüldü', (await page.locator('.canvas-area.sheets-collapsed').count()) === 1);
+    ok('araç adlarında kısayol harfi gizli', !(await page.getByRole('button', { name: /^Nokta/ }).first().innerText()).includes('(P)'));
+    await t_shot(page, '30-telefon-ok-tuslari');
     ok('konsol hatası yok (A)', errors.length === 0, errors.join('|'));
     await context.close();
   }
