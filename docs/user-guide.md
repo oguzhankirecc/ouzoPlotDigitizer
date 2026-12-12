@@ -70,7 +70,8 @@ active series. **+ New series** adds one. Drawing goes into the active series; w
 
 Each part in the part list has **◉** (hide / show) and **×** (delete) buttons. Clicking a part's
 name selects it; the selected part is marked in the list with a stripe in the series colour and on
-the canvas with a wide halo. A hidden part is not drawn and cannot be clicked, but it is still
+the canvas with the same **bright blue glowing outline** for every series; points selected one by
+one get a glowing blue ring. A hidden part is not drawn and cannot be clicked, but it is still
 exported (like a hidden series). Ctrl+Z brings a deleted part back.
 
 ## 5. Manual drawing tools
@@ -128,7 +129,10 @@ With **Select (V)**:
   - **Raw points:** N evenly spaced points on the line.
   - **Markers:** the centre of each marker (circle, square…) becomes a point.
 
-  Extracting again replaces the previous automatic result; what you drew by hand stays. Dashed
+  **Extract** first shows the result as a **dashed preview**; nothing is added to the series yet.
+  The card says "N parts found": **Add to series** appends them after the series' existing parts
+  (one undo step), **Discard** drops them. So you can extract one area, add it, clear the area,
+  extract another and add that to the same series too; what was added before stays. Dashed
   lines come out as one part; where two lines of the same colour cross, each goes straight on.
 - **Extract all colours…:** this button on the card asks which of the **Colours in the image** to
   use (the colour most likely to be the axes, near-black, is off by default) and extracts each

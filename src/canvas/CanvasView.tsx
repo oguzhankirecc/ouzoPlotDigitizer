@@ -99,6 +99,12 @@ export function CanvasView() {
     });
   }, [store, showMask, pixels, detectKey]);
 
+  const autoPreview = useApp(s => s.autoPreview);
+  const preview = useMemo(() => {
+    if (!autoPreview) return null;
+    const s = project.series.find(q => q.id === autoPreview.seriesId);
+    return s ? { parts: autoPreview.parts, color: s.color } : null;
+  }, [autoPreview, project]);
   const guideX = useApp(s => s.guideX);
   const guide = useMemo(() => (guideX === null ? null : guideLine(project, guideX)), [project, guideX]);
 
@@ -122,12 +128,12 @@ export function CanvasView() {
       if (ctx) {
         drawScene(ctx, {
           width: viewSize.width, height: viewSize.height, dpr, viewport, image: decoded, overlay, calibration,
-          project, selection, drawing, drawingColor, cursorScreen, box, areas, brushRadius, guide,
+          project, selection, drawing, drawingColor, cursorScreen, box, areas, brushRadius, guide, preview,
         });
       }
     });
     return () => cancelAnimationFrame(frame);
-  }, [viewport, decoded, viewSize, calDraft, selectedCal, project, selection, drawing, cursor, activeSeriesId, box, overlay, areas, brushRadius, tool, guide]);
+  }, [viewport, decoded, viewSize, calDraft, selectedCal, project, selection, drawing, cursor, activeSeriesId, box, overlay, areas, brushRadius, tool, guide, preview]);
 
   // A finger lifted from the canvas must not also "click" what appears there next (a point placed
   // on lift opens a card under the finger): no compatibility mouse events or click for touches.

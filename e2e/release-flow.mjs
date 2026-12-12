@@ -46,7 +46,8 @@ await run(async ({ browser }) => {
   await page.getByText('Ölçüm').click();
   await page.keyboard.press('a');
   await page.getByTestId('auto-card').getByRole('button', { name: 'Çıkar', exact: true }).click();
-  await page.getByTestId('auto-card').getByText('1 parça eklendi').waitFor();
+  await page.getByTestId('auto-card').getByRole('button', { name: 'Seriye ekle' }).click();
+  await page.getByTestId('auto-card').getByText('1 parça seriye eklendi').waitFor();
   ok('çevrim dışı otomatik çıkarma çalıştı', true);
   await page.screenshot({ path: join(root, 'e2e', 'out', '16-cevrimdisi-ornek.png') });
   await axe('görsel ve kartlar');
@@ -56,7 +57,7 @@ await run(async ({ browser }) => {
   await page.keyboard.press('?');
   const dlg = page.getByRole('dialog', { name: 'Yardım' });
   await dlg.waitFor();
-  ok('yardım: sürüm 1.3.1', (await dlg.textContent()).includes('Sürüm 1.3.1'));
+  ok('yardım: sürüm 1.3.2', (await dlg.textContent()).includes('Sürüm 1.3.2'));
   await page.screenshot({ path: join(root, 'e2e', 'out', '17-yardim.png') });
   await axe('yardım penceresi');
   await page.keyboard.press('Escape');

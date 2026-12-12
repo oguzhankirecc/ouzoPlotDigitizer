@@ -1,7 +1,7 @@
 import { partEnd } from '../core/joints';
 import { partSamples } from '../core/model';
 import { splineToPolyline } from '../core/spline';
-import type { PointRef, Project, Region, Vec2 } from '../core/types';
+import type { Part, PointRef, Project, Region, Vec2 } from '../core/types';
 import { sameRef, vertexPosition, vertexRefs } from '../core/vertices';
 import type { Drawing, Selection } from '../state/store';
 import { partPolyline } from './hitTest';
@@ -19,8 +19,15 @@ function strokePolyline(ctx: CanvasRenderingContext2D, pts: Vec2[]): void {
   ctx.stroke();
 }
 
-/** Width of the halo under a selected part, CSS px. */
-const HALO = 10;
+/**
+ * Selection colour: the same bright blue for every series, so a selection stands out whatever the
+ * line's own colour (a halo in the series' colour was hard to see).
+ */
+export const SELECT_COLOR = '#0a84ff';
+/** Width of the glowing outline under a selected part, CSS px. */
+const HALO = 9;
+/** Blur of the glow around selected parts and points, CSS px. */
+const GLOW = 10;
 /** Marks beyond the visible area by more than this (CSS px) are skipped. */
 const CULL_MARGIN = 10;
 
@@ -40,7 +47,28 @@ function dots(ctx: CanvasRenderingContext2D, pts: Vec2[], r: number, v: Viewport
   if (any) ctx.fill();
 }
 
+/** Glowing blue ring (white inside) around a selected point or handle. */
+function selectRing(ctx: CanvasRenderingContext2D, q: Vec2, r: number): void {
+  ctx.save();
+  ctx.setLineDash([]);
+  ctx.shadowColor = SELECT_COLOR;
+  ctx.shadowBlur = GLOW;
+  ctx.strokeStyle = SELECT_COLOR;
+  ctx.lineWidth = 3;
+  ctx.beginPath();
+  ctx.arc(q.x, q.y, r + 2.5, 0, Math.PI * 2);
+  ctx.stroke();
+  ctx.shadowBlur = 0;
+  ctx.strokeStyle = '#ffffff';
+  ctx.lineWidth = 1.5;
+  ctx.beginPath();
+  ctx.arc(q.x, q.y, r + 0.5, 0, Math.PI * 2);
+  ctx.stroke();
+  ctx.restore();
+}
+
 function handle(ctx: CanvasRenderingContext2D, q: Vec2, color: string, selected: boolean): void {
+  if (selected) selectRing(ctx, q, HANDLE);
   const h = HANDLE / 2;
   ctx.fillStyle = selected ? color : '#ffffff';
   ctx.fillRect(q.x - h, q.y - h, HANDLE, HANDLE);
@@ -64,25 +92,37 @@ export function drawSeries(
       const isSel = (r: PointRef) => partSelected || selVertices.some(q => sameRef(q, r));
       const line = partPolyline(s, part).map(toS);
       if (partSelected) {
-        // A wide translucent halo makes the selected part stand out from the others.
-        ctx.strokeStyle = `${s.color}59`;
-        ctx.lineWidth = HALO;
+        // A glowing blue outline with a white edge inside: visible on any line colour and background.
+        ctx.save();
         ctx.lineJoin = 'round';
         ctx.lineCap = 'round';
-        if (part.type === 'points') { ctx.fillStyle = `${s.color}59`; dots(ctx, part.points, HALO / 2, v, view); }
+        ctx.shadowColor = SELECT_COLOR;
+        ctx.shadowBlur = GLOW;
+        ctx.strokeStyle = SELECT_COLOR;
+        ctx.fillStyle = SELECT_COLOR;
+        ctx.lineWidth = HALO;
+        if (part.type === 'points') dots(ctx, part.points, POINT_R + 4, v, view);
         else strokePolyline(ctx, line);
-        ctx.lineCap = 'butt';
+        ctx.shadowBlur = 0;
+        ctx.strokeStyle = '#ffffff';
+        ctx.fillStyle = '#ffffff';
+        ctx.lineWidth = 5;
+        if (part.type === 'points') dots(ctx, part.points, POINT_R + 2, v, view);
+        else strokePolyline(ctx, line);
+        ctx.restore();
       }
       ctx.strokeStyle = s.color;
       ctx.fillStyle = s.color;
-      ctx.lineWidth = partSelected ? 3.5 : 2;
+      ctx.lineWidth = partSelected ? 2.5 : 2;
       strokePolyline(ctx, line);
       if (part.type === 'points') dots(ctx, part.points, POINT_R, v, view);
       else dots(ctx, partSamples(s, part.id), SAMPLE_R, v, view);
       if (!partSelected && selVertices.length === 0) continue;
       for (const ref of vertexRefs(s.id, part)) {
         if (part.type === 'points' || ref.kind === 'detached') {
-          if (isSel(ref)) handle(ctx, toS(vertexPosition(p, ref)!), s.color, true);
+          // A whole selected points part already glows; points picked one by one get a ring each.
+          const own = selVertices.some(q => sameRef(q, ref));
+          if (own || (isSel(ref) && part.type !== 'points')) handle(ctx, toS(vertexPosition(p, ref)!), s.color, true);
           continue;
         }
         handle(ctx, toS(vertexPosition(p, ref)!), s.color, selVertices.some(q => sameRef(q, ref)));
@@ -192,4 +232,37 @@ export function drawJoints(ctx: CanvasRenderingContext2D, p: Project, v: Viewpor
     }
   }
   ctx.globalAlpha = 1;
+}
+
+/** Auto extraction preview: each found part dashed in the series' colour over a white casing, not yet in the project. */
+export function drawPreview(ctx: CanvasRenderingContext2D, parts: Part[], color: string, v: Viewport, dpr: number): void {
+  ctx.setTransform(dpr, 0, 0, dpr, 0, 0);
+  ctx.save();
+  ctx.lineJoin = 'round';
+  for (const part of parts) {
+    if (part.type === 'points') {
+      for (const q of part.points) {
+        const c = imageToScreen(v, q);
+        ctx.beginPath();
+        ctx.arc(c.x, c.y, POINT_R + 1, 0, Math.PI * 2);
+        ctx.fillStyle = '#ffffff';
+        ctx.fill();
+        ctx.setLineDash([2, 2]);
+        ctx.strokeStyle = color;
+        ctx.lineWidth = 2;
+        ctx.stroke();
+      }
+      continue;
+    }
+    const pts = (part.type === 'spline' ? splineToPolyline(part.controls) : part.ends).map(q => imageToScreen(v, q));
+    ctx.setLineDash([]);
+    ctx.strokeStyle = 'rgba(255,255,255,0.9)';
+    ctx.lineWidth = 5;
+    strokePolyline(ctx, pts);
+    ctx.setLineDash([8, 5]);
+    ctx.strokeStyle = color;
+    ctx.lineWidth = 2.5;
+    strokePolyline(ctx, pts);
+  }
+  ctx.restore();
 }

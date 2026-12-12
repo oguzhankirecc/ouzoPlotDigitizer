@@ -69,7 +69,8 @@ Sol panelde seriler (ad, renk, görünür, kilit, sil) ve etkin serinin parçala
 
 Parça listesinde her parçanın yanında **◉** (gizle / göster) ve **×** (sil) düğmeleri vardır.
 Parçanın adına tıklamak onu seçer; seçili parça listede seri renginde bir şeritle, tuvalde
-çevresindeki geniş bir haleyle belirgin olur. Gizli parça çizilmez ve tıklanamaz, ama dışa
+her seride aynı **parlak mavi, ışıldayan bir çerçeveyle** belirgin olur; tek tek seçilen
+noktaların çevresinde de mavi bir halka parlar. Gizli parça çizilmez ve tıklanamaz, ama dışa
 aktarmaya girer (gizli seri gibi). Silme Ctrl+Z ile geri alınır.
 
 ## 5. Elle çizim araçları
@@ -127,7 +128,10 @@ uzunluğunda N nokta. N, parça kartında veya `+` / `−` ile değişir.
   - **Ham noktalar:** çizginin üstüne eşit aralıklı N nokta.
   - **İşaretçiler:** her işaretçinin (daire, kare…) merkezi bir nokta.
 
-  Tekrar **Çıkar** önceki otomatik sonucun yerine geçer; elle çizdiklerin kalır. Kesik çizgiler
+  **Çıkar** sonucu önce **kesikli önizleme** olarak gösterir; seriye bir şey eklenmez. Kartta
+  "N parça bulundu" yazar: **Seriye ekle** parçaları serinin mevcut parçalarının yanına ekler (tek
+  geri alma adımı), **Vazgeç** atar. Böylece bir alanı çıkarıp ekledikten sonra alanı temizleyip
+  başka bir alanı çıkarabilir ve onu da aynı seriye ekleyebilirsin; önce eklenenler silinmez. Kesik çizgiler
   tek parça olarak bulunur; aynı renkteki iki çizgi kesişirse her biri düz devam eder.
 - **Tüm renkleri çıkar…:** karttaki bu düğme, **Görseldeki renkler**den istediklerini işaretlemeni
   ister (eksen/ızgara olması en olası siyah renk varsayılan olarak kapalıdır) ve her rengi kendi

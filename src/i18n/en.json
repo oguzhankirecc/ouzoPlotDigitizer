@@ -190,7 +190,7 @@
     "area": "Area",
     "areaAll": "Whole image",
     "run": "Extract",
-    "added": "{{count}} parts added",
+    "added": "{{count}} parts added to the series",
     "none": "No line of this colour found",
     "hint": "Click: pick the colour · Drag: add a search area (rectangle or brush; all areas are searched together)",
     "areaTool": "Area tool",
@@ -201,7 +201,10 @@
     "areaCount_other": "{{count}} areas",
     "removeLastArea": "Remove last",
     "clearAreas": "Clear all",
-    "runAll": "Extract all colours…"
+    "runAll": "Extract all colours…",
+    "found": "{{count}} parts found (dashed preview). To add them to the series:",
+    "addToSeries": "Add to series",
+    "discard": "Discard"
   },
   "crash": {
     "title": "Something went wrong",
@@ -304,7 +307,7 @@
       },
       "auto": {
         "title": "Auto (A)",
-        "text": "Click the line's colour. Optionally drag to add search areas: rectangle or brush, several areas are searched together. Then press Extract on the card; \"Extract all colours…\" turns every palette colour into its own series. The result can always be edited by hand."
+        "text": "Click the line's colour. Optionally drag to add search areas: rectangle or brush, several areas are searched together. Extract shows the result as a dashed preview; if it looks right, press Add to series (earlier parts stay). \"Extract all colours…\" turns every palette colour into its own series. The result can always be edited by hand."
       },
       "snap": {
         "title": "Snap (G)",

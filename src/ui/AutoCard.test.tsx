@@ -42,7 +42,10 @@ test('mod seçimi, N yalnız ham modda, Çıkar parça ekler ve sonuç yazar', a
   fireEvent.keyDown(n, { key: 'Enter' });
   expect(detect(r)?.n).toBe(7);
   fireEvent.click(screen.getByRole('button', { name: 'Çıkar' }));
-  await screen.findByText('1 parça eklendi');
+  await screen.findByTestId('auto-preview');
+  expect(r.store.getState().history.present.series[0].parts).toHaveLength(0);
+  fireEvent.click(screen.getByRole('button', { name: 'Seriye ekle' }));
+  await screen.findByText('1 parça seriye eklendi');
   expect(r.store.getState().history.present.series[0].parts[0]).toMatchObject({ type: 'points' });
 });
 

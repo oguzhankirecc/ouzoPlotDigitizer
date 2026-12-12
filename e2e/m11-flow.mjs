@@ -90,7 +90,8 @@ await run(async ({ browser }) => {
   ok('kart 3 alan gösteriyor', (await page.getByTestId('area-summary').textContent()).includes('3 alan'));
   await t.shot('26-coklu-alan');
   await card.getByRole('button', { name: 'Çıkar', exact: true }).click();
-  await card.getByText(/parça eklendi/).waitFor();
+  await card.getByRole('button', { name: 'Seriye ekle' }).click();
+  await card.getByText(/parça seriye eklendi/).waitFor();
   const all = (await saved()).series[1];
   const samples = (await Promise.all(all.parts.map(p => dense(p.controls)))).flat();
   const inAreas = p => (p.x >= 198 && p.x <= 332) || (p.x >= 418 && p.x <= 522) || (p.x >= 640 && p.x <= 800);
