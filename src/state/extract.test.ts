@@ -1,7 +1,7 @@
 import { createAppStore } from './store';
 import { redLineImage } from '../test/pixels';
 import type { RgbaImage } from '../core/color';
-import type { PointsPart, SplinePart } from '../core/types';
+import type { SplinePart } from '../core/types';
 
 async function setup(readPixels: () => RgbaImage | null = () => redLineImage()) {
   const s = createAppStore({ decode: async () => ({ width: 200, height: 200, source: {} as CanvasImageSource }), readPixels });
@@ -69,36 +69,60 @@ test('mod ve N kaydedilir; N kırpılır', async () => {
   expect(s.getState().history).toBe(h);
 });
 
-test('eğri modu: kırmızı çizgiden bir spline, seçili, tek geçmiş girdisi; tekrar çıkarma yerine geçer', async () => {
+test('eğri modu: sonuç önce önizlemedir; Seriye ekle tek adımda ekler ve seçer', async () => {
   const s = await picked();
-  const n = s.getState().history.past.length;
+  const h = s.getState().history;
   await s.getState().extract();
-  const parts = series(s).parts;
-  expect(parts).toHaveLength(1);
-  const sp = parts[0] as SplinePart;
+  // Nothing in the project yet: only the preview.
+  expect(s.getState().history).toBe(h);
+  expect(series(s).parts).toHaveLength(0);
+  const pv = s.getState().autoPreview!;
+  expect(pv.parts).toHaveLength(1);
+  const sp = pv.parts[0] as SplinePart;
   expect(sp.type).toBe('spline');
   for (const c of sp.controls) expect(Math.abs(c.y - 100.5)).toBeLessThanOrEqual(0.5);
-  expect(s.getState().history.past).toHaveLength(n + 1);
+  expect(s.getState().extractResult?.count).toBe(1);
+  s.getState().addPreview();
+  expect(s.getState().autoPreview).toBeNull();
+  expect(series(s).parts.map(q => q.id)).toEqual([sp.id]);
+  expect(s.getState().history.past).toHaveLength(h.past.length + 1);
   expect(s.getState().selection.parts).toEqual([{ seriesId: series(s).id, partId: sp.id }]);
-  expect(s.getState().extractResult).toEqual({ count: 1, present: s.getState().history.present });
-  s.getState().setExtractMode('raw');
-  await s.getState().extract();
-  expect(series(s).parts).toHaveLength(1);
-  expect((series(s).parts[0] as PointsPart).points).toHaveLength(20);
+  expect(s.getState().extractResult).toEqual({ count: 1, present: s.getState().history.present, added: true });
   s.getState().undo();
-  expect(series(s).parts[0].type).toBe('spline');
+  expect(series(s).parts).toHaveLength(0);
 });
 
-test('boş sonuç: model aynı, önceki sonuç kalır, count 0', async () => {
+test('başka alanla yeniden çıkarmak eklenmiş parçaları silmez: yeni sonuç yanına eklenir', async () => {
+  const s = await picked();
+  s.getState().addRectArea({ x: 0, y: 80 }, { x: 90, y: 120 });
+  await s.getState().extract();
+  s.getState().addPreview();
+  const first = series(s).parts[0];
+  s.getState().clearAreas();
+  s.getState().addRectArea({ x: 110, y: 80 }, { x: 200, y: 120 });
+  await s.getState().extract();
+  expect(series(s).parts).toEqual([first]);
+  s.getState().addPreview();
+  expect(series(s).parts).toHaveLength(2);
+  expect(series(s).parts[0]).toBe(first);
+});
+
+test('Vazgeç önizlemeyi atar; araç değişince de atılır; boş sonuç önizleme bırakmaz', async () => {
   const s = await picked();
   await s.getState().extract();
-  expect(series(s).parts).toHaveLength(1);
+  s.getState().discardPreview();
+  expect(s.getState().autoPreview).toBeNull();
+  await s.getState().extract();
+  s.getState().setTool('select');
+  expect(s.getState().autoPreview).toBeNull();
+  s.getState().setTool('auto');
   s.getState().addRectArea({ x: 0, y: 0 }, { x: 200, y: 50 });
   const h = s.getState().history;
   await s.getState().extract();
   expect(s.getState().history).toBe(h);
-  expect(series(s).parts).toHaveLength(1);
+  expect(s.getState().autoPreview).toBeNull();
   expect(s.getState().extractResult?.count).toBe(0);
+  expect(series(s).parts).toHaveLength(0);
 });
 
 test('kilitli seri ve piksel yokluğu uyarı', async () => {

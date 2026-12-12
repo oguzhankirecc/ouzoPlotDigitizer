@@ -21,6 +21,9 @@ export function AutoCard() {
   const brushSize = useApp(s => s.brushSize);
   const setBrushSize = useApp(s => s.setBrushSize);
   const extract = useApp(s => s.extract);
+  const preview = useApp(s => s.autoPreview);
+  const addPreview = useApp(s => s.addPreview);
+  const discardPreview = useApp(s => s.discardPreview);
   const hasPalette = useApp(s => s.palette.length > 0);
   const [allOpen, setAllOpen] = useState(false);
   if (tool !== 'auto') return null;
@@ -66,7 +69,15 @@ export function AutoCard() {
       <button type="button" className="primary" disabled={!detect} onClick={() => { void extract(); }}>{t('auto.run')}</button>
       <button type="button" disabled={!hasPalette} onClick={() => setAllOpen(true)}>{t('auto.runAll')}</button>
       {allOpen && <ExtractAllDialog onClose={() => setAllOpen(false)} />}
-      {result && <p className="muted" role="status">{result.count > 0 ? t('auto.added', { count: result.count }) : t('auto.none')}</p>}
+      {preview ? (
+        <div className="auto-preview" data-testid="auto-preview">
+          <p role="status">{t('auto.found', { count: preview.parts.length })}</p>
+          <div className="auto-preview-actions">
+            <button type="button" onClick={discardPreview}>{t('auto.discard')}</button>
+            <button type="button" className="primary" onClick={addPreview}>{t('auto.addToSeries')}</button>
+          </div>
+        </div>
+      ) : result && <p className="muted" role="status">{result.count === 0 ? t('auto.none') : result.added ? t('auto.added', { count: result.count }) : null}</p>}
       <p className="muted hint">{t('auto.hint')}</p>
     </section>
   );

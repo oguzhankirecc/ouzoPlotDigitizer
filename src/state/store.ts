@@ -8,7 +8,7 @@ import {
 } from '../core/calibrationDraft';
 import {
   addPart, addSeries as addSeriesCmd, addSeriesWithParts, appendPoint, deletePart, deleteSeries as deleteSeriesCmd, deleteVertices,
-  insertControl, joinEnds, movePoints, replaceControls, reversePart, setDetached, setSeriesDetect, replaceExtracted, setJointKind, setOrder, setPointPosition, splitJoint, sameCalibration, setCalibration, setN, setSeriesLocked as setSeriesLockedCmd,
+  insertControl, joinEnds, movePoints, replaceControls, reversePart, setDetached, setSeriesDetect, setJointKind, setOrder, setPointPosition, splitJoint, sameCalibration, setCalibration, setN, setSeriesLocked as setSeriesLockedCmd,
   setSeriesProps as setSeriesPropsCmd, setPartHidden as setPartHiddenCmd,
 } from '../core/commands';
 import { createTransform } from '../core/calibration';
@@ -130,10 +130,18 @@ export interface AppState {
   clearAreas(): void;
   setExtractMode(mode: ExtractMode): void;
   setExtractN(n: number): void;
-  /** Runs auto extraction for the active series; its parts replace the previous extraction's, as one undo step. */
+  /**
+   * Runs auto extraction for the active series. What it finds is only a preview (drawn dashed, not in
+   * the project) until addPreview adds it.
+   */
   extract(): Promise<void>;
-  /** Parts the last extraction made, and the project it left (the message shows while that is current). */
-  extractResult: { count: number; present: Project } | null;
+  /** The last extraction's parts, waiting to be added to `seriesId`. */
+  autoPreview: { seriesId: string; parts: Part[] } | null;
+  /** Adds the preview's parts to their series after the parts already there (one undo step) and selects them. */
+  addPreview(): void;
+  discardPreview(): void;
+  /** What the last extraction found (`added` once its preview was added), and the project then current (the message shows while that is current). */
+  extractResult: { count: number; present: Project; added?: boolean } | null;
   /**
    * Extracts every colour in `colors` into a series of its own (search area, mode and N from the active
    * series, else the defaults), one after another; all of them are one undo step. Colours that find
@@ -419,6 +427,7 @@ export function createAppStore(deps: StoreDeps): StoreApi<AppState> {
       tourStep: null,
       setTourStep(step) { set({ tourStep: step }); },
       extractResult: null,
+      autoPreview: null,
       extractAllProgress: null,
       extractAllResult: null,
 
@@ -514,15 +523,26 @@ export function createAppStore(deps: StoreDeps): StoreApi<AppState> {
         const now = get().history.present.series.find(q => q.id === s.id);
         if (!r || get().pixels !== pixels || !now?.detect || now.detect !== d) return;
         const parts = r.parts.map(pts => (r.kind === 'splines' ? splineOf(pts) : pointsOf(pts)));
-        // Finding nothing leaves the previous result alone.
-        if (parts.length === 0) { set({ extractResult: { count: 0, present: get().history.present } }); return; }
-        commit(p => replaceExtracted(p, s.id, parts));
         set({
-          activeSeriesId: s.id,
-          selection: { parts: parts.map(q => ({ seriesId: s.id, partId: q.id })), vertices: [] },
+          autoPreview: parts.length > 0 ? { seriesId: s.id, parts } : null,
           extractResult: { count: parts.length, present: get().history.present },
         });
       },
+      addPreview() {
+        const pv = get().autoPreview;
+        if (!pv) return;
+        const s = get().history.present.series.find(q => q.id === pv.seriesId);
+        if (!s) { set({ autoPreview: null }); return; }
+        if (s.locked) { set({ error: 'error.seriesLocked' }); return; }
+        commit(p => pv.parts.reduce((acc, part) => addPart(acc, s.id, part), p));
+        set({
+          autoPreview: null,
+          activeSeriesId: s.id,
+          selection: { parts: pv.parts.map(q => ({ seriesId: s.id, partId: q.id })), vertices: [] },
+          extractResult: { count: pv.parts.length, present: get().history.present, added: true },
+        });
+      },
+      discardPreview() { set({ autoPreview: null, extractResult: null }); },
       async extractAll(colors) {
         const pixels = get().pixels;
         if (!pixels) { set({ error: 'error.noPixels' }); return; }
@@ -665,6 +685,7 @@ export function createAppStore(deps: StoreDeps): StoreApi<AppState> {
           palette: [],
           maskCount: null,
           extractResult: null,
+          autoPreview: null,
           extractAllProgress: null,
           extractAllResult: null,
           viewport: { scale: 1, offsetX: 0, offsetY: 0 },
@@ -689,6 +710,7 @@ export function createAppStore(deps: StoreDeps): StoreApi<AppState> {
         lastStroke = null;
         drawingRedo = [];
         set({
+          autoPreview: null,
           tool,
           focus: null,
           drawing: null,

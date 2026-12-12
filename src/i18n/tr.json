@@ -190,7 +190,7 @@
     "area": "Alan",
     "areaAll": "Tüm görsel",
     "run": "Çıkar",
-    "added": "{{count}} parça eklendi",
+    "added": "{{count}} parça seriye eklendi",
     "none": "Bu renkte çizgi bulunamadı",
     "hint": "Tıkla: renk seç · Sürükle: arama alanı ekle (dikdörtgen ya da fırça; birden çok alan birlikte aranır)",
     "areaTool": "Alan aracı",
@@ -201,7 +201,10 @@
     "areaCount_other": "{{count}} alan",
     "removeLastArea": "Sonuncuyu sil",
     "clearAreas": "Tümünü temizle",
-    "runAll": "Tüm renkleri çıkar…"
+    "runAll": "Tüm renkleri çıkar…",
+    "found": "{{count}} parça bulundu (kesikli önizleme). Seriye eklemek için:",
+    "addToSeries": "Seriye ekle",
+    "discard": "Vazgeç"
   },
   "crash": {
     "title": "Beklenmeyen bir hata oldu",
@@ -304,7 +307,7 @@
       },
       "auto": {
         "title": "Otomatik (A)",
-        "text": "Çizginin rengine tıkla. İstersen sürükleyerek arama alanları ekle: dikdörtgen ya da fırça, birden çok alan birlikte aranır. Sonra karttaki Çıkar'a bas; \"Tüm renkleri çıkar…\" damlalıktaki her rengi ayrı seriye çıkarır. Sonuç her zaman elle düzenlenebilir."
+        "text": "Çizginin rengine tıkla. İstersen sürükleyerek arama alanları ekle: dikdörtgen ya da fırça, birden çok alan birlikte aranır. Çıkar sonucu kesikli önizleme olarak gösterir; beğenirsen Seriye ekle (önceki parçalar kalır). \"Tüm renkleri çıkar…\" damlalıktaki her rengi ayrı seriye çıkarır. Sonuç her zaman elle düzenlenebilir."
       },
       "snap": {
         "title": "Snap (G)",

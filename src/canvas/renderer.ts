@@ -1,9 +1,9 @@
 import type { CalDraft, CalSlot } from '../core/calibrationDraft';
-import type { Project, Region, Vec2 } from '../core/types';
+import type { Part, Project, Region, Vec2 } from '../core/types';
 import type { Drawing, Selection } from '../state/store';
 import { imageToScreen, type Viewport } from './viewport';
 import { drawCalibration } from './calibrationView';
-import { drawAreas, drawBox, drawBrushCursor, drawDrawing, drawJoints, drawSeries } from './seriesView';
+import { drawAreas, drawBox, drawBrushCursor, drawDrawing, drawJoints, drawPreview, drawSeries } from './seriesView';
 import type { DecodedImage } from './imageInput';
 
 export const BACKGROUND = '#e9ebef';
@@ -32,6 +32,8 @@ export interface Scene {
   areas?: Region[] | null;
   /** Brush cursor: radius in CSS px, drawn around `cursorScreen`. */
   brushRadius?: number | null;
+  /** Auto extraction result not yet added: drawn dashed in the series' colour. */
+  preview?: { parts: Part[]; color: string } | null;
   /** The x-reading guide: two image-px points on a vertical data line. */
   guide?: [Vec2, Vec2] | null;
   /** Box selection corners in CSS pixels. */
@@ -55,6 +57,7 @@ export function drawScene(ctx: CanvasRenderingContext2D, scene: Scene): void {
     drawSeries(ctx, scene.project, v, dpr, scene.selection ?? { parts: [], vertices: [] }, { width, height });
     drawJoints(ctx, scene.project, v, dpr);
   }
+  if (scene.preview) drawPreview(ctx, scene.preview.parts, scene.preview.color, v, dpr);
   if (scene.drawing) drawDrawing(ctx, scene.drawing, scene.cursorScreen ?? null, scene.drawingColor ?? '#000', v, dpr);
   if (scene.areas?.length) drawAreas(ctx, scene.areas, v, dpr);
   if (scene.brushRadius && scene.cursorScreen) drawBrushCursor(ctx, scene.cursorScreen, scene.brushRadius, dpr);

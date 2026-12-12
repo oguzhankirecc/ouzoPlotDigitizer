@@ -37,8 +37,12 @@ await run(async ({ browser }) => {
   };
   const dense = controls => page.evaluate(async c => (await import('/src/core/spline.ts')).splineToPolyline(c), controls);
   const card = page.getByTestId('auto-card');
+  /** Çıkar → (önizleme) → Seriye ekle; `expect` the message after adding (or "bulunamadı"). */
   const runExtract = async expect => {
     await card.getByRole('button', { name: 'Çıkar', exact: true }).click();
+    if (/bulunamadı/.test(expect)) { await card.getByText(expect).waitFor(); return; }
+    await card.getByTestId('auto-preview').waitFor();
+    await card.getByRole('button', { name: 'Seriye ekle' }).click();
     await card.getByText(expect).waitFor();
   };
 
@@ -47,7 +51,15 @@ await run(async ({ browser }) => {
   ok('A otomatik aracı açtı', (await card.count()) === 1);
   const mid = along(LINE, 350);
   await click(mid.x, mid.y);
-  await runExtract('1 parça eklendi');
+  // Önizleme: Çıkar seriye bir şey eklemez; Vazgeç atar.
+  await card.getByRole('button', { name: 'Çıkar', exact: true }).click();
+  await card.getByTestId('auto-preview').waitFor();
+  ok('önizleme kartta: 1 parça bulundu', (await card.getByTestId('auto-preview').textContent()).includes('1 parça bulundu'));
+  ok('önizleme projeye girmedi', ((await saved()).series[0]?.parts.length ?? 0) === 0);
+  await shot('13a-otomatik-onizleme');
+  await card.getByRole('button', { name: 'Vazgeç' }).click();
+  ok('Vazgeç önizlemeyi attı', (await card.getByTestId('auto-preview').count()) === 0);
+  await runExtract('1 parça seriye eklendi');
   let s = (await saved()).series[0];
   ok('tek spline parçası', s.parts.length === 1 && s.parts[0].type === 'spline', JSON.stringify(s.parts.map(p => p.type)));
   let samples = await dense(s.parts[0].controls);
@@ -61,17 +73,17 @@ await run(async ({ browser }) => {
   await card.getByLabel('Mod').selectOption('raw');
   const n = card.getByLabel('Nokta sayısı (N)');
   await n.fill('15'); await n.press('Enter');
-  await runExtract('1 parça eklendi');
+  await runExtract('1 parça seriye eklendi');
   s = (await saved()).series[0];
-  ok('ham mod önceki sonucun yerine geçti: 1 parça, 15 nokta', s.parts.length === 1 && s.parts[0].points?.length === 15);
-  m = mean(s.parts[0].points.map(p => segDist(p, ...LINE)));
+  ok('ham mod sonucu öncekinin yanına eklendi: spline + 15 nokta', s.parts.length === 2 && s.parts[0].type === 'spline' && s.parts[1].points?.length === 15);
+  m = mean(s.parts[1].points.map(p => segDist(p, ...LINE)));
   ok('KABUL ham: doğruya ortalama ≤ 0,5 px', m <= 0.5, m.toFixed(3));
 
   // ── Kesik çizgi, eğri modu, yeni seri ──
   await page.getByRole('button', { name: '+ Yeni seri' }).click();
   const dash = along(DASHED, 14 * 20 + 4);
   await click(dash.x, dash.y);
-  await runExtract('1 parça eklendi');
+  await runExtract('1 parça seriye eklendi');
   s = (await saved()).series[1];
   ok('kesik çizgi tek spline', s.parts.length === 1 && s.parts[0].type === 'spline', String(s.parts.length));
   samples = await dense(s.parts[0].controls);
@@ -84,7 +96,7 @@ await run(async ({ browser }) => {
   await page.getByRole('button', { name: '+ Yeni seri' }).click();
   await click(SCATTER[3].x, SCATTER[3].y);
   await card.getByLabel('Mod').selectOption('markers');
-  await runExtract('1 parça eklendi');
+  await runExtract('1 parça seriye eklendi');
   s = (await saved()).series[2];
   const pts = s.parts[0]?.points ?? [];
   const err = pts.map((p, k) => Math.hypot(p.x - SCATTER[k].x, p.y - SCATTER[k].y));
@@ -95,13 +107,13 @@ await run(async ({ browser }) => {
   // ── Arama alanı ──
   await drag([220, 100], [520, 220]);
   ok('alan kartta görünür', (await page.getByTestId('area-summary').textContent()).includes('1 alan'));
-  await runExtract('1 parça eklendi');
+  await runExtract('1 parça seriye eklendi');
   const fewer = (await saved()).series[2].parts;
-  ok('alan daraltınca 5 işaretçi, eski sonucun yerine', fewer.length === 1 && fewer[0].points.length === 5, JSON.stringify(fewer.map(p => p.points?.length)));
+  ok('alanla 5 işaretçi, öncekiler silinmeden yanına eklendi', fewer.length === 2 && fewer[0].points.length === 10 && fewer[1].points.length === 5, JSON.stringify(fewer.map(p => p.points?.length)));
   await shot('15-otomatik-alan');
   await page.keyboard.press('Control+z');
   const back = (await saved()).series[2].parts;
-  ok('Ctrl+Z önceki 10 işaretçiyi geri getirdi', back.length === 1 && back[0].points.length === 10, JSON.stringify(back.map(p => p.points?.length)));
+  ok('Ctrl+Z yalnız son eklemeyi geri aldı', back.length === 1 && back[0].points.length === 10, JSON.stringify(back.map(p => p.points?.length)));
 
   // ── Tümünü temizle; bulunamadı ──
   await card.getByRole('button', { name: 'Tümünü temizle' }).click();
